@@ -60,3 +60,7 @@ Les routes viennent d'OpenStreetMap (`routes-osm.js`, régénéré avec `outils/
 `plan-3vallees.html`, `plan-7laux.html` et `plan-sybelles.html` sont les plans de chaque domaine seul, en 2D et en 3D, dans un seul fichier qui marche sans Internet. Pour un autre domaine : ajouter son fichier `pistes-<id>.js` (et sa grille de relief fine), puis lancer `python3 outils/plan.py <id>`.
 
 Sur téléphone, le plus simple est de publier le dépôt avec GitHub Pages, d'ouvrir `https://<compte>.github.io/montain.map/plan-3vallees.html` puis « Ajouter à l'écran d'accueil » : le plan reste ensuite disponible sans réseau.
+
+## Sur les pistes
+
+Les plans des 7 Laux et des Sybelles montrent les remontées avec un pictogramme par type, et les points utiles (restaurants, bars, toilettes, secours, parkings, forfaits, écoles et locations de ski…), filtrables dans « Calques ». Le bouton « Me localiser » affiche ta position GPS : il marche quand la carte est ouverte depuis son adresse https (GitHub Pages), pas depuis un fichier ouvert directement.

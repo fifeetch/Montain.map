@@ -3,7 +3,7 @@ Exemple : python3 outils/pistes.py export.geojson pistes-3vallees.js --skiarea 6
           --id 3vallees --nom "Les 3 Vallées" --stations "Courchevel,Méribel,Les Menuires,Val Thorens,Saint-Martin-de-Belleville,Orelle,La Tania,Brides-les-Bains"
 --skiarea : identifiant OpenSkiMap du domaine (voir ski_areas.geojson)."""
 import json,sys,math,argparse
-ap=argparse.ArgumentParser();ap.add_argument('src');ap.add_argument('out');ap.add_argument('--skiarea',required=True);ap.add_argument('--id',required=True);ap.add_argument('--nom',required=True);ap.add_argument('--stations',required=True)
+ap=argparse.ArgumentParser();ap.add_argument('src');ap.add_argument('out');ap.add_argument('--skiarea',required=True);ap.add_argument('--id',required=True);ap.add_argument('--nom',required=True);ap.add_argument('--stations',required=True);ap.add_argument('--poi',help='GeoJSON de points utiles (properties.categorie)')
 A=ap.parse_args();src,out=A.src,A.out
 d=json.load(open(src));F=d['features']
 TV=A.skiarea
@@ -62,10 +62,22 @@ for x in pistes+rem:
 bb=[round(min(lo),3),round(min(la),3),round(max(lo),3),round(max(la),3)]
 import collections;print(len(pistes),len(rem),bb,collections.Counter(p[2] for p in pistes),collections.Counter(r[1] for r in rem))
 js=json.dumps
+SUB={'pharmacy':'Pharmacie','doctors':'Médecin','phone':"Téléphone d'urgence",'mountain_rescue':'Poste de secours','defibrillator':'Défibrillateur','first_aid_kit':'Trousse de secours','first_aid':'Premiers secours','alpine_hut':'Refuge','cafe':'Café','fast_food':'Restauration rapide','restaurant':'Restaurant','bar':'Bar','pub':'Bar'}
+poi=[]
+if A.poi:
+    for f in json.load(open(A.poi))['features']:
+        p=f['properties'];c=p.get('categorie')
+        if not c or c=='gare_remontee':continue
+        lo,la=f['geometry']['coordinates'][:2]
+        x={k:p[k] for k in ('opening_hours','phone','website','cuisine','ele') if p.get(k)}
+        t=SUB.get(p.get('emergency') or p.get('amenity') or p.get('tourism') or '')
+        if t:x['type']=t
+        poi.append([c,p.get('name') or '',round(lo,5),round(la,5),x])
 with open(out,'w') as o:
-    o.write(f"/* Plan des pistes – {A.nom}.\n   Données : © contributeurs OpenStreetMap (licence ODbL), via OpenSkiMap (openskimap.org), simplifiées.\n   Format :\n   pistes     : [nom, numéro, couleur (v vert, b bleu, r rouge, n noir, h hors-piste/itinéraire, c liaison), longueur m, dénivelé m, tracé]\n   remontees  : [nom, type (ts télésiège, tc télécabine, tp téléphérique, tk téléski, tapis, fn funiculaire), altitude départ m, altitude arrivée m, longueur m, tracé]\n   tracé      : [lon×1e5, lat×1e5, puis écarts successifs] */\n")
+    o.write(f"/* Plan des pistes – {A.nom}.\n   Données : © contributeurs OpenStreetMap (licence ODbL), via OpenSkiMap (openskimap.org), simplifiées.\n   Format :\n   pistes     : [nom, numéro, couleur (v vert, b bleu, r rouge, n noir, h hors-piste/itinéraire, c liaison), longueur m, dénivelé m, tracé]\n   remontees  : [nom, type (ts télésiège, tc télécabine, tp téléphérique, tk téléski, tapis, fn funiculaire), altitude départ m, altitude arrivée m, longueur m, tracé]\n   poi        : points utiles [catégorie, nom, lon, lat, {{horaires, téléphone, site, cuisine, altitude, type}}]\n   tracé      : [lon×1e5, lat×1e5, puis écarts successifs] */\n")
     o.write(f"(window.DOMAINES=window.DOMAINES||[]).push({{id:{js(A.id)},nom:{js(A.nom,ensure_ascii=False)},\n")
     o.write(f" stations:{js(A.stations.split(','),ensure_ascii=False)},\n")
     o.write(f' bbox:{js(bb)},\n source:"© contributeurs OpenStreetMap, OpenSkiMap",\n')
     o.write(' pistes:[\n'+',\n'.join(js(p,ensure_ascii=False,separators=(',',':')) for p in pistes)+'],\n')
-    o.write(' remontees:[\n'+',\n'.join(js(p,ensure_ascii=False,separators=(',',':')) for p in rem)+']});\n')
+    o.write(' remontees:[\n'+',\n'.join(js(p,ensure_ascii=False,separators=(',',':')) for p in rem)+'],\n')
+    o.write(' poi:[\n'+',\n'.join(js(p,ensure_ascii=False,separators=(',',':')) for p in poi)+']});\n')
