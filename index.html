@@ -141,6 +141,9 @@ select{font:inherit;font-size:16px;min-height:44px;border-radius:12px;padding:0 
 #map .pk-v .pv{stroke:#2e9e44}#map .pk-b .pv{stroke:#1f6fd1}#map .pk-r .pv{stroke:#d6332b}#map .pk-n .pv{stroke:light-dark(#111418,#000)}#map .pk-h .pv{stroke:var(--road)}#map .pk-c .pv{stroke:#7a8794}
 :root #map .pk-n .pv{paint-order:stroke}
 #map .lb rect{fill:#111;stroke:#fff;stroke-width:1}#map .lb text{fill:#fff;stroke:none;font-size:8.5px;font-weight:700;text-anchor:middle;pointer-events:none}
+.hint3d{position:absolute;left:50%;transform:translateX(-50%);top:12px;z-index:13;background:color-mix(in srgb,var(--band) 92%,transparent);color:#fff;border-radius:14px;padding:8px 6px 8px 14px;display:flex;align-items:center;gap:6px;font-weight:500;font-size:15px;box-shadow:var(--shadow);width:max-content;max-width:calc(100% - 150px)}
+.hint3d button{width:36px;height:36px;border:0;background:none;color:#fff;font-size:22px;border-radius:50%;flex:none}
+@media(max-width:899px){.hint3d{left:12px;transform:none;max-width:calc(100% - 150px)}}
 /* ---------- panneau des calques ---------- */
 .pop{position:absolute;right:12px;top:68px;width:min(300px,calc(100% - 24px));background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:12px 8px 8px;z-index:30;max-height:calc(100% - 80px);overflow:auto}
 .pop h3{font-size:22px;padding:0 10px 6px}
@@ -266,6 +269,7 @@ dialog input[type=text]{width:100%;font:inherit;font-size:16px;min-height:46px;p
   <div class="pop" id="layp" role="dialog" aria-label="Calques" hidden><h3>Calques</h3><div id="layl"></div></div>
 
   <div class="zoom"><button id="zi" aria-label="Zoomer">+</button><button id="zo" aria-label="Dézoomer">−</button><button id="z0" aria-label="Voir toute la carte" style="font-size:18px">⤢</button></div>
+  <div class="hint3d" id="h3d" hidden><span id="h3t"></span><button id="h3x" aria-label="Fermer l'aide">×</button></div>
   <div class="banner" id="tip" hidden><span id="tipt"></span><button id="tipx">Annuler</button></div>
   <details class="legend" id="leg" hidden><summary>Légende des pistes</summary><div id="legb"></div></details>
   <div class="attr" id="attr">Contours IGN · Population INSEE · Données indicatives</div>
@@ -506,8 +510,9 @@ async function need3d(){if(!window.THREE)await loadJs("lib/three.min.js").catch(
 if(!THREE.OrbitControls)await loadJs("lib/OrbitControls.js").catch(()=>loadJs("https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"))}
 async function go3d(on){is3d=on;$("b3d").setAttribute("aria-pressed",on);$("b3t").textContent=on?"2D":"3D";$("b3d").setAttribute("aria-label",on?"Revenir à la carte 2D":"Passer en vue 3D");$("box").classList.toggle("is3d",on);if(adding)setAdding(true);
 if(on&&!three){$("load").hidden=false;await new Promise(r=>setTimeout(r,30));try{await need3d();init3d()}catch(err){console.error(err);$("load").textContent="La vue 3D n'a pas pu se charger."}$("load").hidden=!!three}
-set();if(on&&three){three.resize();three.dirty=1;if(cur){const[lo,la]=where(cur.k,cur.i);focus3d(...P(lo,la))}}}
-$("b3d").onclick=()=>go3d(!is3d);
+set();$("h3d").hidden=!on||store.get("savoie-aide-3d",0)>=3;if(on){$("h3t").textContent=COARSE?"Glisse un doigt pour te déplacer, deux doigts pour tourner et zoomer.":"Glisse pour te déplacer, clic droit pour tourner, molette pour zoomer.";if(!$("h3d").hidden)store.set("savoie-aide-3d",store.get("savoie-aide-3d",0)+1)}
+if(on&&three){three.resize();three.dirty=1;if(cur){const[lo,la]=where(cur.k,cur.i);focus3d(...P(lo,la))}}}
+$("b3d").onclick=()=>go3d(!is3d);$("h3x").onclick=()=>{$("h3d").hidden=true;store.set("savoie-aide-3d",3)};
 
 const ring=d=>d.split("M").filter(Boolean).map(p=>p.replace("Z","").split("L").map(q=>q.split(",").map(Number)));
 const UM=(PROJ.lon1-PROJ.lon0)*K*111320/1000; /* mètres par unité de carte */
@@ -553,7 +558,12 @@ function init3d(){
 const cv=$("gl"),rd=new THREE.WebGLRenderer({canvas:cv,antialias:!COARSE||devicePixelRatio<2,powerPreference:"high-performance"});rd.setPixelRatio(Math.min(COARSE?1.75:2,devicePixelRatio));
 const sc=new THREE.Scene(),bg=()=>new THREE.Color(getComputedStyle($("box")).backgroundColor);sc.background=bg();sc.fog=new THREE.Fog(sc.background,1400,3200);
 const cam=new THREE.PerspectiveCamera(45,1.2,2,6000);
-const ctl=new THREE.OrbitControls(cam,cv);ctl.enableDamping=true;ctl.dampingFactor=.12;ctl.maxPolarAngle=1.38;ctl.minDistance=12;ctl.maxDistance=1700;ctl.screenSpacePanning=false;ctl.rotateSpeed=.55;ctl.zoomSpeed=1.1;ctl.panSpeed=.9;
+const ctl=new THREE.OrbitControls(cam,cv);ctl.enableDamping=true;ctl.dampingFactor=.12;ctl.maxPolarAngle=1.38;ctl.minDistance=12;ctl.maxDistance=1700;ctl.screenSpacePanning=false;ctl.rotateSpeed=.55;ctl.zoomSpeed=1.1;ctl.panSpeed=1;
+/* navigation façon carte : glisser = se déplacer ; clic droit / Ctrl ou 2 doigts = tourner ; molette / pincer = zoomer */
+ctl.mouseButtons={LEFT:THREE.MOUSE.PAN,MIDDLE:THREE.MOUSE.DOLLY,RIGHT:THREE.MOUSE.ROTATE};ctl.touches={ONE:THREE.TOUCH.PAN,TWO:THREE.TOUCH.DOLLY_ROTATE};ctl.keyPanSpeed=20;ctl.listenToKeyEvents&&ctl.listenToKeyEvents(window);
+cv.addEventListener("contextmenu",e=>e.preventDefault());
+ctl.addEventListener("start",()=>{if(!$("h3d").hidden)setTimeout(()=>$("h3d").hidden=true,2500)});
+ctl.addEventListener("end",()=>{const t=ctl.target,l=g.worldToLocal(t.clone()),y=yXY(l.x,l.z);if(Math.abs(t.y-y)>1){const d=y-t.y;t.y+=d;cam.position.y+=d;three.dirty=1}});
 sc.add(new THREE.HemisphereLight(0xf4f8ff,0x3a4a3a,.55));const sun=new THREE.DirectionalLight(0xfff1dc,1.05);sun.position.set(-420,520,-360);sc.add(sun);sc.add(new THREE.AmbientLight(0xffffff,.12));
 const g=new THREE.Group();g.position.set(-500,0,-H/2);sc.add(g);
 const tg=new THREE.Group();g.add(tg);const tmat=new THREE.MeshLambertMaterial({vertexColors:true});const terr=[];

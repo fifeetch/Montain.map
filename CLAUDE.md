@@ -37,7 +37,7 @@
 
 - Maillage construit depuis la grille (la grille fine des 3 Vallées remplace la grande grille dans sa zone, bords fondus sur 12 cellules), exagération ×1,5, couleurs selon l'altitude et la pente (vert, roche, neige au-dessus d'environ 2 400–2 700 m), lumière du nord-ouest. Hors des 3 départements, le terrain est estompé (masque dessiné depuis les contours).
 - Stations, villes, sommets et mes points : étiquettes (sprites) posées à l'altitude lue dans la grille (`elevAt`), noms affichés selon la distance. Routes en rubans posés sur le relief, pistes et remontées en traits.
-- Rendu seulement quand la vue bouge (économie de batterie). Un doigt : rotation ; deux doigts : zoom et déplacement.
+- Rendu seulement quand la vue bouge (économie de batterie). Navigation façon carte : un doigt ou clic gauche = se déplacer ; deux doigts = zoom + rotation ; clic droit = tourner ; molette = zoom. Petit rappel des gestes affiché aux 3 premiers passages en 3D (`savoie-aide-3d`).
 
 ## Vérifications
 

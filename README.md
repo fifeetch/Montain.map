@@ -11,7 +11,7 @@ Double-clique sur `index.html` : la carte s'ouvre dans ton navigateur. Il n'y a 
 - **Rechercher** : tape le nom d'une station, d'une ville ou « 3 Vallées » dans la barre du haut, puis choisis un résultat : la carte zoome dessus et ouvre sa fiche.
 - **Sur téléphone**, la barre du bas a trois onglets : *Carte*, *Stations* (la liste avec les filtres de taille, département et secteur) et *Mes points*.
 - **Calques** (bouton en haut à droite) : interrupteurs pour afficher ou masquer stations, pistes, villes, autoroutes, routes, lacs, tes points et le relief.
-- **3D / 2D** : le gros bouton sous « Calques ». En 3D, un doigt fait tourner la vue, deux doigts zooment.
+- **3D / 2D** : le gros bouton sous « Calques ». En 3D, glisse pour te déplacer ; deux doigts (ou clic droit) pour tourner, pincer (ou molette) pour zoomer.
 - **Fiches** : elles montent du bas de l'écran ; glisse-les vers le bas (ou touche ×) pour les fermer.
 - **Plan des pistes** : sur la fiche d'une station des 3 Vallées, le bouton « Plan des pistes » zoome sur le domaine. Touche une piste ou une remontée pour voir sa fiche. La légende se replie d'un clic.
 - La première visite affiche une aide en 3 bulles, qui ne revient plus ensuite.
