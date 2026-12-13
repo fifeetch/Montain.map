@@ -57,6 +57,6 @@ Les routes viennent d'OpenStreetMap (`routes-osm.js`, régénéré avec `outils/
 
 ## Plan des pistes d'un domaine (hors ligne)
 
-`plan-3vallees.html` est le plan des 3 Vallées seul, en 2D et en 3D, dans un seul fichier qui marche sans Internet. Pour un autre domaine : ajouter son fichier `pistes-<id>.js` (et sa grille de relief fine), puis lancer `python3 outils/plan.py <id>`.
+`plan-3vallees.html`, `plan-7laux.html` et `plan-sybelles.html` sont les plans de chaque domaine seul, en 2D et en 3D, dans un seul fichier qui marche sans Internet. Pour un autre domaine : ajouter son fichier `pistes-<id>.js` (et sa grille de relief fine), puis lancer `python3 outils/plan.py <id>`.
 
 Sur téléphone, le plus simple est de publier le dépôt avec GitHub Pages, d'ouvrir `https://<compte>.github.io/montain.map/plan-3vallees.html` puis « Ajouter à l'écran d'accueil » : le plan reste ensuite disponible sans réseau.

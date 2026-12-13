@@ -7,7 +7,7 @@ ap=argparse.ArgumentParser();ap.add_argument('src');ap.add_argument('out');ap.ad
 A=ap.parse_args();src,out=A.src,A.out
 d=json.load(open(src));F=d['features']
 TV=A.skiarea
-in3v=lambda f:any(s['properties']['id']==TV for s in f['properties'].get('skiAreas') or [])
+in3v=lambda f:any(s["properties"]["id"] in TV.split(",") for s in f["properties"].get("skiAreas") or [])
 K=math.cos(math.radians(45.35))
 def dist(a,b):return math.hypot((b[0]-a[0])*111320*K,(b[1]-a[1])*111320)
 def dp(pts,tol):

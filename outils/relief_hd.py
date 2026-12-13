@@ -4,10 +4,11 @@ calcule un estompage multidirectionnel (JPEG gris), l'altitude (PNG gris, pas de
 Usage : python3 outils/relief_hd.py <dossier_tuiles> relief-hd.js"""
 import math,os,sys,io,base64,urllib.request,concurrent.futures as cf,numpy as np
 from PIL import Image,ImageFilter
-T=sys.argv[1];OUT=sys.argv[2];os.makedirs(T,exist_ok=True)
+T=os.environ.get("TUILES","/tmp/tuiles")
 def tx(lon,z):return (lon+180)/360*2**z
 def ty(lat,z):r=math.radians(lat);return (1-math.log(math.tan(r)+1/math.cos(r))/math.pi)/2*2**z
 def mosaic(z,lon0,lon1,lat0,lat1):
+    os.makedirs(T,exist_ok=True)
     X=range(int(tx(lon0,z)),int(tx(lon1,z))+1);Y=range(int(ty(lat0,z)),int(ty(lat1,z))+1)
     def f(j):
         x,y=j;p=f"{T}/{z}_{x}_{y}.png"
@@ -54,10 +55,12 @@ def pack(h,lon0,lon1,lat0,lat1,nx,ny,q=84,info_div=2):
     inf=alt+pen
     print(nx,ny,len(om)//1000,'Ko ombre',len(inf)//1000,'Ko info')
     return f'{{lon0:{lon0},lon1:{lon1},lat0:{lat0},lat1:{lat1},w:{nx},h:{ny},ombre:"data:image/jpeg;base64,{om}",alt:"data:image/png;base64,{alt}",pente:"data:image/jpeg;base64,{pen}"}}'
-Z=(4.65,7.30,46.52,44.62);NX,NY=2048,2096
-main=pack(sample(11,*Z,NX,NY),*Z,NX,NY,q=78)
-F=(6.42,6.76,45.49,45.18);fx,fy=1024,1314   # 3 Vallées (avec Orelle), ~26 m
-fine=pack(sample(13,*F,fx,fy),*F,fx,fy,q=82,info_div=2)
-with open(OUT,'w') as o:
-    o.write("/* Relief haute définition : estompage (JPEG), altitude (PNG, valeur × 20 m) et pente (JPEG, degrés).\n   Source : AWS Terrain Tiles (Mapzen terrarium), d'après SRTM, GMTED, etc. Généré par outils/relief_hd.py */\n")
-    o.write(f"window.RELIEF_HD={main};\nwindow.RELIEF_HD_FINE=[{fine}];\n")
+if __name__=="__main__":
+    T=sys.argv[1];OUT=sys.argv[2]
+    Z=(4.65,7.30,46.52,44.62);NX,NY=2048,2096
+    main=pack(sample(11,*Z,NX,NY),*Z,NX,NY,q=78)
+    F=(6.42,6.76,45.49,45.18);fx,fy=1024,1314   # 3 Vallées (avec Orelle), ~26 m
+    fine=pack(sample(13,*F,fx,fy),*F,fx,fy,q=82,info_div=2)
+    with open(OUT,'w') as o:
+        o.write("/* Relief haute définition : estompage (JPEG), altitude (PNG, valeur × 20 m) et pente (JPEG, degrés).\n   Source : AWS Terrain Tiles (Mapzen terrarium), d'après SRTM, GMTED, etc. Généré par outils/relief_hd.py */\n")
+        o.write(f"window.RELIEF_HD={main};\nwindow.RELIEF_HD_FINE=[{fine}];\n")
