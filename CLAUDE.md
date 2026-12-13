@@ -14,6 +14,11 @@
 - `pistes-<domaine>.js` : un fichier par domaine skiable, qui ajoute un objet à `window.DOMAINES` (nom, stations reliées, bbox, pistes, remontées). Format décrit en tête de `pistes-3vallees.js`. Généré depuis un export OpenSkiMap avec `outils/pistes.py`.
 - `lib/` : three.js r128 et OrbitControls (licence MIT), chargés à la demande quand on passe en 3D (cdnjs en secours).
 
+## Style « Nuit alpine » (validé par Fi)
+
+- Accent bleu glacier `--acc` (clair #2563c9 / sombre #6aa8ff, texte `--acc-ink`), plus de jaune. Bandeau #102a43 / #07111b. Palette complète dans les variables CSS de `:root` (mode clair et sombre via `light-dark()`).
+- Couleurs des stations : petite `--p`, moyenne `--m`, grande `--g`. Titres Barlow Condensed 700, texte Barlow. Rayons de 14 px, boutons flottants en pilule.
+
 ## Interface (chantier 1)
 
 - En-tête : titre + recherche (stations, villes, mes points, domaines) avec suggestions.
@@ -30,7 +35,7 @@
 
 ## Relief 3D (chantier 3)
 
-- Maillage construit depuis la grille (pas de 2 sur téléphone), exagération ×1,5, couleurs selon l'altitude et la pente (vert, roche, neige au-dessus d'environ 2 400–2 700 m), lumière du nord-ouest. Hors des 3 départements, le terrain est estompé (masque dessiné depuis les contours).
+- Maillage construit depuis la grille (la grille fine des 3 Vallées remplace la grande grille dans sa zone, bords fondus sur 12 cellules), exagération ×1,5, couleurs selon l'altitude et la pente (vert, roche, neige au-dessus d'environ 2 400–2 700 m), lumière du nord-ouest. Hors des 3 départements, le terrain est estompé (masque dessiné depuis les contours).
 - Stations, villes, sommets et mes points : étiquettes (sprites) posées à l'altitude lue dans la grille (`elevAt`), noms affichés selon la distance. Routes en rubans posés sur le relief, pistes et remontées en traits.
 - Rendu seulement quand la vue bouge (économie de batterie). Un doigt : rotation ; deux doigts : zoom et déplacement.
 
