@@ -431,7 +431,7 @@ function tapItem(g){if(g.classList.contains("st"))show(+g.dataset.i);else if(g.c
 function where(k,i){return k==="s"?[S[i][2],S[i][1]]:k==="v"?[V[i][2],V[i][1]]:[mine[i].lo,mine[i].la]}
 function goTo(k,i){if(k==="s"){if(!vis(S[i]))resetFilters();if(!lays.st){lays.st=1;applyLays()}}if(k==="v"&&!lays.vi){lays.vi=1;applyLays()}if(k==="m"&&!lays.mi){lays.mi=1;applyLays()}
 setTab("map");(k==="s"?show:k==="v"?showV:showM)(i);const[lo,la]=where(k,i),[x,y]=P(lo,la);
-requestAnimationFrame(()=>{flyTo(around(x,y,k==="v"?200:140));if(three&&is3d)focus3d(x,y)})}
+requestAnimationFrame(()=>{flyTo(around(x,y,rect().w*(k==="v"?.5:.36)));if(three&&is3d)focus3d(x,y)})}
 
 /* ===== recherche ===== */
 let IDX=[],hits=[],hi=-1;
