@@ -8,7 +8,10 @@
 
 ## Structure
 
-- `index.html` contient le style, la carte SVG (2D), la vue Three.js r128 (3D, chargée depuis cdnjs à la demande), les calques et l'ajout de points (stockés en localStorage sous `savoie-points`).
+- `index.html` contient le style, la carte SVG (2D), la vue Three.js r128 (3D, chargée à la demande depuis `lib/`, avec cdnjs en secours), les calques et l'ajout de points (stockés en localStorage sous `savoie-points`).
+- Interface (chantier 1, déc. 2026) : en-tête titre + recherche avec suggestions ; sous 900 px, barre d'onglets en bas (Carte / Stations / Mes points) et le panneau `#side` passe en plein écran ; au-dessus de 900 px, `#side` est une colonne à gauche. Bouton « Calques » (interrupteurs, clés `st pi vi au ro la mi re`, sauvegardés sous `savoie-lays`), bouton 2D/3D, fiche en panneau bas (`openSheet`, glisser pour fermer), aide en 3 bulles (`savoie-aide-vue`).
+- Les calques `pi` (pistes) et `re` (relief) sont grisés tant que `window.DOMAINES` / `window.RELIEF` n'existent pas.
+- `window.APP` expose quelques fonctions (projection, `openSheet`, `tapHandlers`, `onSet`…) pour les modules ajoutés ensuite.
 - `data.js` contient toutes les données. La projection est équirectangulaire (`PROJ`) : x = (lon − lon0)·cos(45,5°)·SX et y = (lat0 − lat)·SX, avec une largeur de 1000 unités.
 - La page est aussi publiée comme artefact sur claude.ai. Celui-ci bloque les images et requêtes vers d'autres sites : toute donnée doit donc être embarquée dans les fichiers du projet (pas de tuiles distantes).
 
