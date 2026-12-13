@@ -50,3 +50,7 @@ Pour ajouter un domaine skiable (Paradiski, Espace Killy…), voir la section «
 ## Vue Été (Savoie)
 
 En vue Été, la carte montre les sentiers de randonnée et de VTT, les refuges et plus de 1 000 sommets de Savoie, issus d'OpenStreetMap (`rando-savoie.js`, régénéré avec `outils/rando.py`). Zoome pour voir apparaître les itinéraires, puis les sentiers (couleur selon la difficulté). Touche un sentier, un refuge ou un sommet pour ouvrir sa fiche.
+
+## Routes et cols
+
+Les routes viennent d'OpenStreetMap (`routes-osm.js`, régénéré avec `outils/routes.py`) : autoroutes, routes nationales, départementales et cols routiers, chacun avec son interrupteur dans « Calques ». Touche un col pour voir son altitude.

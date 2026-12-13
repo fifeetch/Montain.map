@@ -42,6 +42,11 @@
 - Sentiers en 2D : découpés en cases de 20 unités, créés seulement quand la case est à l'écran et que l'on zoome (itinéraires dès u<0,35, sentiers dès u<0,12). Traits en `vector-effect:non-scaling-stroke` (pas de réécriture CSS au zoom, pour la fluidité). Toucher un sentier : recherche tolérante autour du doigt. En 3D : un seul objet de lignes par couleur.
 - Sommets : `PEAKS` = `SOM` (grands, toujours en avant) + sommets OSM (les doublons à moins de 600 m sont retirés), affichés selon altitude et zoom.
 
+## Routes et cols (déc. 2026)
+
+- `routes-osm.js` (`window.ROUTES`) : `au` autoroutes, `rn` nationales et grands axes (trunk/primary), `ro` départementales (secondary), `cols` = cols routiers (à moins de 150 m d'une de ces routes). Généré par `outils/routes.py`. Si le fichier manque, la carte reprend les tracés simplifiés `AU`/`RO` de data.js.
+- Calques : `au` Autoroutes, `rn` Routes nationales, `ro` Départementales (masquées en vue très large), `co` Cols. Traits en `non-scaling-stroke`, cartouches de numéros mis à l'échelle seulement quand le zoom change.
+
 ## Relief 3D (chantier 3)
 
 - Maillage construit depuis la grille (la grille fine des 3 Vallées remplace la grande grille dans sa zone, bords fondus sur 12 cellules), exagération ×1,5, couleurs selon l'altitude et la pente (vert, roche, neige au-dessus d'environ 2 400–2 700 m), lumière du nord-ouest. Hors des 3 départements, le terrain est estompé (masque dessiné depuis les contours).
@@ -51,5 +56,5 @@
 ## Vérifications
 
 - Les chiffres des stations (altitudes, km) sont approximatifs et marqués « ≈ ».
-- Les tracés routiers sont simplifiés et placés à la main : ils peuvent être remplacés par des tracés OpenStreetMap simplifiés.
+- Les tracés routiers viennent d'OpenStreetMap (routes-osm.js), simplifiés à ~20 m.
 - Tester en 390×780 et 1366×820, en clair et en sombre, sans erreur console, avant de livrer.

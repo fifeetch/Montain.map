@@ -12,7 +12,7 @@
 --line:light-dark(#d3dde6,#24384d);--lake:light-dark(#a9cde8,#1f4f75);--panel:light-dark(#ffffff,#12233a);
 --hover:light-dark(#eef3f7,#1a2f4a);--dep:light-dark(#102a43,#7fa3c6);
 --p:light-dark(#1f6fd1,#4b91ec);--m:light-dark(#d1342b,#ef5a4f);--g:light-dark(#111418,#f1f4f7);--gr:light-dark(#fff,#111418);
---road:light-dark(#cf5a26,#e3804a);--sec:light-dark(#c99700,#c99a1a);--mine:#8a2be2;
+--road:light-dark(#cf5a26,#e3804a);--sec:light-dark(#c99700,#c99a1a);--dep2:light-dark(#b59a6a,#8f7c58);--mine:#8a2be2;
 --acc:light-dark(#2563c9,#6aa8ff);--acc-ink:light-dark(#fff,#07111b);
 --shadow:0 8px 28px rgba(5,20,35,.22);--tabh:64px;--fd:"Barlow Condensed","Arial Narrow",system-ui,sans-serif}
 *{box-sizing:border-box;min-width:0}
@@ -102,8 +102,10 @@ select{font:inherit;font-size:16px;min-height:44px;border-radius:12px;padding:0 
 #map .dl{fill:var(--dep);opacity:.28;font-family:var(--fd);font-weight:700;letter-spacing:.06em;pointer-events:none}
 #map .nb{fill:none;stroke:var(--line)}
 #map .lake{fill:var(--lake)}
-#map .au{fill:none;stroke:var(--road);stroke-linejoin:round;stroke-linecap:round}
-#map .ro{fill:none;stroke:var(--sec);stroke-linejoin:round;stroke-linecap:round}
+#map .au,#map .rn,#map .ro{fill:none;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}
+#map .au{stroke:var(--road);stroke-width:3.4px}#map .rn{stroke:var(--sec);stroke-width:2.2px}#map .ro{stroke:var(--dep2);stroke-width:1.2px}
+#map #L-ro[data-z="0"]{display:none}#map .rlab rect{stroke:#fff;stroke-width:1px}#map .rlab-ro rect{fill:#9c8452}
+#map .co circle.p{fill:#3b5b7a;stroke:#fff;stroke-width:1.5px}#map .co .hc{fill:transparent;cursor:pointer}#map .co text{font-size:11.5px;font-weight:600;fill:light-dark(#23384d,#c9dcef);stroke:var(--land);stroke-width:3px;paint-order:stroke;pointer-events:none}#map #L-co[data-t="0"] text{display:none}
 #map text{font-family:Barlow,system-ui,sans-serif;paint-order:stroke;stroke:var(--land);stroke-linejoin:round}
 #map .rl{font-weight:700;fill:#fff;stroke:none}
 #map .reg{fill:var(--mute);stroke:var(--near);font-style:italic}
@@ -270,7 +272,7 @@ dialog input[type=text]{width:100%;font:inherit;font-size:16px;min-height:46px;p
   <svg id="map" viewBox="0 0 1000 1023" role="img" aria-label="Carte de la Savoie, de la Haute-Savoie et de l'Isère">
    <g id="vp">
     <g id="nbs"></g><path class="lake" id="leman"/><g id="deps"></g><g id="L-re"></g><g id="dlab"></g>
-    <g id="L-la"></g><g id="L-ro"></g><g id="L-au"></g><g id="L-ra"></g><g id="L-pi"></g><g id="L-pn"></g><g id="regs"></g><g id="L-so"></g><g id="L-rf"></g><g id="L-vi"></g><g id="L-st"></g><g id="L-mi"></g>
+    <g id="L-la"></g><g id="L-ro"></g><g id="L-rn"></g><g id="L-au"></g><g id="L-ra"></g><g id="L-pi"></g><g id="L-pn"></g><g id="regs"></g><g id="L-so"></g><g id="L-rf"></g><g id="L-co"></g><g id="L-vi"></g><g id="L-st"></g><g id="L-mi"></g>
    </g>
   </svg>
   <canvas id="gl" aria-label="Vue 3D du relief"></canvas>
@@ -319,6 +321,7 @@ dialog input[type=text]{width:100%;font:inherit;font-size:16px;min-height:46px;p
 <!-- Plans des pistes : un fichier par domaine (ajouter une ligne pour chaque nouveau domaine) -->
 <script src="pistes-3vallees.js"></script>
 <script src="rando-savoie.js"></script>
+<script src="routes-osm.js"></script>
 <script>
 {
 /* ===== projection et outils ===== */
@@ -338,11 +341,11 @@ const DEPN={"73":"Savoie","74":"Haute-Savoie","38":"Isère"};
 
 let mine=store.get("savoie-points",[]);if(!Array.isArray(mine))mine=[];
 const saveMine=()=>store.set("savoie-points",mine);
-const LAYS=[["st","Stations","var(--m)"],["pi","Pistes","#2e9e44"],["pn","Noms des pistes","#1f6fd1"],["ra","Sentiers de randonnée","#c2255c"],["rf","Refuges","#8a3b12"],["so","Sommets","#7a5c3e"],["vi","Villes","var(--ink)"],["au","Autoroutes","var(--road)"],["ro","Routes","var(--sec)"],["la","Lacs","var(--lake)"],["mi","Mes points","var(--mine)"],["re","Relief","#9a8a74"]];
-let lays=Object.assign({ra:1,rf:1,pn:1,so:1,st:1,pi:1,vi:1,au:1,ro:1,la:1,mi:1,re:1},store.get("savoie-lays",{}));
+const LAYS=[["st","Stations","var(--m)"],["pi","Pistes","#2e9e44"],["pn","Noms des pistes","#1f6fd1"],["ra","Sentiers de randonnée","#c2255c"],["rf","Refuges","#8a3b12"],["so","Sommets","#7a5c3e"],["vi","Villes","var(--ink)"],["au","Autoroutes","var(--road)"],["rn","Routes nationales","var(--sec)"],["ro","Départementales","var(--dep2)"],["co","Cols","#3b5b7a"],["la","Lacs","var(--lake)"],["mi","Mes points","var(--mine)"],["re","Relief","#9a8a74"]];
+let lays=Object.assign({rn:1,co:1,ra:1,rf:1,pn:1,so:1,st:1,pi:1,vi:1,au:1,ro:1,la:1,mi:1,re:1},store.get("savoie-lays",{}));
 let saison=store.get("savoie-saison","hiver")==="ete"?"ete":"hiver";const SEASON={pi:"hiver",pn:"hiver",ra:"ete",rf:"ete"};
 const LV=k=>!!lays[k]&&avail(k)&&(!SEASON[k]||SEASON[k]===saison);
-const avail=k=>k==="pi"||k==="pn"?!!(window.DOMAINES&&DOMAINES.length):k==="re"?!!window.RELIEF:k==="ra"||k==="rf"?!!window.RANDO:true;
+const avail=k=>k==="pi"||k==="pn"?!!(window.DOMAINES&&DOMAINES.length):k==="re"?!!window.RELIEF:k==="ra"||k==="rf"?!!window.RANDO:k==="rn"||k==="co"?!!window.ROUTES:true;
 
 /* ===== calques fixes ===== */
 $("cols").innerHTML=COLS.map((c,i)=>`<label><input type="radio" name="col" value="${c}" ${i?"":"checked"} aria-label="Couleur ${i+1}"><span style="background:${c}"></span></label>`).join("");
@@ -350,8 +353,13 @@ $("nbs").innerHTML=NEIGH.map(d=>`<path class="nb" d="${d}"/>`).join("");
 $("deps").innerHTML=Object.entries(DEPS).map(([k,o])=>`<path class="dep" data-k="${k}" d="${o.d}"/>`).join("");
 $("dlab").innerHTML=[["73",45.42,6.55],["74",46.03,6.33],["38",45.30,5.35]].map(([k,la,lo])=>{const[x,y]=P(lo,la);return`<text class="dl" data-x="${x}" data-y="${y}" text-anchor="middle">${DEPS[k].n.toUpperCase()}</text>`}).join("");
 $("leman").setAttribute("d",pth(LK[3])+"Z");$("L-la").innerHTML=LK.filter((l,i)=>i!==3).map(l=>`<path class="lake" d="${pth(l)}Z"/>`).join("");
-const roadSvg=(arr,cls)=>arr.map(([n,c])=>{const m=c[Math.floor(c.length/2)],[x,y]=P(m[0],m[1]);return`<path class="${cls}" d="${pth(c)}"/><g class="rlab" data-x="${x}" data-y="${y}" data-n="${n}"><rect rx="3" fill="${cls==="au"?"#cf5a26":"#b08400"}"/><text class="rl">${n}</text></g>`}).join("");
-$("L-au").innerHTML=roadSvg(AU,"au");$("L-ro").innerHTML=roadSvg(RO,"ro");
+const roadSvg=(arr,cls)=>arr.map(([n,c])=>{const m=c[Math.floor(c.length/2)],[x,y]=P(m[0],m[1]);return`<path class="${cls}" d="${pth(c)}"/><g class="rlab rlab-${cls}" data-x="${x}" data-y="${y}"><rect x="${-(n.length*3.5+4)}" y="-7.5" width="${n.length*7+8}" height="15" rx="3" fill="${cls==="au"?"#cf5a26":"#b08400"}"/><text class="rl" y="4" text-anchor="middle" style="font-size:11px">${n}</text></g>`}).join("");
+const RT=window.ROUTES;
+if(RT){const d4=e=>{const o=[];let x=0,y=0;for(let i=0;i<e.length;i+=2){x+=e[i];y+=e[i+1];o.push([x/1e4,y/1e4])}return o};["au","rn","ro"].forEach(k=>RT[k].forEach(r=>r.c=r[2].map(d4)));
+ const lab=(k,r)=>{if(!r[0])return"";const c=r.c.reduce((a,b)=>b.length>a.length?b:a),m=c[Math.floor(c.length/2)],[x,y]=P(m[0],m[1]);return`<g class="rlab rlab-${k}" data-x="${x}" data-y="${y}"><rect x="${-(r[0].length*3.5+4)}" y="-7.5" width="${r[0].length*7+8}" height="15" rx="3" fill="${k==="au"?"#cf5a26":"#b08400"}"/><text class="rl" y="4" text-anchor="middle" style="font-size:11px">${esc(r[0])}</text></g>`};
+ ["au","rn","ro"].forEach(k=>$("L-"+k).innerHTML=RT[k].map(r=>r.c.map(c=>`<path class="${k}" d="${pth(c)}"/>`).join("")).join("")+RT[k].map(r=>lab(k,r)).join(""));
+ $("L-co").innerHTML=RT.cols.map(([n,e,lo,la],i)=>{const[x,y]=P(lo,la);return`<g class="co" data-i="${i}" data-x="${x}" data-y="${y}"><circle class="hc" r="9"/><circle class="p" r="4"/><text x="7" y="4">${esc(n)}${e?" "+e.toLocaleString("fr-FR")+" m":""}</text></g>`}).join("")}
+else{$("L-au").innerHTML=roadSvg(AU,"au");$("L-ro").innerHTML=roadSvg(RO,"rn")}
 $("regs").innerHTML=RG.map(([n,la,lo])=>{const[x,y]=P(lo,la);return`<text class="reg" data-x="${x}" data-y="${y}" text-anchor="middle">${n}</text>`}).join("");
 $("L-vi").innerHTML=V.map(([n,la,lo],i)=>{const[x,y]=P(lo,la);return`<g class="vi" data-v="${i}" data-x="${x}" data-y="${y}"><rect/><text>${esc(n)}</text></g>`}).join("");
 $("L-st").innerHTML=S.map((s,i)=>{const[x,y]=P(s[2],s[1]);return`<g class="st" data-i="${i}" data-x="${x}" data-y="${y}" tabindex="0" role="button" aria-label="${esc(s[0])}"><circle class="hit"/><circle class="pt f-${s[4]}"/><text>${esc(s[0])}</text></g>`}).join("");
@@ -436,14 +444,13 @@ t.setAttribute("x",x+r+4*u);t.setAttribute("y",y+4.5*u);t.style.fontSize=13*u+"p
 document.querySelectorAll(".vi").forEach(g=>{const x=+g.dataset.x,y=+g.dataset.y,v=V[+g.dataset.v],sz=(v[3]>100000?9:v[3]>15000?7:5)*u,[rc,t]=g.children;
 rc.setAttribute("x",x-sz/2);rc.setAttribute("y",y-sz/2);rc.setAttribute("width",sz);rc.setAttribute("height",sz);
 t.setAttribute("x",x+sz/2+3*u);t.setAttribute("y",y-4*u);t.style.fontSize=(v[3]>100000?15:v[3]>15000?13:11)*u+"px";t.style.strokeWidth=3*u+"px";t.style.display=(v[3]>100000||v[3]>25000&&u<2||v[3]>10000&&u<1.3||u<.8||on(g))?"":"none"});
-document.querySelectorAll(".rlab").forEach(g=>{const x=+g.dataset.x,y=+g.dataset.y,n=g.dataset.n,w=(n.length*7+8)*u,h=15*u,[rc,t]=g.children;
-g.style.display=(g.closest("#L-au")&&u<2.2||u<1.4)?"":"none";rc.setAttribute("x",x-w/2);rc.setAttribute("y",y-h/2);rc.setAttribute("width",w);rc.setAttribute("height",h);t.setAttribute("x",x);t.setAttribute("y",y+4*u);t.setAttribute("text-anchor","middle");t.style.fontSize=11*u+"px"});
-document.querySelectorAll(".au").forEach(p=>p.style.strokeWidth=3.5*u);document.querySelectorAll(".ro").forEach(p=>p.style.strokeWidth=2*u);
+if(u!==rdU){rdU=u;$("L-ro").dataset.z=u<1.3?"1":"0";document.querySelectorAll(".rlab").forEach(g=>{const k=g.classList.contains("rlab-au")?2.2:g.classList.contains("rlab-rn")?1:.3;g.style.display=u<k?"":"none";if(u<k)g.setAttribute("transform",`translate(${g.dataset.x},${g.dataset.y}) scale(${u})`)});
+ const C=$("L-co");C.dataset.t=u<.35?"1":"0";C.style.visibility=u<.9?"":"hidden";if(u<.9)C.querySelectorAll(".co").forEach(g=>g.setAttribute("transform",`translate(${g.dataset.x},${g.dataset.y}) scale(${u})`))}
 document.querySelectorAll(".reg").forEach(t=>{t.setAttribute("x",t.dataset.x);t.setAttribute("y",t.dataset.y);t.style.fontSize=13*u+"px";t.style.strokeWidth=3*u+"px"});
 document.querySelectorAll(".nb").forEach(p=>p.style.strokeWidth=u);document.querySelectorAll(".dep").forEach(p=>p.style.strokeWidth=2.2*u);
 document.querySelectorAll(".dl").forEach(t=>{t.setAttribute("x",t.dataset.x);t.setAttribute("y",t.dataset.y);t.style.fontSize=26*u+"px";t.style.display=u>1.2?"":"none"});
 onSet.forEach(f=>f(u))}
-const onSet=[];
+const onSet=[];let rdU=-1;
 function zoom(f,cx=vb.x+vb.w/2,cy=vb.y+vb.h/2){cancelAnimationFrame(anim);const w=Math.min(1800,Math.max(25,vb.w*f)),r=w/vb.w;vb={x:cx-(cx-vb.x)*r,y:cy-(cy-vb.y)*r,w,h:vb.h*r};set()}
 const home=()=>frame(-10,-10,1010,H+10);
 function fit(){const L=S.filter(vis);if(!(va||dp)||!L.length)return flyTo(home());
@@ -452,7 +459,7 @@ function toSvg(cx,cy){const r=rect(),s=vb.w/r.w;return[vb.x+(cx-r.l)*s,vb.y+(cy-
 $("zi").onclick=()=>zoom(.6);$("zo").onclick=()=>zoom(1.6);$("z0").onclick=()=>{closeSheet();flyTo(home())};
 svg.addEventListener("wheel",e=>{e.preventDefault();const[x,y]=toSvg(e.clientX,e.clientY);zoom(e.deltaY<0?.85:1.18,x,y)},{passive:false});
 const pt=new Map();let moved=0,pd=0,dg=null,dpos=null;
-svg.addEventListener("pointerdown",e=>{cancelAnimationFrame(anim);dg=e.target.closest&&e.target.closest(".st,.mi,.vi,.pk,.rk,.rf,.so");if(!dg&&LV("ra"))for(const[dx,dy]of[[0,-7],[7,0],[0,7],[-7,0],[0,-13],[13,0],[0,13],[-13,0]]){const el=document.elementFromPoint(e.clientX+dx,e.clientY+dy);if(el&&el.classList&&el.classList.contains("rk")){dg=el;break}}dpos=[e.clientX,e.clientY];try{svg.setPointerCapture(e.pointerId)}catch(_){}pt.set(e.pointerId,[e.clientX,e.clientY]);if(pt.size===1)moved=0;if(pt.size===2){const[a,b]=[...pt.values()];pd=Math.hypot(a[0]-b[0],a[1]-b[1])}});
+svg.addEventListener("pointerdown",e=>{cancelAnimationFrame(anim);dg=e.target.closest&&e.target.closest(".st,.mi,.vi,.pk,.rk,.rf,.so,.co");if(!dg&&LV("ra"))for(const[dx,dy]of[[0,-7],[7,0],[0,7],[-7,0],[0,-13],[13,0],[0,13],[-13,0]]){const el=document.elementFromPoint(e.clientX+dx,e.clientY+dy);if(el&&el.classList&&el.classList.contains("rk")){dg=el;break}}dpos=[e.clientX,e.clientY];try{svg.setPointerCapture(e.pointerId)}catch(_){}pt.set(e.pointerId,[e.clientX,e.clientY]);if(pt.size===1)moved=0;if(pt.size===2){const[a,b]=[...pt.values()];pd=Math.hypot(a[0]-b[0],a[1]-b[1])}});
 svg.addEventListener("pointermove",e=>{if(!pt.has(e.pointerId))return;const o=pt.get(e.pointerId),n=[e.clientX,e.clientY];
 if(pt.size===1){const s=vb.w/rect().w,dx=n[0]-o[0],dy=n[1]-o[1];moved+=Math.abs(dx)+Math.abs(dy);vb.x-=dx*s;vb.y-=dy*s;set()}
 pt.set(e.pointerId,n);
@@ -630,7 +637,11 @@ const add=(s,y,x,z,ud,lod,alt)=>{s.position.set(x,y,z);Object.assign(s.userData,
 if(lays.la)LK.forEach(l=>{const s=new THREE.Shape();l.forEach(([lo,la],i)=>{const[x,y]=P(lo,la);i?s.lineTo(x,y):s.moveTo(x,y)});const c=l.reduce((a,p)=>[a[0]+p[0]/l.length,a[1]+p[1]/l.length],[0,0]);
  const m=new THREE.Mesh(new THREE.ShapeGeometry(s),flatMat(0x5f9fd3));m.rotation.x=Math.PI/2;m.position.y=yAt(...c)+.4;dyn.add(m)});
 const road=(arr,col,w)=>{const mt=flatMat(col);arr.forEach(([,c])=>{const r=ribbon(drapePts(c,1.2),w,.45,mt);r&&dyn.add(r)})};
-if(lays.ro)road(RO,0xd9a400,.9);if(lays.au)road(AU,0xe8590c,1.5);
+if(RT){const fl=k=>RT[k].flatMap(r=>r.c.map(c=>[0,c]));
+ if(lays.ro){const o=[];fl("ro").forEach(([,c])=>{const d=drapePts(c,1);for(let k=0;k<d.length-1;k++)o.push(d[k][0],d[k][1]+.25,d[k][2],d[k+1][0],d[k+1][1]+.25,d[k+1][2])});const gm=new THREE.BufferGeometry();gm.setAttribute("position",new THREE.Float32BufferAttribute(o,3));dyn.add(new THREE.LineSegments(gm,new THREE.LineBasicMaterial({color:0x9c8452})))}
+ if(lays.rn)road(fl("rn"),0xd9a400,.8);if(lays.au)road(fl("au"),0xe8590c,1.4);
+ if(lays.co)RT.cols.forEach(([n,e],i)=>{const[,,lo,la]=RT.cols[i],[x,z]=P(lo,la),s=mkSprite({dot:"#3b5b7a",r:8,text:n+(e?` ${e.toLocaleString("fr-FR")} m`:""),size:20,ink:"#23384d"});add(s,yAt(lo,la)+.8,x,z,{fn:()=>tapHandlers.co({dataset:{i}})},260)})}
+else{if(lays.ro)road(RO,0xd9a400,.9);if(lays.au)road(AU,0xe8590c,1.5)}
 hooks3d.forEach(f=>f(dyn,add));
 if(lays.vi)V.forEach(([n,la,lo,p],i)=>{const[x,z]=P(lo,la),big=p>100000,s=mkSprite({square:"#10202f",text:n,size:big?26:22,bold:big}),a=mkSprite({square:"#10202f",mk:24});a.userData.px=[12,12];a.center.set(.5,.5);
  add(s,yAt(lo,la)+.8,x,z,{k:"v",i,pr:1},big?5000:p>25000?520:240,a)});
@@ -722,6 +733,7 @@ function selR(t,i){rSel={t,i};cur={k:"rk",i:0};markR();
   [["Difficulté",r[1]?RDN[r[1]]+" (T"+r[1]+")":"non renseignée"],["Longueur du tronçon","≈ "+km(lenC(r.c))]],[],false)}
  $("capx").hidden=false;$("capx").textContent="Données OpenStreetMap. Vérifie l'état du sentier et la météo avant de partir.";set();if(three)mark3d()}
 tapHandlers.rk=g=>selR(g.dataset.t,+g.dataset.i);
+tapHandlers.co=g=>{const[n,e,lo,la]=RT.cols[+g.dataset.i];cur={k:"pt",i:[lo,la]};openSheet(`<span class="dot" style="background:#3b5b7a"></span>${esc(n)}`,"Col routier",[["Altitude",e?e.toLocaleString("fr-FR")+" m":"non renseignée"]],[],false);$("capx").hidden=false;$("capx").textContent="Données OpenStreetMap. Beaucoup de cols sont fermés l'hiver : vérifie avant de partir.";set();if(three)mark3d()};
 function drawRefuges(){$("L-rf").innerHTML=RD.ref.map((r,i)=>{const[x,y]=P(r[3],r[4]);return`<g class="rf rf-${r[2]}" data-i="${i}" data-x="${x}" data-y="${y}"><circle class="hc" r="10"/><path d="M-6.5,0.5L0,-6.5L6.5,0.5V6.5H-6.5Z"/><text x="10" y="4">${esc(r[0])}</text></g>`}).join("")}
 let rfU=-1;onSet.push(u=>{const L=$("L-rf");if(L.style.display==="none"||u===rfU)return;rfU=u;L.style.visibility=u<.3?"":"hidden";L.dataset.t=u<.09?"1":"0";
  if(u<.3)L.querySelectorAll(".rf").forEach(g=>g.setAttribute("transform",`translate(${g.dataset.x},${g.dataset.y}) scale(${u})`))});
