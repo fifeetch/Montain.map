@@ -33,6 +33,12 @@
 - Ne jamais utiliser les plans officiels dessinés par les stations (protégés).
 - Réseau : depuis l'environnement cloud, Overpass bannit nos adresses ; OpenSkiMap (tiles.openskimap.org) fonctionne s'il est autorisé.
 
+## Saisons, noms des pistes et sommets (déc. 2026)
+
+- Bouton Hiver / Été en haut à gauche de la carte (`savoie-saison`). `SEASON` lie des calques à une saison : hiver = pistes + remontées (`pi`) et noms des pistes (`pn`) ; été = randonnée (`ra`) et refuges (`rf`). `LV(k)` dit si un calque est visible. En été la neige ne commence qu'à ~2 950 m (glaciers).
+- Noms des pistes : un par nom et couleur (le plus long tronçon), visibles en 2D en zoom fort, en 3D de près. Sommets (`so`) : `SOM` dans data.js, affichés selon le zoom.
+- Fi veut les randos, sommets OSM et refuges sur la Savoie (73) seulement pour commencer.
+
 ## Relief 3D (chantier 3)
 
 - Maillage construit depuis la grille (la grille fine des 3 Vallées remplace la grande grille dans sa zone, bords fondus sur 12 cellules), exagération ×1,5, couleurs selon l'altitude et la pente (vert, roche, neige au-dessus d'environ 2 400–2 700 m), lumière du nord-ouest. Hors des 3 départements, le terrain est estompé (masque dessiné depuis les contours).
