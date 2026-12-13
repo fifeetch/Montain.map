@@ -38,6 +38,9 @@
 - Bouton Hiver / Été en haut à gauche de la carte (`savoie-saison`). `SEASON` lie des calques à une saison : hiver = pistes + remontées (`pi`) et noms des pistes (`pn`) ; été = randonnée (`ra`) et refuges (`rf`). `LV(k)` dit si un calque est visible. Neige : dès ~1 500 m en hiver, ~2 950 m en été (glaciers).
 - Noms des pistes : un par nom et couleur (le plus long tronçon), visibles en 2D en zoom fort, en 3D de près. Sommets (`so`) : `SOM` dans data.js, affichés selon le zoom.
 - Fi veut les randos, sommets OSM et refuges sur la Savoie (73) seulement pour commencer.
+- `rando-savoie.js` (`window.RANDO`) : itinéraires balisés `it` (rando/VTT, GR/GRP/PR), sentiers `ch` (difficulté T1–T6 d'après sac_scale), sommets `som`, refuges `ref`. Généré par `outils/rando.py` depuis les GeoJSON OSM de /mnt/project-files/osm/ (extrait Geofabrik).
+- Sentiers en 2D : découpés en cases de 20 unités, créés seulement quand la case est à l'écran et que l'on zoome (itinéraires dès u<0,35, sentiers dès u<0,12). Traits en `vector-effect:non-scaling-stroke` (pas de réécriture CSS au zoom, pour la fluidité). Toucher un sentier : recherche tolérante autour du doigt. En 3D : un seul objet de lignes par couleur.
+- Sommets : `PEAKS` = `SOM` (grands, toujours en avant) + sommets OSM (les doublons à moins de 600 m sont retirés), affichés selon altitude et zoom.
 
 ## Relief 3D (chantier 3)
 

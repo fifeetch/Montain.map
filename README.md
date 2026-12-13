@@ -46,3 +46,7 @@ Pour ajouter un domaine skiable (Paradiski, Espace Killy…), voir la section «
 - Pistes et remontées : © contributeurs OpenStreetMap (licence ODbL), via OpenSkiMap
 - Relief : AWS Terrain Tiles (Mapzen), d'après SRTM et d'autres sources ouvertes
 - Stations, sommets et routes : saisis à la main, chiffres approximatifs à vérifier
+
+## Vue Été (Savoie)
+
+En vue Été, la carte montre les sentiers de randonnée et de VTT, les refuges et plus de 1 000 sommets de Savoie, issus d'OpenStreetMap (`rando-savoie.js`, régénéré avec `outils/rando.py`). Zoome pour voir apparaître les itinéraires, puis les sentiers (couleur selon la difficulté). Touche un sentier, un refuge ou un sommet pour ouvrir sa fiche.
