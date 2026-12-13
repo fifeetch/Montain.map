@@ -1,0 +1,16 @@
+{
+ "name": "Plan des pistes – Les 3 Vallées",
+ "short_name": "Les 3 Vallées",
+ "start_url": "plan-3vallees.html",
+ "display": "standalone",
+ "background_color": "#102a43",
+ "theme_color": "#102a43",
+ "icons": [
+  {
+   "src": "icone-plan.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any maskable"
+  }
+ ]
+}

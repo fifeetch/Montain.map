@@ -47,6 +47,12 @@
 - `routes-osm.js` (`window.ROUTES`) : `au` autoroutes, `rn` nationales et grands axes (trunk/primary), `ro` départementales (secondary), `cols` = cols routiers (à moins de 150 m d'une de ces routes). Généré par `outils/routes.py`. Si le fichier manque, la carte reprend les tracés simplifiés `AU`/`RO` de data.js.
 - Calques : `au` Autoroutes, `rn` Routes nationales, `ro` Départementales (masquées en vue très large), `co` Cols. Traits en `non-scaling-stroke`, cartouches de numéros mis à l'échelle seulement quand le zoom change.
 
+## Mode « Plan des pistes » d'un domaine (déc. 2026)
+
+- `index.html?plan=<id>` ou fichier autonome `plan-<id>.html` (variable `window.PLAN_MODE`) : en-tête « Plan des pistes », sans panneau latéral ni bouton saison, déplacement limité au domaine, recherche des pistes et remontées, stations du domaine seulement. En 3D (`PLAN3`) : seulement les grilles fines du domaine, rien d'autre autour, caméra bornée.
+- `outils/plan.py <id>` fabrique `plan-<id>.html` (un seul fichier, tout embarqué : données, relief, routes, three.js), `plan-<id>.webmanifest`, et utilise `icone-plan.png` + `sw.js` (copie hors ligne quand le site est servi en https, ex. GitHub Pages). **À relancer après chaque changement d'index.html ou des données.**
+- Fiche station : bouton « Plan seul, à garder sur le téléphone » qui ouvre `plan-<id>.html`.
+
 ## Relief 3D (chantier 3)
 
 - Maillage construit depuis la grille (la grille fine des 3 Vallées remplace la grande grille dans sa zone, bords fondus sur 12 cellules), exagération ×1,5, couleurs selon l'altitude et la pente (vert, roche, neige au-dessus d'environ 2 400–2 700 m), lumière du nord-ouest. Hors des 3 départements, le terrain est estompé (masque dessiné depuis les contours).
