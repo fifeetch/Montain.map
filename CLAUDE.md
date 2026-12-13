@@ -35,7 +35,7 @@
 
 ## Saisons, noms des pistes et sommets (déc. 2026)
 
-- Bouton Hiver / Été en haut à gauche de la carte (`savoie-saison`). `SEASON` lie des calques à une saison : hiver = pistes + remontées (`pi`) et noms des pistes (`pn`) ; été = randonnée (`ra`) et refuges (`rf`). `LV(k)` dit si un calque est visible. En été la neige ne commence qu'à ~2 950 m (glaciers).
+- Bouton Hiver / Été en haut à gauche de la carte (`savoie-saison`). `SEASON` lie des calques à une saison : hiver = pistes + remontées (`pi`) et noms des pistes (`pn`) ; été = randonnée (`ra`) et refuges (`rf`). `LV(k)` dit si un calque est visible. Neige : dès ~1 500 m en hiver, ~2 950 m en été (glaciers).
 - Noms des pistes : un par nom et couleur (le plus long tronçon), visibles en 2D en zoom fort, en 3D de près. Sommets (`so`) : `SOM` dans data.js, affichés selon le zoom.
 - Fi veut les randos, sommets OSM et refuges sur la Savoie (73) seulement pour commencer.
 

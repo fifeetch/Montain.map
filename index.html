@@ -533,7 +533,7 @@ const EXA=1.5;let ZS=EXA/UM;
 const yAt=(lo,la)=>elevAt(lo,la)*ZS;
 const yXY=(x,z)=>yAt(...UNP(x,z));
 const COARSE=matchMedia("(pointer:coarse)").matches;
-let SNOW=saison==="ete"?2950:2350;
+let SNOW=saison==="ete"?2950:1450;
 const STOPS=[[0,[132,166,102]],[500,[110,150,86]],[1000,[78,122,66]],[1500,[66,106,58]],[1850,[124,138,90]],[2150,[150,140,118]],[2600,[158,150,142]]];
 function tcol(h,ny,o){let i=0;while(i<STOPS.length-1&&h>STOPS[i+1][0])i++;let c;if(i===STOPS.length-1)c=STOPS[i][1].slice();else{const[a,ca]=STOPS[i],[b,cb]=STOPS[i+1],t=(h-a)/(b-a);c=ca.map((v,k)=>v+(cb[k]-v)*t)}
 const cl=v=>Math.max(0,Math.min(1,v)),rk=cl((.8-ny)/.2)*cl((h-1100)/600),sn=cl((h-SNOW)/350)*cl((ny-.5)/.22);
@@ -691,7 +691,7 @@ hooks3d.push((dyn,add)=>{if(!LV("pi"))return;DOMS.forEach((d,di)=>{
   for(let k=0;k<=n;k++){const t=k/n,x=x0+(x1-x0)*t,z=z0+(z1-z0)*t,yl=y0+(y1-y0)*t,yg=yXY(x,z)+.4;pts.push(new THREE.Vector3(x,Math.max(yl-Math.sin(t*Math.PI)*.3,yg),z))}
   const l=new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),lm);l.userData={fn:()=>selPiste(di,"r",i),pl:1};dyn.add(l);three.pick.push(l)})})});
 /* ===== saison : hiver (pistes) / été (randonnée, sommets, refuges) ===== */
-function setSaison(v){saison=v;SNOW=v==="ete"?2950:2350;store.set("savoie-saison",v);document.querySelectorAll(".season button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.s===v));document.body.dataset.saison=v;
+function setSaison(v){saison=v;SNOW=v==="ete"?2950:1450;store.set("savoie-saison",v);document.querySelectorAll(".season button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.s===v));document.body.dataset.saison=v;
 if(pSel&&v==="ete")closeSheet();draw2dRelief();applyLays();set();if(three){three.mkTerr();three.dirty=1}}
 document.querySelectorAll(".season button").forEach(b=>b.onclick=()=>setSaison(b.dataset.s));
 /* ===== aide de première visite (3 bulles) ===== */
