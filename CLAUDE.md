@@ -2,27 +2,75 @@
 
 ## Contexte
 
-- L'utilisateur s'appelle Fi. Il n'est pas développeur : explique chaque étape simplement, en français.
-- Le projet est une carte interactive du ski en Savoie (73), Haute-Savoie (74) et Isère (38), avec les stations, les villes de plus de 5 000 habitants, les grands axes routiers, les lacs, des points personnels et une vue 3D.
-- Il s'agit d'une page statique en HTML, CSS et JavaScript, sans build ni framework. Elle doit continuer à fonctionner par un simple double-clic sur `index.html`.
+- L'utilisateur s'appelle Fi. Il n'est pas développeur : explique chaque étape simplement, en français, sans montrer de code sauf s'il le demande.
+- Le projet est une carte interactive du ski en Savoie (73), Haute-Savoie (74) et Isère (38) : stations, plans des pistes, villes de plus de 5 000 habitants, grands axes routiers, lacs, points personnels, relief réel en 2D (estompage) et en 3D.
+- Page statique HTML/CSS/JavaScript, sans build ni framework. Elle doit continuer à s'ouvrir par un simple double-clic sur `index.html`, sans Internet (tout est embarqué, three.js compris).
 
 ## Structure
 
-- `index.html` contient le style, la carte SVG (2D), la vue Three.js r128 (3D, chargée depuis cdnjs à la demande), les calques et l'ajout de points (stockés en localStorage sous `savoie-points`).
-- `data.js` contient toutes les données. La projection est équirectangulaire (`PROJ`) : x = (lon − lon0)·cos(45,5°)·SX et y = (lat0 − lat)·SX, avec une largeur de 1000 unités.
-- La page est aussi publiée comme artefact sur claude.ai. Celui-ci bloque les images et requêtes vers d'autres sites : toute donnée doit donc être embarquée dans les fichiers du projet (pas de tuiles distantes).
+- `index.html` : style, interface, carte SVG (2D), vue three.js r128 (3D), calques, recherche, fiches, ajout de points (localStorage `savoie-points`, à ne jamais perdre).
+- `data.js` : départements, stations `S`, villes `V`, routes `AU`/`RO`, lacs `LK`, régions voisines `RG`, sommets `SOM`. Projection équirectangulaire `PROJ` : x = (lon − lon0)·cos(45,5°)·SX, y = (lat0 − lat)·SX, largeur 1000 unités (1 unité ≈ 207 m).
+- `relief.js` : `RELIEF` (grille 512×524 sur toute la zone, AWS Terrain Tiles zoom 10) et `RELIEF_FINE` (grilles fines par domaine, ici 3 Vallées 320×394 au zoom 12). Altitudes en mètres, Uint16 little-endian en base64. Régénérer avec `outils/telecharger_relief.py` puis `outils/relief.py`.
+- `pistes-<domaine>.js` : un fichier par domaine skiable, qui ajoute un objet à `window.DOMAINES` (nom, stations reliées, bbox, pistes, remontées). Format décrit en tête de `pistes-3vallees.js`. Généré depuis un export OpenSkiMap avec `outils/pistes.py`.
+- `lib/` : three.js r128 et OrbitControls (licence MIT), chargés à la demande quand on passe en 3D (cdnjs en secours).
 
-## Prochaine étape demandée : le vrai relief en 3D
+## Style « Nuit alpine » (validé par Fi)
 
-Fi veut voir les montagnes et les vallées en 3D, pas des colonnes.
+- Accent bleu glacier `--acc` (clair #2563c9 / sombre #6aa8ff, texte `--acc-ink`), plus de jaune. Bandeau #102a43 / #07111b. Palette complète dans les variables CSS de `:root` (mode clair et sombre via `light-dark()`).
+- Couleurs des stations : petite `--p`, moyenne `--m`, grande `--g`. Titres Barlow Condensed 700, texte Barlow. Rayons de 14 px, boutons flottants en pilule.
 
-1. Télécharger un modèle numérique de terrain couvrant lon 4,65–7,30 et lat 44,62–46,52, par exemple les tuiles AWS Terrain Tiles au format terrarium (`https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png`, zoom 9 ou 10).
-2. Le rééchantillonner en une grille d'environ 512×512, puis l'enregistrer dans `relief.js` (Uint16 en base64) pour qu'il reste embarqué.
-3. Dans `init3d()`, remplacer la base extrudée par un `PlaneGeometry` déplacé par l'altitude (avec une exagération verticale d'environ ×1,5), coloré selon l'altitude (vert, puis roche, puis neige au-dessus de 2 500 m), et découpé ou assombri hors des 3 départements.
-4. Poser stations, villes, routes et points sur la surface en lisant l'altitude dans la grille, et remplacer les colonnes des stations par des pastilles avec leur nom.
-5. Garder la vue 2D intacte.
+## Interface (chantier 1)
+
+- En-tête : titre + recherche (stations, villes, mes points, domaines) avec suggestions.
+- Sous 900 px : barre d'onglets en bas (Carte / Stations / Mes points) ; `#side` passe en plein écran. Au-dessus : `#side` est une colonne à gauche.
+- Bouton « Calques » : interrupteurs `st pi vi au ro la mi re` (sauvegardés sous `savoie-lays`). Bouton 2D/3D. Fiches en panneau bas (`openSheet`), fermées en glissant. Aide en 3 bulles à la première visite (`savoie-aide-vue`).
+
+## Plans des pistes (chantier 2)
+
+- Couleurs françaises (vert, bleu, rouge, noir), pointillé orange pour hors-piste/itinéraire, pointillé gris pour les liaisons ; remontées en trait fin noir avec badge TS/TC/TP/TK visible en zoom fort.
+- Toucher une piste ou une remontée ouvre sa fiche. Bouton « Plan des pistes » sur la fiche des stations listées dans `stations` du domaine. Légende repliée par défaut (petit bouton « Légende »), se referme en touchant ailleurs. Mention « © contributeurs OpenStreetMap, OpenSkiMap ».
+- Ajouter un domaine : exporter runs/lifts d'OpenSkiMap sur la zone (un fichier GeoJSON avec `properties._layer`), lancer `outils/pistes.py` avec l'identifiant OpenSkiMap du domaine, ajouter une ligne `<script src="pistes-xxx.js">` dans `index.html`. Pour que les pistes collent au relief en 3D, ajouter aussi une grille fine dans `RELIEF_FINE`.
+- Domaines intégrés : 3 Vallées, Les 7 Laux, Les Sybelles (Fi a demandé Paradiski et Tignes–Val d'Isère pour plus tard : exports OpenSkiMap déjà dans /mnt/project-files/osm/). Grille de relief fine d'un nouveau domaine : `python3 outils/domaine_relief.py "<nom>" lon0 lon1 lat0 lat1`, puis `outils/plan.py <id>`. `--skiarea` de pistes.py accepte plusieurs identifiants séparés par des virgules.
+- Remontées : pictogrammes par type (`LICO`, symboles `ic-l-*` : ts, tc, tp, tk, tapis, fn), trait différent par type (`.lv-<type>`), terminus en points, nom à côté du picto en zoom fort ; en 3D, sprites pictogrammes. Pistes : liseré clair sous les tracés (un seul chemin `.pcase` par domaine).
+- Points utiles (`poi` dans pistes-<id>.js, option `--poi` de pistes.py, catégories `PCAT` : restaurant, bar, toilettes, secours, parking, forfaits, école de ski, location, informations, points de vue, abris) : calque `sv` + filtres par catégorie dans Calques (`savoie-poi`), fiche avec horaires/téléphone/site. Données du 7 Laux et Sybelles seulement pour l'instant.
+- Bouton « Me localiser » (`#bLoc`) : GPS du navigateur (watchPosition), point bleu + cercle de précision en 2D, sprite en 3D. Ne marche qu'en https (ou localhost) : message clair sinon.
+- Ne jamais utiliser les plans officiels dessinés par les stations (protégés).
+- Réseau : depuis l'environnement cloud, Overpass bannit nos adresses ; OpenSkiMap (tiles.openskimap.org) fonctionne s'il est autorisé.
+
+## Saisons, noms des pistes et sommets (déc. 2026)
+
+- Bouton Hiver / Été en haut à gauche de la carte (`savoie-saison`). `SEASON` lie des calques à une saison : hiver = pistes + remontées (`pi`) et noms des pistes (`pn`) ; été = randonnée (`ra`) et refuges (`rf`). `LV(k)` dit si un calque est visible. Neige : dès ~1 500 m en hiver, ~2 950 m en été (glaciers).
+- Noms des pistes : un par nom et couleur (le plus long tronçon), visibles en 2D en zoom fort, en 3D de près. Sommets (`so`) : `SOM` dans data.js, affichés selon le zoom.
+- Fi veut les randos, sommets OSM et refuges sur la Savoie (73) seulement pour commencer.
+- `rando-savoie.js` (`window.RANDO`) : itinéraires balisés `it` (rando/VTT, GR/GRP/PR), sentiers `ch` (difficulté T1–T6 d'après sac_scale), sommets `som`, refuges `ref`. Généré par `outils/rando.py` depuis les GeoJSON OSM de /mnt/project-files/osm/ (extrait Geofabrik).
+- Sentiers en 2D : découpés en cases de 20 unités, créés seulement quand la case est à l'écran et que l'on zoome (itinéraires dès u<0,35, sentiers dès u<0,12). Traits en `vector-effect:non-scaling-stroke` (pas de réécriture CSS au zoom, pour la fluidité). Toucher un sentier : recherche tolérante autour du doigt. En 3D : un seul objet de lignes par couleur.
+- Sommets : `PEAKS` = `SOM` (grands, toujours en avant) + sommets OSM (les doublons à moins de 600 m sont retirés), affichés selon altitude et zoom.
+
+## Routes et cols (déc. 2026)
+
+- `routes-osm.js` (`window.ROUTES`) : `au` autoroutes, `rn` nationales et grands axes (trunk/primary), `ro` départementales (secondary), `cols` = cols routiers (à moins de 150 m d'une de ces routes). Généré par `outils/routes.py`. Si le fichier manque, la carte reprend les tracés simplifiés `AU`/`RO` de data.js.
+- Calques : `au` Autoroutes, `rn` Routes nationales, `ro` Départementales (masquées en vue très large), `co` Cols. Traits en `non-scaling-stroke`, cartouches de numéros mis à l'échelle seulement quand le zoom change.
+
+## Mode « Plan des pistes » d'un domaine (déc. 2026)
+
+- `index.html?plan=<id>` ou fichier autonome `plan-<id>.html` (variable `window.PLAN_MODE`) : en-tête « Plan des pistes », sans panneau latéral ni bouton saison, déplacement limité au domaine, recherche des pistes et remontées, stations du domaine seulement. En 3D (`PLAN3`) : seulement les grilles fines du domaine, rien d'autre autour, caméra bornée.
+- `outils/plan.py <id>` fabrique `plan-<id>.html` (un seul fichier, tout embarqué : données, relief, routes, three.js), `plan-<id>.webmanifest`, et utilise `icone-plan.png` + `sw.js` (copie hors ligne quand le site est servi en https, ex. GitHub Pages). **À relancer après chaque changement d'index.html ou des données.**
+- Fiche station : bouton « Plan seul, à garder sur le téléphone » qui ouvre `plan-<id>.html`.
+
+## Relief haute définition (déc. 2026)
+
+- `relief-hd.js` (`RELIEF_HD` toute la zone 2048×2096 ≈ 100 m, `RELIEF_HD_FINE` 3 Vallées ≈ 26 m) : estompage multidirectionnel (JPEG), altitude (PNG, ×20 m) et pente (JPEG). Généré par `outils/relief_hd.py` (tuiles AWS zoom 11 et 13).
+- `hdCanvas` colore chaque pixel avec une table (altitude × pente, selon la saison : prés, forêt, alpages, roche, neige/glaciers ; roche sur les pentes raides), multipliée par l'estompage. En 2D : image sous le masque des départements (assombrie en mode sombre). En 3D : texture plaquée (MeshBasicMaterial, ombre « cuite »), masque des départements intégré. Sans relief-hd.js, retour à l'ancien estompage et aux couleurs par sommet.
+- La grille fine 3 Vallées de relief.js couvre maintenant 6,42–6,76 / 45,49–45,18 (Orelle compris).
+
+## Relief 3D (chantier 3)
+
+- Maillage construit depuis la grille (la grille fine des 3 Vallées remplace la grande grille dans sa zone, bords fondus sur 12 cellules), exagération ×1,5, couleurs selon l'altitude et la pente (vert, roche, neige au-dessus d'environ 2 400–2 700 m), lumière du nord-ouest. Hors des 3 départements, le terrain est estompé (masque dessiné depuis les contours).
+- Stations, villes, sommets et mes points : étiquettes (sprites) posées à l'altitude lue dans la grille (`elevAt`), noms affichés selon la distance. Routes en rubans posés sur le relief, pistes et remontées en traits.
+- Rendu seulement quand la vue bouge (économie de batterie). Navigation façon carte : un doigt ou clic gauche = se déplacer ; deux doigts = zoom + rotation ; clic droit = tourner ; molette = zoom. Petit rappel des gestes affiché aux 3 premiers passages en 3D (`savoie-aide-3d`).
 
 ## Vérifications
 
-- Les chiffres des stations (altitudes, km) sont approximatifs : les marquer comme tels ou les vérifier sur les sites officiels.
-- Les tracés routiers sont simplifiés et placés à la main : ils peuvent être remplacés par des tracés OpenStreetMap simplifiés.
+- Les chiffres des stations (altitudes, km) sont approximatifs et marqués « ≈ ».
+- Les tracés routiers viennent d'OpenStreetMap (routes-osm.js), simplifiés à ~20 m.
+- Tester en 390×780 et 1366×820, en clair et en sombre, sans erreur console, avant de livrer.
