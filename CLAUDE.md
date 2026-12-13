@@ -28,7 +28,7 @@
 ## Plans des pistes (chantier 2)
 
 - Couleurs françaises (vert, bleu, rouge, noir), pointillé orange pour hors-piste/itinéraire, pointillé gris pour les liaisons ; remontées en trait fin noir avec badge TS/TC/TP/TK visible en zoom fort.
-- Toucher une piste ou une remontée ouvre sa fiche. Bouton « Plan des pistes » sur la fiche des stations listées dans `stations` du domaine. Légende repliable (`savoie-legende`). Mention « © contributeurs OpenStreetMap, OpenSkiMap ».
+- Toucher une piste ou une remontée ouvre sa fiche. Bouton « Plan des pistes » sur la fiche des stations listées dans `stations` du domaine. Légende repliée par défaut (petit bouton « Légende »), se referme en touchant ailleurs. Mention « © contributeurs OpenStreetMap, OpenSkiMap ».
 - Ajouter un domaine : exporter runs/lifts d'OpenSkiMap sur la zone (un fichier GeoJSON avec `properties._layer`), lancer `outils/pistes.py` avec l'identifiant OpenSkiMap du domaine, ajouter une ligne `<script src="pistes-xxx.js">` dans `index.html`. Pour que les pistes collent au relief en 3D, ajouter aussi une grille fine dans `RELIEF_FINE`.
 - Ne jamais utiliser les plans officiels dessinés par les stations (protégés).
 - Réseau : depuis l'environnement cloud, Overpass bannit nos adresses ; OpenSkiMap (tiles.openskimap.org) fonctionne s'il est autorisé.
