@@ -5,7 +5,7 @@ Exemple : python3 outils/plan.py 3vallees
 import sys,re,os,json
 os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)),'..'))
 dom=sys.argv[1];html=open('index.html',encoding='utf-8').read()
-keep={'data.js','relief.js','routes-osm.js',f'pistes-{dom}.js'}
+keep={'data.js','relief.js','relief-hd.js','routes-osm.js',f'pistes-{dom}.js'}
 def inline(m):
     src=m.group(1)
     if src not in keep:return ''

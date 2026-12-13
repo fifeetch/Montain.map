@@ -53,6 +53,12 @@
 - `outils/plan.py <id>` fabrique `plan-<id>.html` (un seul fichier, tout embarqué : données, relief, routes, three.js), `plan-<id>.webmanifest`, et utilise `icone-plan.png` + `sw.js` (copie hors ligne quand le site est servi en https, ex. GitHub Pages). **À relancer après chaque changement d'index.html ou des données.**
 - Fiche station : bouton « Plan seul, à garder sur le téléphone » qui ouvre `plan-<id>.html`.
 
+## Relief haute définition (déc. 2026)
+
+- `relief-hd.js` (`RELIEF_HD` toute la zone 2048×2096 ≈ 100 m, `RELIEF_HD_FINE` 3 Vallées ≈ 26 m) : estompage multidirectionnel (JPEG), altitude (PNG, ×20 m) et pente (JPEG). Généré par `outils/relief_hd.py` (tuiles AWS zoom 11 et 13).
+- `hdCanvas` colore chaque pixel avec une table (altitude × pente, selon la saison : prés, forêt, alpages, roche, neige/glaciers ; roche sur les pentes raides), multipliée par l'estompage. En 2D : image sous le masque des départements (assombrie en mode sombre). En 3D : texture plaquée (MeshBasicMaterial, ombre « cuite »), masque des départements intégré. Sans relief-hd.js, retour à l'ancien estompage et aux couleurs par sommet.
+- La grille fine 3 Vallées de relief.js couvre maintenant 6,42–6,76 / 45,49–45,18 (Orelle compris).
+
 ## Relief 3D (chantier 3)
 
 - Maillage construit depuis la grille (la grille fine des 3 Vallées remplace la grande grille dans sa zone, bords fondus sur 12 cellules), exagération ×1,5, couleurs selon l'altitude et la pente (vert, roche, neige au-dessus d'environ 2 400–2 700 m), lumière du nord-ouest. Hors des 3 départements, le terrain est estompé (masque dessiné depuis les contours).

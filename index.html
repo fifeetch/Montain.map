@@ -321,6 +321,7 @@ dialog input[type=text]{width:100%;font:inherit;font-size:16px;min-height:46px;p
 
 <script src="data.js"></script>
 <script src="relief.js"></script>
+<script src="relief-hd.js"></script>
 <!-- Plans des pistes : un fichier par domaine (ajouter une ligne pour chaque nouveau domaine) -->
 <script src="pistes-3vallees.js"></script>
 <script src="rando-savoie.js"></script>
@@ -523,6 +524,38 @@ function elevAt(lo,la){for(const f of FINE){const v=sampleG(f,lo,la);if(v!=null)
 function depMask(g,nx,ny,blur){const c=document.createElement("canvas");c.width=nx;c.height=ny;const x=c.getContext("2d"),[x0,y0]=P(g.lon0,g.lat0),[x1,y1]=P(g.lon1,g.lat1),sx=(nx-1)/(x1-x0),sy=(ny-1)/(y1-y0);
 if(blur)x.filter=`blur(${blur}px)`;x.setTransform(sx,0,0,sy,-x0*sx,-y0*sy);x.fillStyle="#fff";Object.values(DEPS).forEach(o=>x.fill(new Path2D(o.d)));
 const d=x.getImageData(0,0,nx,ny).data,m=new Float32Array(nx*ny);for(let k=0;k<m.length;k++)m[k]=d[4*k+3]/255;return m}
+/* ===== relief haute définition (relief-hd.js) : estompage fin + couleurs selon altitude, pente et saison ===== */
+const HDS=[window.RELIEF_HD,...(window.RELIEF_HD_FINE||[])].filter(Boolean);let hdP=null,hdOK=false;
+const imgOf=src=>new Promise(ok=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>ok(null);i.src=src});
+function hdLoad(){return hdP||(hdP=Promise.all(HDS.map(async t=>{const im=await Promise.all([imgOf(t.ombre),imgOf(t.alt),imgOf(t.pente)]);if(im.some(i=>!i))return;
+ const c=document.createElement("canvas");c.width=t.w;c.height=t.h;const x=c.getContext("2d",{willReadFrequently:true}),ch=[];
+ for(const i of im){x.clearRect(0,0,t.w,t.h);x.drawImage(i,0,0,t.w,t.h);const d=x.getImageData(0,0,t.w,t.h).data,a=new Uint8Array(t.w*t.h);for(let k=0;k<a.length;k++)a[k]=d[4*k];ch.push(a)}
+ [t.sh,t.al,t.sl]=ch;t.ok=1})).then(()=>{hdOK=HDS.length>0&&HDS.every(t=>t.ok)}))}
+const DARK=()=>matchMedia("(prefers-color-scheme:dark)").matches;
+/* table des couleurs : altitude (pas de 20 m) × pente (degrés) */
+function hdLUT(){const L=new Uint8Array(256*91*3),lerp=(st,h)=>{let i=0;while(i<st.length-1&&h>st[i+1][0])i++;if(i===st.length-1||h<=st[0][0])return st[h<=st[0][0]?0:i][1].slice();const[a,ca]=st[i],[b,cb]=st[i+1],t=(h-a)/(b-a);return ca.map((v,k)=>v+(cb[k]-v)*t)};
+ const ETE=[[0,[156,186,118]],[700,[138,172,100]],[1000,[96,138,76]],[1500,[84,124,68]],[1850,[104,138,80]],[2100,[160,164,120]],[2450,[172,162,144]],[2850,[180,174,166]],[3050,[236,241,248]]],
+  HIV=[[0,[170,176,150]],[900,[128,140,112]],[SNOW-150,[112,126,104]],[SNOW+120,[244,247,252]]],ROCK=[150,143,134],SNOWR=[128,128,132];
+ for(let a=0;a<256;a++){const h=a*20,c0=lerp(saison==="ete"?ETE:HIV,h),snowy=saison==="ete"?h>2950:h>SNOW;
+  for(let sl=0;sl<91;sl++){const t=Math.max(0,Math.min(1,(sl-(snowy?40:33))/14))*(h>900||snowy?1:.5),R=snowy?SNOWR:ROCK,k=3*(a*91+sl);for(let j=0;j<3;j++)L[k+j]=c0[j]+(R[j]-c0[j])*t}}
+ return L}
+function hdCanvas(t,for3d){const{w,h}=t,c=document.createElement("canvas");c.width=w;c.height=h;const x=c.getContext("2d"),im=x.createImageData(w,h),d=im.data,L=hdLUT(),dk=!for3d&&DARK(),fe=t!==HDS[0]&&!for3d?40:0;
+ const m=for3d?depMask(t,w,h,Math.max(2,w/400)):null,fade=[184,193,204];
+ for(let k=0,n=w*h;k<n;k++){const q=3*(t.al[k]*91+Math.min(90,t.sl[k])),s=t.sh[k]/255,f=.18+1.17*s,p=4*k;let r=L[q]*f,g=L[q+1]*f,b=L[q+2]*(f+(1-f)*.18);
+  if(m){const v=(1-m[k])*.62,lum=(r+g+b)/3;r+=(lum*.5+fade[0]*.5-r)*v;g+=(lum*.5+fade[1]*.5-g)*v;b+=(lum*.5+fade[2]*.5-b)*v}
+  if(dk){r*=.58;g*=.6;b*=.66}d[p]=r;d[p+1]=g;d[p+2]=b;d[p+3]=255}
+ if(fe)for(let j=0;j<h;j++)for(let i=0;i<w;i++){const e=Math.min(i,j,w-1-i,h-1-j);if(e<fe)d[4*(j*w+i)+3]=255*e/fe}
+ x.putImageData(im,0,0);return c}
+const blobURL=(c,type)=>new Promise(ok=>c.toBlob(b=>ok(b?URL.createObjectURL(b):c.toDataURL()),type,.9));
+let hdURLs=[],hdGen=0;
+async function draw2dHD(){const gen=++hdGen,urls=await Promise.all(HDS.map((t,i)=>blobURL(hdCanvas(t,false),i?"image/png":"image/jpeg")));if(gen!==hdGen){urls.forEach(u=>URL.revokeObjectURL(u));return}
+ const im=(t,u)=>{const[x0,y0]=P(t.lon0,t.lat0),[x1,y1]=P(t.lon1,t.lat1);return`<image href="${u}" x="${x0}" y="${y0}" width="${x1-x0}" height="${y1-y0}" preserveAspectRatio="none"/>`};
+ $("L-re").innerHTML=`<defs><mask id="mdep" maskUnits="userSpaceOnUse" x="-500" y="-500" width="2000" height="2100"><rect x="-500" y="-500" width="2000" height="2100" fill="#4a4a4a"/>${Object.values(DEPS).map(o=>`<path d="${o.d}" fill="#fff"/>`).join("")}</mask></defs><g mask="url(#mdep)">${HDS.map((t,i)=>im(t,urls[i])).join("")}</g>`;
+ hdURLs.forEach(u=>u.startsWith("blob:")&&URL.revokeObjectURL(u));hdURLs=urls;document.body.classList.add("hd")}
+matchMedia("(prefers-color-scheme:dark)").addEventListener("change",()=>{if(hdOK)draw2dHD()});
+/* textures 3D (taille puissance de 2 pour les téléphones) */
+function hdTex(t){const c=hdCanvas(t,true),S=document.createElement("canvas");S.width=S.height=t===HDS[0]?2048:1024;S.getContext("2d").drawImage(c,0,0,S.width,S.height);
+ const tx=new THREE.CanvasTexture(S);tx.anisotropy=Math.min(8,three?three.rd.capabilities.getMaxAnisotropy():4);return tx}
 /* relief en 2D : estompage (ombres au nord-ouest éclairé) */
 function shadeURL(g,fe){const{nx,ny,a}=g,c=document.createElement("canvas");c.width=nx;c.height=ny;const x=c.getContext("2d"),im=x.createImageData(nx,ny),d=im.data;
 const mx=(g.lon1-g.lon0)/(nx-1)*111320*K,my=(g.lat0-g.lat1)/(ny-1)*111320,L=[-1,-1,1.4],ln=Math.hypot(...L),flat=L[2]/ln;
@@ -532,7 +565,7 @@ if(s<0){d[p]=d[p+1]=20;d[p+2]=40;d[p+3]=Math.min(150,-s*230)}else{d[p]=d[p+1]=d[
 if(e>SNOW+50){const w=Math.min(1,(e-SNOW-50)/400)*Math.max(0,1-Math.hypot(gx,gy)/3);if(w>.05&&s>=0){d[p+3]=Math.max(d[p+3],w*120)}}}
 if(fe)for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const e=Math.min(i,j,nx-1-i,ny-1-j);if(e<fe)d[4*(j*nx+i)+3]*=e/fe}
 x.putImageData(im,0,0);return c.toDataURL()}
-function draw2dRelief(){if(!REL)return;const im=(g,fe)=>{const[x0,y0]=P(g.lon0,g.lat0),[x1,y1]=P(g.lon1,g.lat1);return`<image href="${shadeURL(g,fe)}" x="${x0}" y="${y0}" width="${x1-x0}" height="${y1-y0}" preserveAspectRatio="none"/>`};
+function draw2dRelief(){if(!REL)return;if(hdOK)return draw2dHD();const im=(g,fe)=>{const[x0,y0]=P(g.lon0,g.lat0),[x1,y1]=P(g.lon1,g.lat1);return`<image href="${shadeURL(g,fe)}" x="${x0}" y="${y0}" width="${x1-x0}" height="${y1-y0}" preserveAspectRatio="none"/>`};
 $("L-re").innerHTML=`<defs><mask id="mdep" maskUnits="userSpaceOnUse" x="-500" y="-500" width="2000" height="2100"><rect x="-500" y="-500" width="2000" height="2100" fill="#555"/>${Object.values(DEPS).map(o=>`<path d="${o.d}" fill="#fff"/>`).join("")}</mask></defs><g mask="url(#mdep)">${im(REL)}${FINE.map(f=>im(f,24)).join("")}</g>`}
 
 /* ===== 2D / 3D ===== */
@@ -540,7 +573,7 @@ const loadJs=src=>new Promise((ok,ko)=>{const s=document.createElement("script")
 async function need3d(){const emb=document.getElementById("three-src");if(!window.THREE&&emb){const t=document.createElement("script");t.textContent=emb.textContent;document.head.appendChild(t)}if(!window.THREE)await loadJs("lib/three.min.js").catch(()=>loadJs("https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"));
 if(!THREE.OrbitControls)await loadJs("lib/OrbitControls.js").catch(()=>loadJs("https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"))}
 async function go3d(on){is3d=on;$("b3d").setAttribute("aria-pressed",on);$("b3t").textContent=on?"2D":"3D";$("b3d").setAttribute("aria-label",on?"Revenir à la carte 2D":"Passer en vue 3D");$("box").classList.toggle("is3d",on);if(adding)setAdding(true);
-if(on&&!three){$("load").hidden=false;await new Promise(r=>setTimeout(r,30));try{await need3d();init3d()}catch(err){console.error(err);$("load").textContent="La vue 3D n'a pas pu se charger."}$("load").hidden=!!three}
+if(on&&!three){$("load").hidden=false;await new Promise(r=>setTimeout(r,30));try{await need3d();await hdLoad();init3d()}catch(err){console.error(err);$("load").textContent="La vue 3D n'a pas pu se charger."}$("load").hidden=!!three}
 set();$("h3d").hidden=!on||store.get("savoie-aide-3d",0)>=3;if(on){$("h3t").textContent=COARSE?"Glisse un doigt pour te déplacer, deux doigts pour tourner et zoomer.":"Glisse pour te déplacer, clic droit pour tourner, molette pour zoomer.";if(!$("h3d").hidden)store.set("savoie-aide-3d",store.get("savoie-aide-3d",0)+1)}
 if(on&&three){three.resize();three.dirty=1;if(cur){const[lo,la]=where(cur.k,cur.i);focus3d(...P(lo,la))}}}
 $("b3d").onclick=()=>go3d(!is3d);$("h3x").onclick=()=>{$("h3d").hidden=true;store.set("savoie-aide-3d",3)};
@@ -556,17 +589,17 @@ const STOPS=[[0,[132,166,102]],[500,[110,150,86]],[1000,[78,122,66]],[1500,[66,1
 function tcol(h,ny,o){let i=0;while(i<STOPS.length-1&&h>STOPS[i+1][0])i++;let c;if(i===STOPS.length-1)c=STOPS[i][1].slice();else{const[a,ca]=STOPS[i],[b,cb]=STOPS[i+1],t=(h-a)/(b-a);c=ca.map((v,k)=>v+(cb[k]-v)*t)}
 const cl=v=>Math.max(0,Math.min(1,v)),rk=cl((.8-ny)/.2)*cl((h-1100)/600),sn=cl((h-SNOW)/350)*cl((ny-.5)/.22);
 for(let k=0;k<3;k++){c[k]+=([122,112,104][k]-c[k])*rk;c[k]+=([243,246,250][k]-c[k])*sn}o[0]=c[0]/255;o[1]=c[1]/255;o[2]=c[2]/255}
-function terrainGeo(g,step,holes,base){const nx=Math.floor((g.nx-1)/step)+1,ny=Math.floor((g.ny-1)/step)+1,a=g.a,W=g.nx;
-const pos=new Float32Array(nx*ny*3),col=new Float32Array(nx*ny*3),mask=depMask(g,nx,ny,Math.max(1,3/step)),o=[0,0,0];
+function terrainGeo(g,step,holes,base,tex){const nx=Math.floor((g.nx-1)/step)+1,ny=Math.floor((g.ny-1)/step)+1,a=g.a,W=g.nx;
+const pos=new Float32Array(nx*ny*3),col=new Float32Array(nx*ny*3),uv=tex?new Float32Array(nx*ny*2):null,mask=depMask(g,nx,ny,Math.max(1,3/step)),o=[0,0,0];
 const mx=(g.lon1-g.lon0)/(g.nx-1)*111320*K,my=(g.lat0-g.lat1)/(g.ny-1)*111320,fade=[.72,.76,.8];
 for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const gi=Math.min(g.nx-1,i*step),gj=Math.min(g.ny-1,j*step),lo=g.lon0+(g.lon1-g.lon0)*gi/(g.nx-1),la=g.lat0-(g.lat0-g.lat1)*gj/(g.ny-1),[x,z]=P(lo,la),v=j*nx+i;let h=a[gj*W+gi];if(base){const e=Math.min(gi,gj,g.nx-1-gi,g.ny-1-gj),w=Math.min(1,e/12);if(w<1)h=h*w+(sampleG(base,lo,la)||h)*(1-w)}
-pos[3*v]=x;pos[3*v+1]=h*ZS;pos[3*v+2]=z;
+pos[3*v]=x;pos[3*v+1]=h*ZS;pos[3*v+2]=z;if(uv){uv[2*v]=(lo-tex.lon0)/(tex.lon1-tex.lon0);uv[2*v+1]=1-(tex.lat0-la)/(tex.lat0-tex.lat1)}
 const gx=(a[gj*W+Math.min(g.nx-1,gi+1)]-a[gj*W+Math.max(0,gi-1)])/(2*mx),gy=(a[Math.min(g.ny-1,gj+1)*W+gi]-a[Math.max(0,gj-1)*W+gi])/(2*my);
 tcol(h,1/Math.hypot(gx,gy,1),o);const m=mask[v],f=(1-m)*.62,lum=(o[0]+o[1]+o[2])/3;for(let k=0;k<3;k++)col[3*v+k]=o[k]+((lum*.5+fade[k]*.5)-o[k])*f}
 const idx=[],inH=(lo,la)=>holes.some(f=>lo>=f.lon0&&lo<=f.lon1&&la<=f.lat0&&la>=f.lat1);
 for(let j=0;j<ny-1;j++)for(let i=0;i<nx-1;i++){if(holes.length){const L=t=>g.lon0+(g.lon1-g.lon0)*Math.min(g.nx-1,t*step)/(g.nx-1),A=t=>g.lat0-(g.lat0-g.lat1)*Math.min(g.ny-1,t*step)/(g.ny-1);if(inH(L(i),A(j))&&inH(L(i+1),A(j+1)))continue}
 const v=j*nx+i;idx.push(v,v+nx,v+1,v+1,v+nx,v+nx+1)}
-const geo=new THREE.BufferGeometry();geo.setAttribute("position",new THREE.BufferAttribute(pos,3));geo.setAttribute("color",new THREE.BufferAttribute(col,3));geo.setIndex(idx);geo.computeVertexNormals();return geo}
+const geo=new THREE.BufferGeometry();geo.setAttribute("position",new THREE.BufferAttribute(pos,3));geo.setAttribute("color",new THREE.BufferAttribute(col,3));if(uv)geo.setAttribute("uv",new THREE.BufferAttribute(uv,2));geo.setIndex(idx);geo.computeVertexNormals();return geo}
 
 /* étiquettes (pastilles + noms) dessinées sur un petit canevas */
 function mkSprite(o){const f=o.size||26,font=`${o.bold?700:600} ${f}px Barlow,system-ui,sans-serif`,c=document.createElement("canvas"),x=c.getContext("2d");x.font=font;
@@ -599,7 +632,10 @@ ctl.addEventListener("end",()=>{const t=ctl.target,l=g.worldToLocal(t.clone()),y
 sc.add(new THREE.HemisphereLight(0xf4f8ff,0x3a4a3a,.55));const sun=new THREE.DirectionalLight(0xfff1dc,1.05);sun.position.set(-420,520,-360);sc.add(sun);sc.add(new THREE.AmbientLight(0xffffff,.12));
 const g=new THREE.Group();g.position.set(-500,0,-H/2);sc.add(g);
 const tg=new THREE.Group();g.add(tg);const tmat=new THREE.MeshLambertMaterial({vertexColors:true});const terr=[];
-const mkTerr=()=>{terr.forEach(m=>{tg.remove(m);m.geometry.dispose()});terr.length=0;if(REL){if(PLAN3)PLAN3.grids.forEach(f=>terr.push(new THREE.Mesh(terrainGeo(f,1,[],null),tmat)));else{terr.push(new THREE.Mesh(terrainGeo(REL,1,FINE),tmat));FINE.forEach(f=>terr.push(new THREE.Mesh(terrainGeo(f,1,[],REL),tmat)))}}terr.forEach(m=>tg.add(m))};mkTerr();
+const texFor=f=>hdOK?HDS.slice(1).find(t=>t.lon0<=f.lon0+1e-6&&t.lon1>=f.lon1-1e-6&&t.lat0>=f.lat0-1e-6&&t.lat1<=f.lat1+1e-6)||HDS[0]:null;
+const mesh=(geo,t)=>{if(!t)return new THREE.Mesh(geo,tmat);return new THREE.Mesh(geo,new THREE.MeshBasicMaterial({map:hdTex(t)}))};
+const mkTerr=()=>{terr.forEach(m=>{tg.remove(m);m.geometry.dispose();if(m.material!==tmat){m.material.map&&m.material.map.dispose();m.material.dispose()}});terr.length=0;
+ if(REL){if(PLAN3)PLAN3.grids.forEach(f=>{const t=texFor(f);terr.push(mesh(terrainGeo(f,1,[],null,t),t))});else{const t0=hdOK?HDS[0]:null;terr.push(mesh(terrainGeo(REL,1,FINE,null,t0),t0));FINE.forEach(f=>{const t=texFor(f);terr.push(mesh(terrainGeo(f,1,[],REL,t),t))})}}terr.forEach(m=>tg.add(m))};mkTerr();
 /* contours des départements */
 const bmat=new THREE.LineBasicMaterial({color:0x12324f,transparent:true,opacity:.85});
 Object.values(DEPS).forEach(o=>ring(o.d).forEach(r=>{const pts=[];for(let i=0;i<r.length;i++){const a=r[i],b=r[(i+1)%r.length],n=Math.max(1,Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/1.5));for(let k=0;k<n;k++){const x=a[0]+(b[0]-a[0])*k/n,z=a[1]+(b[1]-a[1])*k/n;pts.push(new THREE.Vector3(x,yXY(x,z)+.5,z))}}
@@ -675,7 +711,7 @@ let pSel=null;
 function drawPisteNames(){const best=new Map();DOMS.forEach(d=>d.pistes.forEach(p=>{if(!p[0]||p[2]==="c")return;const k=p[0]+"|"+p[2];if(!best.has(k)||best.get(k)[3]<p[3])best.set(k,p)}));
 $("L-pn").innerHTML=[...best.values()].map(p=>{const c=p.c,i=Math.floor((c.length-1)/2),a=P(...c[i]),b=P(...c[Math.min(c.length-1,i+1)]),m=c.length>2?a:[(a[0]+b[0])/2,(a[1]+b[1])/2];let ang=Math.atan2(b[1]-a[1],b[0]-a[0])*180/Math.PI;if(ang>90)ang-=180;if(ang<-90)ang+=180;
 return`<text class="pn" style="fill:${PC[p[2]]}" data-x="${m[0]}" data-y="${m[1]}" data-a="${ang.toFixed(0)}" dy="-4">${esc(p[0])}</text>`}).join("")}
-const PEAKS=SOM.map(([n,la,lo,al])=>[n,al,lo,la,1]);(window.RANDO?RANDO.som:[]).forEach(([n,al,lo,la])=>{const[x,y]=P(lo,la);if(!SOM.some(q=>{const[a,b]=P(q[2],q[1]);return Math.hypot(a-x,b-y)<3}))PEAKS.push([n,al,lo,la,0])});
+const PEAKS=SOM.map(([n,la,lo,al])=>[n,al,lo,la,1]);(window.RANDO?RANDO.som:[]).forEach(([n,al,lo,la])=>{const[x,y]=P(lo,la);if(!SOM.some(q=>{const[a,b]=P(q[2],q[1]);return Math.hypot(a-x,b-y)<(q[0]===n?40:4)}))PEAKS.push([n,al,lo,la,0])});
 function drawSommets(){$("L-so").innerHTML=PEAKS.map(([n,al,lo,la,maj],i)=>{const[x,y]=P(lo,la);return`<g class="so" data-i="${i}" data-m="${maj}" data-x="${x}" data-y="${y}" data-al="${al}"><circle class="hc" r="9"/><path d="M0,-6L5.5,4H-5.5Z"/><text x="8" y="4">${esc(n)} ${al.toLocaleString("fr-FR")} m</text></g>`}).join("")}
 onSet.push(u=>{const pn=$("L-pn");if(pn.style.display!=="none"){const v=u<.06;pn.style.visibility=v?"":"hidden";if(v)pn.querySelectorAll(".pn").forEach(t=>t.setAttribute("transform",`translate(${t.dataset.x},${t.dataset.y}) rotate(${t.dataset.a}) scale(${u})`))}
 if(u!==soU){soU=u;$("L-so").querySelectorAll(".so").forEach(g=>{const a=+g.dataset.al,m=g.dataset.m==="1";g.setAttribute("transform",`translate(${g.dataset.x},${g.dataset.y}) scale(${u})`);g.style.display=(m?(a>3900||u<.9&&a>2900||u<.5):(a>3500&&u<.4||a>3000&&u<.2||a>2400&&u<.1||u<.05))?"":"none"})}});let soU=-1;
@@ -786,6 +822,7 @@ if(PLAN){document.body.classList.add("plan");document.title="Plan des pistes –
 document.body.dataset.saison=saison;document.querySelectorAll(".season button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.s===saison));
 draw2dRelief();drawPistes();drawPisteNames();drawRefuges();drawSommets();fillLeg();fillVa();applyLays();filt();drawMine();
 new ResizeObserver(()=>fitAspect()).observe(svg);
+if(HDS.length)hdLoad().then(()=>{if(hdOK){draw2dHD();if(three){three.mkTerr();three.dirty=1}}});
 vb=home();fitAspect();vb=home();set();setTab(desk()?"map":"map");
 if(!store.get("savoie-aide-vue",0))setTimeout(()=>{if(tab!=="map")return;hs=0;$("help").hidden=false;helpStep()},500);
 window.APP={P,UNP,H,S,elevAt,yAt:(lo,la)=>yAt(lo,la),hooks3d,mkSprite,ribbon,drapePts,flatMat,build3d,closeSheet,lays,applyLays,set,onSet,tapHandlers,openSheet,goTo,around,flyTo,frame,setTab,stationActs:null,get three(){return three}};
