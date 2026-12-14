@@ -64,8 +64,19 @@ import collections;print(len(pistes),len(rem),bb,collections.Counter(p[2] for p 
 js=json.dumps
 SUB={'pharmacy':'Pharmacie','doctors':'Médecin','phone':"Téléphone d'urgence",'mountain_rescue':'Poste de secours','defibrillator':'Défibrillateur','first_aid_kit':'Trousse de secours','first_aid':'Premiers secours','alpine_hut':'Refuge','cafe':'Café','fast_food':'Restauration rapide','restaurant':'Restaurant','bar':'Bar','pub':'Bar'}
 poi=[]
-if A.poi:
-    for f in json.load(open(A.poi))['features']:
+P_=json.load(open(A.poi)) if A.poi else None
+if isinstance(P_,list):   # liste de outils/poi_osm.py : on garde les points à moins de 400 m d'une piste ou d'une remontée
+    G_=set()
+    for f in F:
+        if not in3v(f):continue
+        g=f['geometry'];c=g['coordinates'];pts=c if g['type']=='LineString' else [q for l in c for q in l] if g['type'] in ('MultiLineString','Polygon') else [q for pl in c for l in pl for q in l] if g['type']=='MultiPolygon' else [c] if g['type']=='Point' else []
+        for q in pts:G_.add((int(q[0]*111320*K//400),int(q[1]*111320//400)))
+    for c,n,lo,la,x in P_:
+        gx,gy=int(lo*111320*K//400),int(la*111320//400)
+        if c!='gare_remontee' and any((gx+i,gy+j) in G_ for i in (-1,0,1) for j in (-1,0,1)):poi.append([c,n,lo,la,x])
+    print(len(poi),'points utiles près des pistes sur',len(P_))
+elif P_:
+    for f in P_['features']:
         p=f['properties'];c=p.get('categorie')
         if not c or c=='gare_remontee':continue
         lo,la=f['geometry']['coordinates'][:2]

@@ -212,3 +212,9 @@
 - `poFichier(i,f)` : fenêtre d'attente (rond qui tourne, « jusqu'à une minute » pour un gros plan) pendant la conversion pdf.js, puis visionneuse ; message clair si le fichier n'est pas lisible. Conversion plus légère sur téléphone (3200 px, 9 Mpx) et arrêt au bout de 150 s.
 - « Partager → Montain.map » : `share_target` dans manifest.webmanifest (POST ./partage-plan, champ `plan`) ; sw.js range le fichier dans le cache `montain-partage` puis ouvre `?partage=plan` ; `poPartage()` le garde pour la station de l'assistant en cours (`montain-plan-attente`, 6 h) ou demande la station (liste, favoris d'abord). Android, appli installée seulement ; Chrome met à jour le manifeste de l'appli installée tout seul (peut prendre un jour).
 - Plan illustré (Fi, capture La Plagne) : les noms de villages en grosses pastilles jaunes épinglées au bord prenaient trop de place. Maintenant petite étiquette (10,5 px, sans altitude) avec une pointe posée au-dessus du lieu, plus d'épinglage au bord, lieux cachés par le relief non affichés.
+
+## Grand Massif et Portes du Soleil (14 déc. 2026)
+- `pistes-grandmassif.js` (id grandmassif, Flaine/Samoëns/Les Carroz, skiarea OpenSkiMap efaa82d7…) et `pistes-portesdusoleil.js` (id portesdusoleil, Avoriaz/Morzine/Les Gets/Châtel, skiarea 70b5c16a…, côté suisse inclus).
+- Relief fin : `outils/domaine_relief.py "Le Grand Massif" 6.62 6.795 46.095 45.965` et `"Les Portes du Soleil" 6.55 6.89 46.325 46.115` ; zones : `outils/zones.py "Le Grand Massif" "Les Portes du Soleil"`.
+- `outils/pistes.py --poi` accepte aussi la liste de `outils/poi_osm.py` (garde les points à moins de 400 m d'une piste ou remontée).
+- Pas encore de plan illustré pour ces deux domaines.

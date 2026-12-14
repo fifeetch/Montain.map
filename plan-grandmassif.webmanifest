@@ -1,0 +1,16 @@
+{
+ "name": "Plan des pistes – Le Grand Massif",
+ "short_name": "Le Grand Massif",
+ "start_url": "plan-grandmassif.html",
+ "display": "standalone",
+ "background_color": "#102a43",
+ "theme_color": "#102a43",
+ "icons": [
+  {
+   "src": "icone-plan.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any maskable"
+  }
+ ]
+}

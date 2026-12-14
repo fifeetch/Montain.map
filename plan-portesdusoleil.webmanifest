@@ -1,0 +1,16 @@
+{
+ "name": "Plan des pistes – Les Portes du Soleil",
+ "short_name": "Les Portes du Soleil",
+ "start_url": "plan-portesdusoleil.html",
+ "display": "standalone",
+ "background_color": "#102a43",
+ "theme_color": "#102a43",
+ "icons": [
+  {
+   "src": "icone-plan.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any maskable"
+  }
+ ]
+}
