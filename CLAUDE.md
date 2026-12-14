@@ -134,3 +134,12 @@
 - Fi : depuis une station, la 2D chargeait toutes les Alpes (lent). Maintenant « Vue du dessus » / « Plan centré ici » ouvre `nav({v:"carte",z:<id>})` → `zone2d(id)` : seulement `zones/<id>.js` (relief de la zone, `HDS=[z.hd]`), `sommets` et `routes`. Dézoom limité à la zone (`Z2.bbox`, ×1,15). Bouton « Voir toute la carte » (`#bAll`, ou ⤢) → `leaveZ2()` charge la carte complète. La barre « Carte » ouvre toujours la carte complète. Revenir de la 3D d'une zone en 2D reste dans la zone.
 - `avail("re")` vrai dès que `hdOK` (relief de zone sans relief.js).
 - Points utiles des 3 Vallées : `outils/poi_osm.py <savoie.osm.pbf> lon0,lat0,lon1,lat1 <sortie.json>` (extrait download.openstreetmap.fr), puis gardés à moins de 200 m des pistes/remontées (400 m pour les services). 509 points dont 225 restaurants. Avant, le filtre « Restos & bars » ne montrait rien sur les 3 Vallées faute de données.
+
+## Enneigement, météo et webcams sur la fiche station (déc. 2026)
+
+- Fi veut des données venues d'API, comme SkiRadar. Blocs `meteoBlocks(i)` + `fillMeteo(i)` dans `hvSta` :
+  - **Enneigement** : hauteurs bas / haut déclarées par la station (SkiRadar `neige.basCm/hautCm`, source ANMSM). Sinon, estimation Open-Meteo (`snow_depth`) marquée « ≈ » et « estimation, pas une mesure ».
+  - **Météo** : API Open-Meteo (gratuite, sans clé, CORS), deux points (altitude basse et haute de la station, `altsOf`), conditions actuelles + 4 jours (temps, min/max, neige fraîche). Cache `montain-meteo` 30 min. Inaccessible depuis l'environnement cloud : testée avec une réponse simulée.
+  - **Bulletin d'avalanche** : lien Météo-France. L'API officielle (DonneesPubliquesBRA, portail-api.meteofrance.fr) demande une clé.
+  - **Webcams** : liens vers les pages officielles (`WEBCAMS`). Images intégrées possibles avec l'API Windy Webcams (clé gratuite, images valables 10 min, lien vers windy.com obligatoire) : en attente de la clé de Fi.
+- data.gouv.fr était inaccessible depuis l'environnement (tunnel coupé) le 14/12.
