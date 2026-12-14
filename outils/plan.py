@@ -14,6 +14,7 @@ def inline(m):
     if src not in keep:return ''
     return emb(src)+('\n'+'\n'.join(emb(f) for f in lazy) if src=='data.js' else '')
 html=re.sub(r'<script src="([^"]+)"></script>',inline,html)
+html=html.replace('<link rel="preload" as="image" href="accueil/savoie-aube.svg">\n','')  # pas d'accueil dans un plan seul
 three=open('lib/three.min.js',encoding='utf-8').read()+'\n'+open('lib/OrbitControls.js',encoding='utf-8').read()
 head=f'<script>window.PLAN_MODE={json.dumps(dom)};window.PLAN_FILE=1;</script>\n<link rel="manifest" href="plan-{dom}.webmanifest">\n<meta name="theme-color" content="#102a43">\n<link rel="apple-touch-icon" href="icone-plan.png">\n'
 html=html.replace('<head>','<head>\n'+head,1)

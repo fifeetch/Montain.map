@@ -144,7 +144,7 @@ select{font:inherit;font-size:16px;min-height:44px;border-radius:12px;padding:0 
 .prog i{width:12px;height:12px;border-radius:50%;border:2px solid var(--line);border-top-color:var(--acc);animation:spin .8s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
 /* ===== accueil « L'aube sur tes stations » (V1.1, variante D) ===== */
 #home{position:fixed;inset:0;z-index:200;background:#171d33;color:#fbf7f4;font:16px/1.4 Archivo,Barlow,system-ui,sans-serif;overflow-y:auto;overscroll-behavior:contain;color-scheme:dark}
-#home[hidden]{display:none}
+#home[hidden],.noh #home{display:none}
 #home::before{content:"";position:fixed;inset:-40px;background:url(accueil/savoie-aube.svg) 50% 0/cover;filter:blur(22px) brightness(.5);pointer-events:none}
 .hm{z-index:1;box-shadow:0 0 60px rgba(0,0,0,.35);background:#171d33}
 .hm{position:relative;max-width:520px;margin:0 auto;padding-bottom:max(28px,env(safe-area-inset-bottom))}
@@ -269,8 +269,32 @@ dialog input[type=text]{width:100%;font:inherit;font-size:16px;min-height:46px;p
 .cols input{position:absolute;opacity:0}.cols span{display:block;width:42px;height:42px;border-radius:50%;border:3px solid transparent}
 .cols input:checked+span{border-color:var(--ink)}.cols input:focus-visible+span{outline:3px solid var(--acc)}
 .row{display:flex;gap:8px;justify-content:flex-end;margin-top:18px}
-</style></head>
+</style><script>if(window.PLAN_MODE||/[?&]plan=/.test(location.search))document.documentElement.classList.add("noh")</script>
+</head>
 <body data-tab="map" data-side="st">
+<!-- accueil : affiché dès la première image, avant que la carte ne soit prête -->
+<div id="home" role="dialog" aria-modal="true" aria-label="Accueil">
+ <div class="hm">
+  <div class="hm-pano">
+   <img src="accueil/savoie-aube.svg" alt="Panorama des Alpes de Savoie à l'aube, du Mont Pourri à la Dent Parrachée">
+   <div class="hm-top"><span class="hm-brand">Montain.map</span><button class="hm-ico" id="hmQ" aria-label="Chercher une station"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></button></div>
+   <div class="hm-pk" style="left:33.41%;top:29.2%" aria-hidden="true"><b>Mont Pourri</b><small>3 779 m</small><i></i></div>
+   <div class="hm-pk" style="left:55.75%;top:29.1%" aria-hidden="true"><b>Grande Casse</b><small>3 855 m</small><i></i></div>
+   <div class="hm-pk" style="left:78.56%;top:29.4%" aria-hidden="true"><b>Dent Parrachée</b><small>3 697 m</small><i></i></div>
+  </div>
+  <div class="hm-body">
+   <h1>Où skies-tu aujourd'hui ?</h1>
+   <p class="hm-sub">Panorama calculé depuis le relief réel, des Bauges vers la Vanoise</p>
+   <section class="hm-sec" aria-labelledby="hmH">
+    <div class="hm-h"><h2 id="hmH">Mes stations</h2><button class="hm-link" id="hmEdit" hidden>Gérer</button></div>
+    <p class="hm-hint" id="hmHint"></p>
+    <div class="hm-row" id="hmRow"></div>
+   </section>
+   <button class="hm-map" id="hmMap"><div><span><b>La carte</b>Savoie, Haute-Savoie, Isère, en relief et en 3D</span><em>Ouvrir la carte</em></div><img src="accueil/carte-nuit.jpg" alt=""></button>
+  </div>
+ </div>
+</div>
+
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
  <symbol id="ic-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></symbol>
  <symbol id="ic-peak" viewBox="0 0 24 24"><path d="m3 20 9-15 9 15z"/><path d="m8.5 11 3.5 2 3.5-2"/></symbol>
@@ -385,28 +409,6 @@ dialog input[type=text]{width:100%;font:inherit;font-size:16px;min-height:46px;p
   </section>
  </div>
 </main>
-
-<div id="home" role="dialog" aria-modal="true" aria-label="Accueil" hidden>
- <div class="hm">
-  <div class="hm-pano">
-   <img src="accueil/savoie-aube.svg" alt="Panorama des Alpes de Savoie à l'aube, du Mont Pourri à la Dent Parrachée">
-   <div class="hm-top"><span class="hm-brand">Montain.map</span><button class="hm-ico" id="hmQ" aria-label="Chercher une station"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></button></div>
-   <div class="hm-pk" style="left:33.41%;top:29.2%" aria-hidden="true"><b>Mont Pourri</b><small>3 779 m</small><i></i></div>
-   <div class="hm-pk" style="left:55.75%;top:29.1%" aria-hidden="true"><b>Grande Casse</b><small>3 855 m</small><i></i></div>
-   <div class="hm-pk" style="left:78.56%;top:29.4%" aria-hidden="true"><b>Dent Parrachée</b><small>3 697 m</small><i></i></div>
-  </div>
-  <div class="hm-body">
-   <h1>Où skies-tu aujourd'hui ?</h1>
-   <p class="hm-sub">Panorama calculé depuis le relief réel, des Bauges vers la Vanoise</p>
-   <section class="hm-sec" aria-labelledby="hmH">
-    <div class="hm-h"><h2 id="hmH">Mes stations</h2><button class="hm-link" id="hmEdit" hidden>Gérer</button></div>
-    <p class="hm-hint" id="hmHint"></p>
-    <div class="hm-row" id="hmRow"></div>
-   </section>
-   <button class="hm-map" id="hmMap"><div><span><b>La carte</b>Savoie, Haute-Savoie, Isère, en relief et en 3D</span><em>Ouvrir la carte</em></div><img src="accueil/carte-nuit.jpg" alt=""></button>
-  </div>
- </div>
-</div>
 
 <nav class="tabs" role="tablist" aria-label="Navigation">
  <button role="tab" data-tab="map" aria-selected="true"><svg class="i"><use href="#ic-map"/></svg>Carte</button>
@@ -1786,7 +1788,7 @@ new ResizeObserver(()=>fitAspect()).observe(svg);
 requestAnimationFrame(()=>setTimeout(async()=>{for(const k of["relief","sommets","routes",...(saison==="ete"&&!PLAN?["rando"]:[]),"hd"])await need(k)},60));
 vb=home();fitAspect();vb=home();set();setTab(desk()?"map":"map");
 function startHelp(){if(!store.get("savoie-aide-vue",0)&&$("home").hidden&&$("help").hidden)setTimeout(()=>{if(tab!=="map"||!$("home").hidden)return;hs=0;$("help").hidden=false;helpStep()},500)}
-if(!PLAN)openHome();else startHelp();
+if(!PLAN)openHome();else{$("home").hidden=true;startHelp()}
 window.APP={P,UNP,H,S,elevAt,yAt:(lo,la)=>yAt(lo,la),hooks3d,mkSprite,ribbon,drapePts,flatMat,build3d,closeSheet,lays,applyLays,set,onSet,tapHandlers,openSheet,goTo,around,flyTo,frame,setTab,stationActs:null,get three(){return three}};
 }
 </script>
