@@ -574,6 +574,7 @@ body:not(.athome) .hbar{max-width:none;justify-content:center}body:not(.athome) 
 <script src="pistes-3vallees.js"></script>
 <script src="pistes-7laux.js"></script>
 <script src="pistes-sybelles.js"></script>
+<script src="pistes-paradiski.js"></script>
 <script src="fond-sites.js"></script>
 <script>
 {
@@ -1209,7 +1210,7 @@ async function auditPlans(){let ov=$("audp");if(ov)ov.remove();ov=document.creat
  ov.innerHTML='<button id="audX" style="float:right;font-size:15px;padding:6px 12px">Fermer</button><h2 style="margin:0 0 6px">Audit des plans officiels</h2><p id="audS">Chargement des données skiradar.fr…</p><div id="audL"></div>';
  document.body.appendChild(ov);$("audX").onclick=()=>{ov.remove();if(location.hash==="#audit-plans")history.replaceState(history.state,"",location.pathname+location.search)};
  await srLoad();if(!SR){$("audS").textContent="Pas de données skiradar.fr : il faut du réseau.";return}
- const ILL={"3vallees":1,"7laux":1,"sybelles":1},G=new Map();
+ const ILL=Object.fromEntries(DOMS.map(d=>[d.id,1])),G=new Map();
  S.forEach(st=>{const n=st[0],p=planOf0(n),d=domOf(n),pg=p&&p.pg||pageOf(n),k=p&&p.u||(pg?"page:"+pg:"rien:"+(d?d.id:n));
   if(!G.has(k))G.set(k,{u:p&&p.u||"",f:p&&p.u?p.f:"",pg,o:p&&p.o||0,m:p&&p.m||"",ns:[],dom:d&&d.stations.length>1?d.nom:"",ill:d&&ILL[d.id]});G.get(k).ns.push(n)});
  const L=[...G.values()],q=L.filter(g=>g.u);let done=0;$("audS").textContent=`${S.length} stations, ${q.length} fichiers de plan à tester…`;
@@ -1222,7 +1223,7 @@ async function auditPlans(){let ov=$("audp");if(ov)ov.remove();ov=document.creat
  L.forEach(g=>{if(!g.u)g.r=g.pg?"page":"rien"});const ord=["ok","img","cors","page","dead","rien","net"];L.sort((a,b)=>ord.indexOf(a.r)-ord.indexOf(b.r)||(a.dom||a.ns[0]).localeCompare(b.dom||b.ns[0],"fr"));
  const cnt=k=>L.filter(g=>g.r===k).reduce((a,g)=>a+g.ns.length,0);
  $("audS").innerHTML=ord.filter(k=>cnt(k)).map(k=>`${T[k][0]} ${cnt(k)} stations : ${esc(T[k][1])}`).join("<br>")+'<br><button id="audC" style="margin-top:10px;padding:8px 14px;font-size:15px">Copier le résultat</button>';
- $("audL").innerHTML=L.map(g=>`<div style="border-top:1px solid #8884;padding:8px 0"><b>${T[g.r][0]} ${esc(g.dom?g.dom+" — ":"")}${esc(g.ns.join(", "))}</b><br><small>${esc(T[g.r][1])}${g.u?` · ${g.f==="image"?"image":"PDF"}${mo(g.o)} · ${esc(hostOf(g.u))}${g.m?" · "+esc(g.m):""}`:g.pg?" · "+esc(hostOf(g.pg)):""}${g.ill?" · plan illustré Montain.map ✔":""}</small></div>`).join("");
+ $("audL").innerHTML=L.map(g=>`<div style="border-top:1px solid #8884;padding:8px 0"><b>${T[g.r][0]} ${esc(g.dom?g.dom+" — ":"")}${esc(g.ns.join(", "))}</b><br><small>${esc(T[g.r][1])}${g.u?` · ${g.f==="image"?"image":"PDF"}${mo(g.o)} · ${esc(hostOf(g.u))}${g.m?" · "+esc(g.m):""}`:g.pg?" · "+esc(hostOf(g.pg)):""}${g.ill?" · plan des pistes Montain.map ✔":""}</small></div>`).join("");
  const txt="Audit plans Montain.map "+new Date().toLocaleString("fr-FR")+"\n"+L.map(g=>`${T[g.r][0]} ${g.r} | ${g.dom||"-"} | ${g.ns.join(", ")} | ${g.u||g.pg||""}${g.h&&g.h!==200?" | http "+g.h:""}`).join("\n");
  $("audC").onclick=()=>{(navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>toast("Résultat copié : colle-le dans ta conversation avec Claude."),()=>{const ta=document.createElement("textarea");ta.value=txt;ta.style.cssText="width:100%;height:200px";$("audL").prepend(ta);ta.select()})};
  window.__audit=txt}
@@ -1355,7 +1356,7 @@ function drawFondV(id){const f=FSI[id];if(!f)return nav({v:"home"},false);const[
  ${st>=0&&st!==false?`<div class="acts"><button data-i="${st}">Station de ski alpin voisine : ${esc(f.st)}</button></div>`:""}
  <p class="srnote">≈ chiffres approximatifs.</p></div>`}
 /* plan illustré (vue de face, façon plan papier) : illustre.js + plans/<id>-illustre.* */
-const ILLU=["7laux"];
+const ILLU=["7laux","paradiski"];
 /* plans officiels : on n'en copie aucun (ils appartiennent aux stations), on ouvre leur page sur le site de la station */
 const PLAN_OFF={
  "7laux":{site:"les7laux.com",l:[["Plan des pistes","https://www.les7laux.com/winter/downhill-skiing-nordic-skiing-other-winter-sports/ski/trail-map/"]]},
@@ -1372,14 +1373,17 @@ function offLinks(d,n){const o=d&&PLAN_OFF[d.id],e=srOf(n);if(o)return{l:[...o.l
 const offBlock=(d,n)=>{const o=offLinks(d,n||(d&&d.stations[0]));if(!o||!o.l.length)return"";return`<section class="offp" aria-label="Plan officiel de la station"><h2>Plan officiel de la station</h2><p>${o.site?"Pas de lien direct vers le plan : il se trouve en général dans la rubrique « Plan des pistes » du site.":"Le plan dessiné par la station, à consulter sur son site."}</p>
  <div class="offl">${o.l.map(([a,u,h])=>`<a href="${esc(u)}" target="_blank" rel="noopener" data-act="web">${SVG(IC.map)}<span>${esc(a)}<small>${esc(h)}</small></span><em aria-hidden="true">↗</em></a>`).join("")}</div>
  <p class="offn">S'ouvre sur le site de la station : son contenu lui appartient et n'est pas copié dans Montain.map.${o.site?"":" Liens fournis par skiradar.fr."}</p></section>`};let illuJs=null;
-const etatTxt=d=>{const e=d.stations.map(srOf).find(hasP);return e?`${e.p[0]}/${e.p[1]} pistes · ${e.r[0]}/${e.r[1]} remontées`:""};
+const etatTxt=(d,i)=>{const es=S[i]&&d.stations.length>1?srOf(S[i][0]):null,e=es&&hasP(es)?es:d.stations.map(srOf).find(hasP);return e?`${es===e?S[i][0]+" : ":""}${e.p[0]}/${e.p[1]} pistes · ${e.r[0]}/${e.r[1]} remontées`:""};   /* grand domaine ouvert depuis une station : les chiffres de cette station */
+/* plan illustré ouvert depuis une station d'un grand domaine : on part centré sur ses pistes (départ à moins de 3 km) */
+function illuVers(d,i){const s=S[i];if(!s||d.stations.length<2)return null;const K=Math.cos(s[1]*Math.PI/180),L=d.pistes.map((p,k)=>[k,Math.hypot((p[5][0]/1e5-s[2])*K,p[5][1]/1e5-s[1])*111.32]).sort((a,b)=>a[1]-b[1]);
+ const r=L.filter(x=>x[1]<3);return(r.length>=8?r:L.slice(0,20)).map(x=>x[0])}
 function openIllu(di){const d=DOMS[di];if(!d||!ILLU.includes(d.id))return nav({v:"home"},false);
  illuJs=illuJs||loadJs(`illustre.js?v=${DV}`);
- illuJs.then(()=>{if(HV.v!=="illu"||HV.d!==di)return;Illu.open(d.id,{nom:d.nom,sous:"Plan des pistes · vue illustrée",etat:etatTxt(d),v:DV,
+ illuJs.then(()=>{if(HV.v!=="illu"||HV.d!==di)return;Illu.open(d.id,{nom:d.nom,sous:"Plan des pistes · vue illustrée",etat:etatTxt(d,HV.s),v:DV,vers:illuVers(d,HV.s),
   onBack:()=>{if(history.state&&history.state.v==="illu")history.back();else nav({v:"dom",d:di})},
   on2d:()=>{nav({v:"carte",z:d.id});requestAnimationFrame(()=>{if(is3d)go3d(false);planDom(d)})},
   on3d:()=>{nav({v:"carte",d3:1});requestAnimationFrame(()=>{cur=null;vb=domFrame(d);fitAspect();go3d(true,d.id)})}});
-  srLoad().then(()=>{if(HV.v==="illu"&&HV.d===di)Illu.setEtat(etatTxt(d))})}).catch(()=>{illuJs=null;toast("Le plan illustré n'a pas pu être chargé.")})}
+  srLoad().then(()=>{if(HV.v==="illu"&&HV.d===di)Illu.setEtat(etatTxt(d,HV.s))})}).catch(()=>{illuJs=null;toast("Le plan illustré n'a pas pu être chargé.")})}
 
 function drawHome(){const row=$("hmRow"),has=favs.length;$("hmEdit").hidden=!has;$("hmEdit").textContent=hmEdit?"Terminé":"Gérer";if(!has)hmEdit=false;row.classList.toggle("edit",hmEdit);
  $("hmH").textContent=has?"Mes favoris":"À découvrir";
@@ -1407,7 +1411,7 @@ function drawExp(){if(!$("xq")){$("hvExp").innerHTML=`<header class="hv-head"><h
  $("xq").value=expQ;$("xq").placeholder=expK==="fond"?"Un domaine nordique, un village":"Une station, un massif, un domaine";document.querySelectorAll(".xseg button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.xk===expK));document.querySelectorAll(".xchips button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.dp===expDp));drawExpRes()}
 const sRow=i=>{const s=S[i];return`<li><button class="srow" data-i="${i}"><span class="dot d-${s[4]}"></span><span><b>${esc(s[0])}</b><small>${esc(s[5])} · ≈ ${s[6]} km</small></span>${etatChip(s[0])}${SVG(IC.chev,"chev")}</button></li>`};
 function drawExpRes(){if(expK==="fond")return drawExpFond();const q=norm(expQ),ok=s=>!expDp||s[8]===expDp,idx=S.map((s,i)=>[s,i]).filter(([s])=>ok(s));
- if(q){const L=idx.filter(([s])=>[s[0],s[3],s[7]].some(x=>norm(x).includes(q))).sort((a,b)=>a[0][0].localeCompare(b[0][0],"fr"));
+ if(q){const L=idx.filter(([s])=>[s[0],s[3],s[7]].some(x=>norm(x).includes(q))).sort((a,b)=>{const r=s=>norm(s[0])===q?0:norm(s[0]).startsWith(q)?1:norm(s[0]).includes(q)?2:3;return r(a[0])-r(b[0])||a[0][0].localeCompare(b[0][0],"fr")});   /* le nom d'abord (« Les Arcs » avant La Plagne « avec Les Arcs ») */
   $("xres").innerHTML=L.length?`<h2 class="xh">${L.length} station${L.length>1?"s":""}</h2><ul class="slist">${L.map(([,i])=>sRow(i)).join("")}</ul>${srNote()}`:`<p class="hm-hint" style="margin-top:16px">Aucune station pour « ${esc(expQ)} ».</p>`;return}
  const D=DOMS.map((d,di)=>[d,di]).filter(([d])=>S.some(s=>d.stations.includes(s[0])&&ok(s)));
  const G=new Map();idx.forEach(([s,i])=>{if(!G.has(s[3]))G.set(s[3],[]);G.get(s[3]).push(i)});
@@ -1430,7 +1434,7 @@ function drawSta(i){const s=S[i];if(!s)return nav({v:"home"},false);const pc=pca
  const fj=e&&e.fj?`${e.fj.toLocaleString("fr-FR",{minimumFractionDigits:2,maximumFractionDigits:2})} €${e.fn?` (${esc(e.fn)}${e.fs?", "+esc(e.fs):""})`:""}`:"";
  $("hvSta").innerHTML=`<div class="dhero"><img src="${src}" alt=""${pos?` style="${pos}"`:""}><div class="dtop"><button class="dback" data-act="back">${SVG(IC.back)}Retour</button><button class="dstar" data-act="fav" data-i="${i}" aria-pressed="${f}" aria-label="${f?"Retirer des favoris":"Ajouter aux favoris"}"><svg viewBox="0 0 24 24" fill="${f?"currentColor":"none"}" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true">${IC.star}</svg></button></div></div>
  <div class="hv-pad dbody"><p class="kick">${many?"Station du domaine "+esc(d.nom):"Station"} · ${DEPN[s[8]]}</p><h1>${esc(s[0])}</h1><p class="hm-sub">${esc(s[3])} · station ${T[s[4]].toLowerCase()}</p>
- ${pc?`${pc}<h2 class="xh">Autres vues</h2>`:""}${d&&ILLU.includes(d.id)?`<div class="acts"><button${pc?"":' class="gold"'} data-act="pil" data-d="${DOMS.indexOf(d)}">${SVG(IC.brush)}${pc?"Plan illustré":"Plan des pistes"}</button></div><div class="acts"><button data-act="s2d" data-i="${i}">${SVG(IC.map)}Vue du dessus</button><button data-act="s3d" data-i="${i}">${SVG(IC.cube)}En 3D</button></div>`:`<div class="acts"><button${pc?"":' class="gold"'} data-act="s2d" data-i="${i}">${SVG(IC.map)}${pc?"Vue du dessus":d?"Plan centré ici":"Voir sur la carte"}</button><button data-act="s3d" data-i="${i}">${SVG(IC.cube)}En 3D</button></div>`}
+ ${pc?`${pc}<h2 class="xh">Autres vues</h2>`:""}${d&&ILLU.includes(d.id)?`<div class="acts"><button${pc?"":' class="gold"'} data-act="pil" data-d="${DOMS.indexOf(d)}" data-s="${i}">${SVG(IC.brush)}${pc?"Plan illustré":"Plan des pistes"}</button></div><div class="acts"><button data-act="s2d" data-i="${i}">${SVG(IC.map)}Vue du dessus</button><button data-act="s3d" data-i="${i}">${SVG(IC.cube)}En 3D</button></div>`:`<div class="acts"><button${pc?"":' class="gold"'} data-act="s2d" data-i="${i}">${SVG(IC.map)}${pc?"Vue du dessus":d?"Plan centré ici":"Voir sur la carte"}</button><button data-act="s3d" data-i="${i}">${SVG(IC.cube)}En 3D</button></div>`}
  ${etat}
  ${fondNear(s[0])}
  ${meteoBlocks(s)}
@@ -1460,7 +1464,7 @@ $("home").addEventListener("click",e=>{const el=e.target.closest("[data-go],[dat
  if(a==="search"){nav({v:"exp"});setTimeout(()=>$("xq")&&$("xq").focus(),60);return}
  if(a==="back"){try{history.back()}catch(_){nav({v:"home"})}return}
  if(a==="fav"){toggleFav(S[+ds.i][0]);return}
- if(a==="pil"){nav({v:"illu",d:+ds.d});return}
+ if(a==="pil"){nav(ds.s!=null?{v:"illu",d:+ds.d,s:+ds.s}:{v:"illu",d:+ds.d});return}
  if(a==="p2d"||a==="p3d"){const d=DOMS[+ds.d];zoneNext=a==="p3d";nav(a==="p2d"?{v:"carte",z:d.id}:{v:"carte",d3:1});requestAnimationFrame(()=>{if(a==="p2d"){if(is3d)go3d(false);planDom(d)}else{cur=null;vb=domFrame(d);fitAspect();go3d(true,d.id)}});return}
  if(a==="s2d"||a==="s3d"){const i=+ds.i;zoneNext=a==="s3d";nav(a==="s2d"?{v:"carte",z:zoneOfSta(i)}:{v:"carte",d3:1});requestAnimationFrame(()=>{closeSheet();if(a==="s2d"&&is3d)go3d(false);goTo("s",i,1);if(a==="s3d")go3d(true,zoneOfSta(i)).then(()=>{if(three&&DOMS.some(d=>d.id===three.zone))focus3d(...P(S[i][2],S[i][1]))})});return}
  if(a==="dom"){nav({v:"dom",d:+ds.d,from:HV.from});return}

@@ -1,7 +1,7 @@
 /* Montain.map – plan illustré d'un domaine (vue de face depuis la vallée).
    Image fabriquée par outils/plan_illustre.py : plans/<id>-illustre.jpg + plans/<id>-illustre.js (window.ILLU_DATA[id]).
    Pistes, remontées et noms dessinés par-dessus (SVG + étiquettes HTML qui ne se chevauchent pas).
-   Utilisation : Illu.open(id, {nom, sous, etat, onBack, on2d, on3d}) ; Illu.close(). */
+   Utilisation : Illu.open(id, {nom, sous, etat, onBack, on2d, on3d, vers}) (vers : indices des pistes à cadrer au départ) ; Illu.close(). */
 (function(){
 const CSS=`
 #illu{position:fixed;left:0;right:0;top:0;bottom:calc(62px + max(8px,env(safe-area-inset-bottom)));z-index:240;display:flex;flex-direction:column;background:#171d33;color:#fbf7f4;
@@ -144,7 +144,8 @@ function place(){const vw=VW(),vh=VH(),boxes=[[0,0,1e5,54]],hit=a=>boxes.some(b=
   o.e.classList.toggle("off",!ok);if(ok){boxes.push(bx);o.e.style.transform=`translate(${x0}px,${y0}px)`}}}
 function zoomA(ns,cx,cy){if(!J)return;ns=Math.max(minS,Math.min(maxS,ns));tx=cx-(cx-tx)*ns/s;ty=cy-(cy-ty)*ns/s;s=ns;maj()}
 function depart(){minS=Math.max(VW()/J.w,VH()/J.h);
- const xs=[],ys=[];J.pistes.forEach(p=>p.s.forEach(sg=>sg.forEach(q=>{xs.push(q[0]);ys.push(q[1])})));
+ const xs=[],ys=[],vs=opts.vers&&new Set(opts.vers),P=vs&&J.pistes.some(p=>vs.has(p.i))?J.pistes.filter(p=>vs.has(p.i)):J.pistes;   // opts.vers : pistes de la station d'où l'on vient
+ P.forEach(p=>p.s.forEach(sg=>sg.forEach(q=>{xs.push(q[0]);ys.push(q[1])})));
  const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
  s=Math.max(minS,Math.min(VW()/(x1-x0)*.9,VH()/(y1-y0)*.9));tx=VW()/2-(x0+x1)/2*s;ty=VH()/2-((y0+y1)/2+20)*s;maj(1)}
 function fermeFiche(){K.sheet.classList.remove("on");if(selEl){selEl.classList.remove("sel");selEl=null}}
@@ -158,7 +159,7 @@ function toucher(e){const el=document.elementsFromPoint(e.clientX,e.clientY).fin
  K.sheet.classList.add("on")}
 function etat(t){K.etat.hidden=!t;if(t)K.etat.lastElementChild.textContent=t}
 async function open(id,o){if(!root)build();opts=o||{};root.hidden=false;K.nom.textContent=opts.nom||"";K.sous.textContent=opts.sous||"";etat(opts.etat);fermeFiche();K.leg.hidden=true;K.bLeg.setAttribute("aria-expanded","false");
- if(curId===id&&J){requestAnimationFrame(()=>{minS=Math.max(VW()/J.w,VH()/J.h);s=Math.max(s,minS);maj(1)});return}
+ if(curId===id&&J){requestAnimationFrame(()=>{if(opts.vers){depart();return}minS=Math.max(VW()/J.w,VH()/J.h);s=Math.max(s,minS);maj(1)});return}
  curId=id;J=null;K.att.hidden=false;K.att.textContent="Chargement du plan…";K.svg.innerHTML="";K.lab.innerHTML="";K.img.removeAttribute("src");
  const base=opts.base||"plans/",v=opts.v?"?v="+opts.v:"";
  try{if(!(window.ILLU_DATA&&ILLU_DATA[id]))await new Promise((ok,ko)=>{const sc=document.createElement("script");sc.src=`${base}${id}-illustre.js${v}`;sc.onload=ok;sc.onerror=ko;document.head.appendChild(sc)});

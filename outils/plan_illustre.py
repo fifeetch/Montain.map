@@ -18,6 +18,11 @@ import relief_hd as R
 VUES = {
  '7laux': dict(cible=(6.03, 45.262), cap=170, dist=8800, cible_y=0.55, plongee=33, fov=44, vex=1.35,
                coeur=(5.96, 6.10, 45.30, 45.215), proche=(5.86, 6.20, 45.36, 45.13), loin=(5.70, 6.60, 45.50, 44.95), soleil=(80, 30)),
+ 'paradiski': dict(cible=(6.75, 45.548), cap=155, dist=24000, cible_y=0.55, plongee=38, fov=52, vex=1.3, brume=21000, flou_foret=1.0, pas=0.3,
+               lieux=['Arc 1600', 'Arc 1800', 'Arc 1950', 'Arc 2000', 'Bourg-Saint-Maurice', 'Villaroger', 'Peisey-Nancroix', 'Plan Peisey', 'Vallandry',
+                      'Montchavin', 'Les Coches', 'Plagne Montalbert', 'Plagne 1800', 'Plagne Centre', 'Aime 2000', 'Plagne Villages', 'Plagne Soleil',
+                      'Belle Plagne', 'Champagny-en-Vanoise', 'Aime'],
+               coeur=(6.62, 6.89, 45.625, 45.445), proche=(6.50, 7.00, 45.70, 45.38), loin=(6.20, 7.30, 45.95, 45.10), soleil=(80, 30)),
 }
 
 def lire_domaine(did):
@@ -88,6 +93,8 @@ def raster(m, polys, val, largeur=None):
             xs, ys = m.px([q[0] for q in p], [q[1] for q in p]); d.line(list(zip(xs, ys)), fill=val, width=largeur, joint='curve')
     return np.asarray(im, np.float32) / 255
 
+FLOU_FORET = 0.6   # adoucissement des bords de forêt (pixels de mosaïque) ; réglage « flou_foret » d'une vue
+
 def couleurs(m, sun, foret=None, eau=None, route=None, seed=1):
     """Couleur « peinte » du sol : neige à ombres bleues, roche, forêt (fond sous les arbres), lacs gelés."""
     cell = 40075016 / m.n * math.cos(math.radians(45.3))
@@ -113,7 +120,7 @@ def couleurs(m, sun, foret=None, eau=None, route=None, seed=1):
     c = c * (1 - bas) + sol * bas
     if foret is None:
         foret = ((m.M > 500) & (m.M < 1850) & (pente < 40)).astype(np.float32) * np.clip((1850 - m.M) / 200, 0, 1)
-    fo = flou(foret, 0.6)[..., None] * 0.9
+    fo = flou(foret, FLOU_FORET)[..., None] * 0.9
     c = c * (1 - fo) + fond_foret * fo
     rk = (np.clip((pente - 34) / 12, 0, 1) * np.clip((m.M - 900) / 300, 0, 1))[..., None]
     rk = rk * np.clip(0.75 + bruit * 0.6, 0, 1)
@@ -138,6 +145,7 @@ def main():
     SS = float(os.environ.get('SS', '1.5')); W = int(W0 * SS)   # calcul en plus grand puis réduction (lissage des crêtes)
     v = dict(VUES[did], **json.loads(os.environ.get('VUE', '{}'))); Hh = int(W * 2 / 3)   # VUE='{"cap":170}' pour essayer
     nom, PIST, LIFT = lire_domaine(did)
+    global FLOU_FORET; FLOU_FORET = v.get('flou_foret', 0.6)
     global DOM_BBOX; DOM_BBOX = json.loads(re.search(r'bbox:(\[[^\]]*\])', open(f'pistes-{did}.js', encoding='utf-8').read()).group(1))
     core = Mosaique(14, v['coeur'], 2.2); near = Mosaique(13, v['proche'], 2.0); far = Mosaique(11, v['loin'], 0.9)
     # masques OSM sur la mosaïque fine
@@ -165,7 +173,8 @@ def main():
     ang = cap + np.arctan(col / f); cosd = np.cos(ang - cap)
     # pas de marche : fins de près, plus larges au loin
     ds = []; d = 400.
-    while d < 70000: ds.append(d); d += 4 + d * 0.0022
+    pas = v.get('pas', 1)   # < 1 : pas plus fin (grand domaine vu de loin : sinon bords en escalier)
+    while d < 70000: ds.append(d); d += (4 + d * 0.0022) * (pas if d > 8000 else 1)
     ds = np.array(ds, np.float32); K = len(ds)
     YS = np.empty((K, W), np.float32); CO = np.empty((K, W, 3), np.float32); FO = np.zeros((K, W), np.float32)
     LO = np.empty((K, W), np.float32); LA = np.empty((K, W), np.float32)
@@ -186,7 +195,7 @@ def main():
         dp = d * cosd
         hh = h * VEX - (d * d) / (2 * 6371000) * 0.87
         YS[k] = hz - (hh - alt) / dp * f
-        a = 1 - math.exp(-max(0, d - 6000) / 42000)
+        a = 1 - math.exp(-max(0, d - v.get('brume', 6000)) / 42000)   # brume : distance où commence le voile (grand domaine vu de loin : plus loin)
         CO[k] = c * (1 - a) + haze * a; FO[k] = fo; LO[k] = lon; LA[k] = lat
     ymin = np.minimum.accumulate(YS, axis=0)
     rows = np.arange(Hh, dtype=np.float32) + 0.5
@@ -293,8 +302,9 @@ def main():
     bb = DOM_BBOX
     for nm, kind, lo, la in osm['place']:
         if kind not in ('village', 'hamlet', 'town'): continue
+        if v.get('lieux') and nm not in v['lieux']: continue   # grand domaine : seulement les stations et grands villages choisis
         hs = float(alt_sol(np.array([lo]), np.array([la]))[0]); sx, sy, dp = proj(np.array([lo]), np.array([la]), np.array([hs]))
-        vu = bool(visible(sx, sy, dp, marge=150)[0]); station = bb[0] - .012 <= lo <= bb[2] + .012 and bb[1] - .012 <= la <= bb[3] + .012
+        vu = bool(visible(sx, sy, dp, marge=150)[0]); station = bool(v.get('lieux')) or bb[0] - .012 <= lo <= bb[2] + .012 and bb[1] - .012 <= la <= bb[3] + .012
         if (vu or station) and 0 <= sx[0] < W and 0 <= sy[0] < Hh:
             J['lieux'].append(dict(n=nm, x=round(float(sx[0]), 1), y=round(float(sy[0]), 1), d=round(float(dp[0])), alt=int(hs), station=station, cache=not vu))
     for w in osm['water']:
