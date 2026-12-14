@@ -128,6 +128,7 @@
 - Appli : `ILLU=["7laux"]` ; routeur `nav({v:"illu",d})` ; bouton or « Plan des pistes » dans le menu du domaine et sur la fiche station, puis « Vue du dessus » (ancienne 2D) et « En 3D ». Le sélecteur Illustré / 2D / 3D du plan mène aux autres vues ; retour = menu précédent.
 - Ajouter un domaine : extraire l'OSM de la zone, ajouter sa vue dans `VUES` de plan_illustre.py, lancer l'outil, ajouter l'id dans `ILLU`.
 - Rubrique « Plan officiel de la station » (`PLAN_OFF`, `offBlock`) sur la fiche station et le menu du domaine : liens vers la page du plan sur le site de la station (nouvel onglet). Fi voulait afficher les plans officiels téléchargeables : on ne les copie pas (droits des stations), on y renvoie. Pour les intégrer un jour, il faudra l'accord écrit de la station.
+- Plan officiel de toutes les stations (`offLinks`) : `PLAN_OFF` (7 Laux, Sybelles, 3 Vallées) + PDF SkiRadar de la station ; sinon `planPistes` SkiRadar de la station (page + PDF avec son poids), sinon celui d'une autre station du même domaine SkiRadar (`SR.dp`, « Plan du domaine … »), sinon le site officiel (`siteOfficiel`). Cache SkiRadar versionné (`SR.v=2`).
 
 ## 2D par zone et points utiles des 3 Vallées (déc. 2026)
 

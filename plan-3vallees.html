@@ -2729,11 +2729,13 @@ const IC={sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5
 
 /* état des pistes en direct : SkiRadar (données ouvertes, attribution « skiradar.fr »), gardé 15 min */
 const SR_URL="https://api.skiradar.fr/api/v1/geo-feed?niche=montagne",SR_ALIAS={"les 7 laux":"prapoutel"};
-let SR=store.get("montain-etat",null),srP=null,srKo=false;if(SR&&!SR.d)SR=null;
+let SR=store.get("montain-etat",null),srP=null,srKo=false;if(SR&&(!SR.d||SR.v!==2))SR=null;
 function srLoad(){if(SR&&Date.now()-SR.t<15*60e3)return Promise.resolve(SR);if(srP)return srP;
- return srP=fetch(SR_URL+"&limit=1000").then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(j=>{const d={};(j.stations||[]).forEach(s=>{const n=s.neige||{},f=s.forfaits||{};
-  d[norm(s.name)]={u:s.url,p:[n.pistesOuvertes,n.pistesTotal],r:[n.remonteesOuvertes,n.remonteesTotal],v:n.pistesParNiveau||null,b:n.basCm,h:n.hautCm,c:n.derniereChute,t:n.releveLe,fj:f.jourAdulte,fn:f.nomForfait,fs:f.saison}});
-  SR={t:Date.now(),d};srKo=false;store.set("montain-etat",SR);return SR}).catch(()=>{srKo=true;return SR}).finally(()=>{srP=null})}
+ return srP=fetch(SR_URL+"&limit=1000").then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(j=>{const d={},dp={};(j.stations||[]).forEach(s=>{const n=s.neige||{},f=s.forfaits||{};
+  const pp=s.planPistes||{},pl=pp.url||pp.pageUrl?{pdf:pp.url||null,pg:pp.pageUrl||null,f:pp.format||"",o:pp.poidsOctets||0,ed:pp.editeur||""}:null;
+  if(pl&&s.domaine&&!dp[norm(s.domaine)])dp[norm(s.domaine)]=pl;
+  d[norm(s.name)]={pl,dm:s.domaine||"",so:s.siteOfficiel||"",u:s.url,p:[n.pistesOuvertes,n.pistesTotal],r:[n.remonteesOuvertes,n.remonteesTotal],v:n.pistesParNiveau||null,b:n.basCm,h:n.hautCm,c:n.derniereChute,t:n.releveLe,fj:f.jourAdulte,fn:f.nomForfait,fs:f.saison}});
+  SR={v:2,t:Date.now(),d,dp};srKo=false;store.set("montain-etat",SR);return SR}).catch(()=>{srKo=true;return SR}).finally(()=>{srP=null})}
 const srOf=n=>{if(!SR)return null;const k=norm(n);return SR.d[SR_ALIAS[k]||k]||null};
 const hasP=e=>e&&e.p&&e.p[1];
 function quand(t){if(!t)return"";const d=new Date(t);if(isNaN(d))return"";const hm=d.toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"}).replace(":"," h "),day=Math.round((new Date(new Date().toDateString())-new Date(d.toDateString()))/864e5);
@@ -2856,9 +2858,16 @@ const PLAN_OFF={
  "7laux":{site:"les7laux.com",l:[["Plan des pistes","https://www.les7laux.com/winter/downhill-skiing-nordic-skiing-other-winter-sports/ski/trail-map/"],["Plan interactif","https://skipass.les7laux.com/fr/plan-interactif"]]},
  "sybelles":{site:"sybelles.ski",l:[["Plan des pistes","https://www.sybelles.ski/en/skiing-in-les-sybelles/ski-map/"]]},
  "3vallees":{site:"les3vallees.com",l:[["Plan des pistes","https://www.les3vallees.com/en/guide/the-world-s-largest-ski-area/ski-area-map"]]}};
-const offBlock=d=>{const o=d&&PLAN_OFF[d.id];if(!o)return"";return`<section class="offp" aria-label="Plan officiel de la station"><h2>Plan officiel de la station</h2><p>Le plan dessiné par la station, à consulter sur son site.</p>
- <div class="offl">${o.l.map(([n,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener">${SVG(IC.map)}<span>${esc(n)}<small>${esc(o.site)}</small></span><em aria-hidden="true">↗</em></a>`).join("")}</div>
- <p class="offn">S'ouvre sur le site de la station : son contenu lui appartient et n'est pas copié dans Montain.map.</p></section>`};let illuJs=null;
+/* plan officiel : liens choisis (PLAN_OFF), sinon plan fourni par SkiRadar pour la station, sinon celui de son domaine, sinon le site de la station */
+const hostOf=u=>{try{return new URL(u).hostname.replace(/^www\./,"")}catch(_){return""}};
+const mo=o=>o?` · ${(o/1048576).toLocaleString("fr-FR",{maximumFractionDigits:1})} Mo`:"";
+function offLinks(d,n){const o=d&&PLAN_OFF[d.id],e=srOf(n);if(o)return{l:[...o.l.map(([a,u])=>[a,u,o.site]),...(e&&e.pl&&e.pl.pdf?[[`Plan ${n} (PDF)`,e.pl.pdf,hostOf(e.pl.pdf)+mo(e.pl.o)]]:[])]};
+ if(!e)return null;const plL=(p,dom)=>[...(p.pg?[[dom?`Plan du domaine ${dom}`:"Plan des pistes",p.pg,hostOf(p.pg)]]:[]),...(p.pdf?[[(dom?`Plan du domaine ${dom}`:"Plan des pistes")+" (PDF)",p.pdf,hostOf(p.pdf)+(p.f==="pdf"||/\.pdf/i.test(p.pdf)?mo(p.o):"")]]:[])];
+ if(e.pl)return{l:plL(e.pl)};const dp=SR&&SR.dp&&e.dm&&SR.dp[norm(e.dm)];if(dp)return{l:plL(dp,e.dm)};
+ if(e.so)return{l:[["Site officiel de la station",e.so,hostOf(e.so)]],site:1};return null}
+const offBlock=(d,n)=>{const o=offLinks(d,n||(d&&d.stations[0]));if(!o||!o.l.length)return"";return`<section class="offp" aria-label="Plan officiel de la station"><h2>Plan officiel de la station</h2><p>${o.site?"Pas de lien direct vers le plan : il se trouve en général dans la rubrique « Plan des pistes » du site.":"Le plan dessiné par la station, à consulter sur son site."}</p>
+ <div class="offl">${o.l.map(([a,u,h])=>`<a href="${esc(u)}" target="_blank" rel="noopener" data-act="web">${SVG(IC.map)}<span>${esc(a)}<small>${esc(h)}</small></span><em aria-hidden="true">↗</em></a>`).join("")}</div>
+ <p class="offn">S'ouvre sur le site de la station : son contenu lui appartient et n'est pas copié dans Montain.map.${o.site?"":" Liens fournis par skiradar.fr."}</p></section>`};let illuJs=null;
 const etatTxt=d=>{const e=d.stations.map(srOf).find(hasP);return e?`${e.p[0]}/${e.p[1]} pistes · ${e.r[0]}/${e.r[1]} remontées`:""};
 function openIllu(di){const d=DOMS[di];if(!d||!ILLU.includes(d.id))return nav({v:"home"},false);
  illuJs=illuJs||loadJs(`illustre.js?v=${DV}`);
@@ -2920,7 +2929,7 @@ function drawSta(i){const s=S[i];if(!s)return nav({v:"home"},false);const d=domO
  ${fondNear(s[0])}
  ${meteoBlocks(s)}
  <div class="kv"><div><span>Altitude</span><b>${esc(s[5])} ≈</b></div><div><span>Pistes</span><b>≈ ${s[6]} km${s[6]>=100&&many?" (domaine relié)":""}</b></div><div><span>Domaine</span><b>${esc(s[7])}</b></div>${fj?`<div><span>Forfait jour adulte</span><b>${fj}</b></div>`:""}</div>
- ${offBlock(d)}
+ ${offBlock(d,s[0])}
  ${many?`<div class="acts"><button data-act="dom" data-d="${DOMS.indexOf(d)}">Voir le domaine ${esc(d.nom)}</button></div>`:""}
  <p class="srnote">≈ chiffres approximatifs, à vérifier sur le site officiel.</p></div>`}
 
