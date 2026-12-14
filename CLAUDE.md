@@ -151,3 +151,11 @@
 - `zones/fond-<id>.js` : relief 2D/3D de chaque domaine (`TUILES=… python3 outils/zones.py --fond`).
 - Appli : calque `fd` « Ski de fond » (hiver) : tracés en tirets couleur de difficulté (bleu-vert #0e7490 si inconnue), pastilles « F » des domaines ; toucher un tracé = fiche (couleur, longueur, technique) ; en 3D, traits en tirets et noms des domaines. Écran `hvFond` (`nav({v:"fond",f:id})`) : km par couleur, plus longs itinéraires, enneigement / météo / webcams (`fsS(f)` = fausse station pour `fillMeteo`/`fillWebcams`), site du domaine, station alpine voisine. Boutons « Voir les pistes » (2D de la zone) et « En 3D ». Fiche station alpine : bloc « Ski de fond à proximité » (`fondNear`, domaines dont `st` = la station).
 - Pas d'état d'ouverture des pistes de fond (pas de données ouvertes). En mode plan (`plan-<id>.html`), le calque fond est masqué.
+
+## Appli installable (PWA, déc. 2026)
+
+- Fi veut installer l'appli sur son téléphone avec une icône. `manifest.webmanifest` (nom « Montain.map », plein écran, nuit #171d33) + `icones/` (icône dessinée par script : nuit, soleil or, crêtes mauve et nuit, piste or ; versions « masquées » avec marge pour Android, `apple-touch-icon.png` 180 px, `favicon-32.png`).
+- Carte « Installer Montain.map » sur l'accueil (`#inst`) : Android / ordinateur = fenêtre d'installation du navigateur (`beforeinstallprompt`) ; iPhone = marche à suivre Safari (Partager → Sur l'écran d'accueil). Masquée si déjà installée, hors https ou « plus tard » (7 jours, `montain-install-plus-tard`).
+- `sw.js` (cache `montain-map-v1.1b`) garde dès l'installation les fichiers de base (`BASE`) : l'appli s'ouvre sans réseau.
+- APK : sur Android, Chrome fabrique lui-même une vraie appli (WebAPK) quand on installe. Un fichier .apk à part se fait avec PWABuilder (pwabuilder.com, à partir de l'adresse du site) ; non faisable depuis l'environnement cloud (outils Android non accessibles).
+- `outils/plan.py` retire le manifeste et l'icône de l'appli dans les plans seuls (ils ont les leurs).

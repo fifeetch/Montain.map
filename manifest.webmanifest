@@ -1,0 +1,20 @@
+{
+ "id": "./",
+ "name": "Montain.map – Ski en Savoie, Haute-Savoie, Isère",
+ "short_name": "Montain.map",
+ "description": "Stations de ski alpin et de fond, plans des pistes, état du jour, météo et relief 3D en Savoie, Haute-Savoie et Isère.",
+ "lang": "fr",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "orientation": "any",
+ "background_color": "#171d33",
+ "theme_color": "#171d33",
+ "categories": ["sports", "travel", "navigation"],
+ "icons": [
+  {"src": "icones/icone-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+  {"src": "icones/icone-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+  {"src": "icones/icone-masque-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable"},
+  {"src": "icones/icone-masque-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+ ]
+}

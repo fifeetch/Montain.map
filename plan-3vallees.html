@@ -6,8 +6,11 @@
 <link rel="apple-touch-icon" href="icone-plan.png">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#102a43">
-<title>Carte du ski – Savoie, Haute-Savoie, Isère</title>
+<link rel="icon" type="image/png" sizes="32x32" href="icones/favicon-32.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Montain.map – Ski en Savoie, Haute-Savoie, Isère</title>
 <meta name="claude:search" content="Carte interactive du ski en Savoie, Haute-Savoie et Isère : stations, plan des pistes, villes, routes, lacs et relief en 3D. On cherche une station ou une ville, on active les calques et on touche une station pour voir sa fiche.">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
 <style>
@@ -205,6 +208,10 @@ select{font:inherit;font-size:16px;min-height:44px;border-radius:12px;padding:0 
 #map .fk.sel .fv{stroke-width:5px;stroke-dasharray:none}
 #map .fsm circle{fill:#0e7490;stroke:#fff;stroke-width:1.6}#map .fsm text{font:700 12px Barlow,system-ui,sans-serif;fill:#0b5566;paint-order:stroke;stroke:rgba(255,255,255,.9);stroke-width:3px}#map .fsm{cursor:pointer}
 #map .fsm .fsk{fill:#fff;font-size:8px;stroke:none;font-weight:800}
+.inst{position:relative;display:flex;align-items:center;gap:12px;margin:18px 0 0;padding:12px 40px 12px 12px;border-radius:18px;background:#222a48;border:1px solid rgba(255,196,107,.45)}
+.inst img{width:48px;height:48px;border-radius:12px;flex:none}.inst div{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}.inst b{font:700 15px Archivo,Barlow,system-ui,sans-serif;color:#fbf7f4}.inst span{font-size:12.5px;color:#c9b3c4;line-height:1.35}
+.inst button[data-act=install]{flex:none;min-height:40px;padding:0 16px;border:0;border-radius:999px;background:#ffc46b;color:#171d33;font:700 14px Archivo,Barlow,system-ui,sans-serif}
+.inst .instx{position:absolute;top:4px;right:4px;width:32px;height:32px;border:0;background:none;color:#c9b3c4;font-size:20px}
 .xseg{display:flex;margin-top:12px;padding:4px;border-radius:999px;background:#222a48;border:1px solid rgba(251,247,244,.14)}
 .xseg button{flex:1;min-height:42px;border:0;border-radius:999px;background:none;color:#c9b3c4;font:700 15px Archivo,Barlow,system-ui,sans-serif}
 .xseg button[aria-pressed=true]{background:#ffc46b;color:#171d33}
@@ -385,6 +392,7 @@ body:not(.athome) .hbar{max-width:none;justify-content:center}body:not(.athome) 
     <p class="hm-hint" id="hmHint"></p>
     <div class="hm-row" id="hmRow"></div>
    </section>
+   <div class="inst" id="inst" hidden><img src="icones/icone-192.png" alt=""><div><b>Installer Montain.map</b><span id="instT">Une icône sur ton téléphone, l'appli en plein écran, même sans réseau.</span></div><button data-act="install" id="instB">Installer</button><button class="instx" data-act="instx" aria-label="Plus tard">×</button></div>
    <button class="hm-map" id="hmMap" data-go="carte"><div><span><b>La carte</b>Savoie, Haute-Savoie, Isère, en relief et en 3D</span><em>Ouvrir la carte</em></div><img src="accueil/carte-nuit.jpg" alt=""></button>
   </div>
  </div>
@@ -2937,6 +2945,8 @@ $("home").addEventListener("click",e=>{const el=e.target.closest("[data-go],[dat
  if(a==="dom"){nav({v:"dom",d:+ds.d,from:HV.from});return}
  if(a==="f2d"||a==="f3d"){const f=FSI[ds.f];if(!f)return;fondOn();zoneNext=a==="f3d";nav(a==="f2d"?{v:"carte",z:"fond-"+f.id}:{v:"carte",d3:1});requestAnimationFrame(()=>{closeSheet();cur=null;if(a==="f2d"&&is3d)go3d(false);vb=domFrame({bbox:f.bb});fitAspect();set();if(a==="f3d")go3d(true,"fond-"+f.id)});return}
  if(a==="web")return;
+ if(a==="install"){instGo();return}
+ if(a==="instx"){store.set("montain-install-plus-tard",Date.now());instUI();return}
  if(ds.f!=null&&!a){nav({v:"fond",f:ds.f,from:HV.v==="home"?"home":HV.v==="fav"?"fav":"exp"});return}
  if(ds.i!=null){const i=+ds.i;if(hmEdit&&(HV.v==="fav"||HV.v==="home")){toggleFav(S[i][0]);return}nav({v:"sta",i,from:HV.v==="fav"?"fav":HV.v==="home"?"home":"exp"});return}
  if(ds.d!=null){nav({v:"dom",d:+ds.d,from:HV.v==="home"?"home":"exp"})}});
@@ -3064,6 +3074,16 @@ if(PLAN){document.body.classList.add("plan");document.title="Plan des pistes –
  $("q").placeholder="Chercher une piste, une remontée, une station";$("planx").hidden=!!window.PLAN_FILE;saison="hiver";SNOW=1450;
 }
 /* copie gardée sur l'appareil (visites suivantes plus rapides, hors ligne) : seulement pour un site publié en https */
+/* installer l'appli (PWA) : Android / ordinateur = fenêtre du navigateur ; iPhone = marche à suivre dans Safari */
+let instEv=null;const STANDALONE=matchMedia("(display-mode: standalone)").matches||navigator.standalone===true,IOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1;
+function instUI(){const b=$("inst");if(!b)return;const later=Date.now()-(store.get("montain-install-plus-tard",0)||0)<7*864e5;
+ b.hidden=STANDALONE||PLAN||location.protocol!=="https:"||later||!(instEv||IOS);
+ $("instB").textContent=instEv?"Installer":"Comment ?"}
+addEventListener("beforeinstallprompt",e=>{e.preventDefault();instEv=e;instUI()});
+addEventListener("appinstalled",()=>{instEv=null;$("inst").hidden=true;toast("Montain.map est installée : retrouve l'icône sur ton écran d'accueil.")});
+async function instGo(){if(instEv){instEv.prompt();try{await instEv.userChoice}catch(_){}instEv=null;instUI();return}
+ $("instT").innerHTML="Dans Safari : touche <b>Partager</b> (carré avec une flèche ↑), puis <b>« Sur l'écran d'accueil »</b>, puis <b>Ajouter</b>.";$("instB").hidden=true}
+instUI();
 if("serviceWorker"in navigator&&location.protocol==="https:")try{navigator.serviceWorker.register("sw.js").catch(()=>{})}catch(_){}
 document.body.dataset.saison=saison;document.querySelectorAll(".season button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.s===saison));
 draw2dRelief();drawPistes();drawPisteNames();drawRefuges();drawSommets();drawPoi();applyVF(false);fillLeg();fillVa();applyLays();filt();drawMine();
