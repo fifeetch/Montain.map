@@ -128,3 +128,9 @@
 - Appli : `ILLU=["7laux"]` ; routeur `nav({v:"illu",d})` ; bouton or « Plan des pistes » dans le menu du domaine et sur la fiche station, puis « Vue du dessus » (ancienne 2D) et « En 3D ». Le sélecteur Illustré / 2D / 3D du plan mène aux autres vues ; retour = menu précédent.
 - Ajouter un domaine : extraire l'OSM de la zone, ajouter sa vue dans `VUES` de plan_illustre.py, lancer l'outil, ajouter l'id dans `ILLU`.
 - Rubrique « Plan officiel de la station » (`PLAN_OFF`, `offBlock`) sur la fiche station et le menu du domaine : liens vers la page du plan sur le site de la station (nouvel onglet). Fi voulait afficher les plans officiels téléchargeables : on ne les copie pas (droits des stations), on y renvoie. Pour les intégrer un jour, il faudra l'accord écrit de la station.
+
+## 2D par zone et points utiles des 3 Vallées (déc. 2026)
+
+- Fi : depuis une station, la 2D chargeait toutes les Alpes (lent). Maintenant « Vue du dessus » / « Plan centré ici » ouvre `nav({v:"carte",z:<id>})` → `zone2d(id)` : seulement `zones/<id>.js` (relief de la zone, `HDS=[z.hd]`), `sommets` et `routes`. Dézoom limité à la zone (`Z2.bbox`, ×1,15). Bouton « Voir toute la carte » (`#bAll`, ou ⤢) → `leaveZ2()` charge la carte complète. La barre « Carte » ouvre toujours la carte complète. Revenir de la 3D d'une zone en 2D reste dans la zone.
+- `avail("re")` vrai dès que `hdOK` (relief de zone sans relief.js).
+- Points utiles des 3 Vallées : `outils/poi_osm.py <savoie.osm.pbf> lon0,lat0,lon1,lat1 <sortie.json>` (extrait download.openstreetmap.fr), puis gardés à moins de 200 m des pistes/remontées (400 m pour les services). 509 points dont 225 restaurants. Avant, le filtre « Restos & bars » ne montrait rien sur les 3 Vallées faute de données.

@@ -138,6 +138,7 @@ select{font:inherit;font-size:16px;min-height:44px;border-radius:12px;padding:0 
 .b3d{background:#102a43;color:#fff;border-color:light-dark(#102a43,#3a5878);font-family:var(--fd);font-size:20px;letter-spacing:.04em}
 .b3d .sub{font:600 13px Barlow,system-ui,sans-serif;opacity:.8}
 .zoom{position:absolute;right:12px;bottom:16px;display:grid;gap:6px;z-index:11}
+.ball{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);z-index:11;min-height:40px;padding:0 16px;border-radius:20px;border:1px solid rgba(251,247,244,.16);background:#222a48;color:#fbf7f4;font:600 14px Archivo,system-ui,sans-serif;box-shadow:0 4px 14px rgba(5,10,25,.35);cursor:pointer;white-space:nowrap}.ball[hidden],.is3d .ball{display:none}
 .zoom button{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-size:22px;font-weight:600;box-shadow:0 2px 8px rgba(0,0,0,.12)}
 .attr{position:absolute;left:8px;bottom:6px;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--mute);background:color-mix(in srgb,var(--near) 80%,transparent);padding:1px 6px;border-radius:6px;z-index:5;max-width:calc(100% - 80px)}
 .prog{position:absolute;left:8px;bottom:30px;z-index:6;display:flex;align-items:center;gap:7px;font-size:13px;font-weight:600;color:var(--mute);background:color-mix(in srgb,var(--panel) 90%,transparent);border:1px solid var(--line);border-radius:999px;padding:3px 10px 3px 6px;box-shadow:0 2px 8px rgba(0,0,0,.1);pointer-events:none}
@@ -474,6 +475,7 @@ body:not(.athome) .hbar{max-width:none;justify-content:center}body:not(.athome) 
   </div>
   <div class="pop" id="layp" role="dialog" aria-label="Calques" hidden><h3>Calques</h3><div id="layl"></div><div class="poif" id="poif" hidden></div></div>
 
+  <button id="bAll" class="ball" hidden>Voir toute la carte</button>
   <div class="zoom"><button id="zi" aria-label="Zoomer">+</button><button id="zo" aria-label="Dézoomer">−</button><button id="z0" aria-label="Voir toute la carte" style="font-size:18px">⤢</button></div>
   <div class="hint3d" id="h3d" hidden><span id="h3t"></span><button id="h3x" aria-label="Fermer l'aide">×</button></div>
   <div class="toast" id="toast" role="status" hidden></div>
@@ -1296,7 +1298,7 @@ function need(k){if(lazyP[k])return lazyP[k];const[f,g]=LAZY[k];lazyKo.delete(k)
  const p=window[g]?Promise.resolve():new Promise(ok=>{lazyOn.add(k);progUI();const s=document.createElement("script");s.src=f+"?v="+DV;s.onload=()=>ok();s.onerror=()=>{s.remove();ok()};document.head.appendChild(s)});
  return lazyP[k]=p.then(()=>{lazyOn.delete(k);const ok=!!window[g];if(ok){try{lazyDone[k]&&lazyDone[k]()}catch(e){console.error(e)}}else{lazyKo.add(k);delete lazyP[k]}progUI();return ok})}
 function progUI(){const n=[...lazyOn].map(k=>LAZY[k][2]);$("prog").hidden=!n.length;$("progt").textContent=n.join(", ")+"…";if(typeof swState==="function")swState()}
-const avail=k=>k==="pi"||k==="pn"?!!(window.DOMAINES&&DOMAINES.length):k==="re"?!!window.RELIEF:k==="ra"||k==="rf"?!!window.RANDO:k==="rn"||k==="co"?!!window.ROUTES:k==="sv"?DOMS_POI():true;
+const avail=k=>k==="pi"||k==="pn"?!!(window.DOMAINES&&DOMAINES.length):k==="re"?!!(window.RELIEF||hdOK):k==="ra"||k==="rf"?!!window.RANDO:k==="rn"||k==="co"?!!window.ROUTES:k==="sv"?DOMS_POI():true;
 
 /* ===== calques fixes ===== */
 $("cols").innerHTML=COLS.map((c,i)=>`<label><input type="radio" name="col" value="${c}" ${i?"":"checked"} aria-label="Couleur ${i+1}"><span style="background:${c}"></span></label>`).join("");
@@ -1391,7 +1393,7 @@ function frame(x0,y0,x1,y1){const r=rect(),w=Math.max(x1-x0,(y1-y0)*r.w/r.h),h=w
 function around(x,y,w){const r=rect(),h=w*r.h/r.w,f=sheetOpen()&&!desk()?.3:.5,dx=sheetOpen()&&desk()?-Math.min(200,r.w*.25)*w/r.w:0;return{x:x-w/2+dx,y:y-h*f,w,h}}
 function flyTo(t){cancelAnimationFrame(anim);if(calm||tab!=="map"){vb=t;return set()}const a={...vb},t0=performance.now();
 const step=now=>{let k=Math.min(1,(now-t0)/500);k=1-Math.pow(1-k,3);vb={x:a.x+(t.x-a.x)*k,y:a.y+(t.y-a.y)*k,w:a.w+(t.w-a.w)*k,h:a.h+(t.h-a.h)*k};set();if(k<1)anim=requestAnimationFrame(step)};anim=requestAnimationFrame(step)}
-function set(){if(PLAN){const[x0,y1]=P(PLAN.bbox[0],PLAN.bbox[1]),[x1,y0]=P(PLAN.bbox[2],PLAN.bbox[3]),r=vb.h/vb.w,mw=Math.max(x1-x0,(y1-y0)/r)*1.6;if(vb.w>mw){const cx=vb.x+vb.w/2,cy=vb.y+vb.h/2;vb.w=mw;vb.h=mw*r;vb.x=cx-mw/2;vb.y=cy-vb.h/2}
+function set(){const LB=PLAN?PLAN.bbox:Z2?Z2.bbox:null;if(LB){const[x0,y1]=P(LB[0],LB[1]),[x1,y0]=P(LB[2],LB[3]),r=vb.h/vb.w,mw=Math.max(x1-x0,(y1-y0)/r)*(PLAN?1.6:1.15);if(vb.w>mw){const cx=vb.x+vb.w/2,cy=vb.y+vb.h/2;vb.w=mw;vb.h=mw*r;vb.x=cx-mw/2;vb.y=cy-vb.h/2}
  const cx=Math.min(x1+10,Math.max(x0-10,vb.x+vb.w/2)),cy=Math.min(y1+10,Math.max(y0-10,vb.y+vb.h/2));vb.x=cx-vb.w/2;vb.y=cy-vb.h/2}
 svg.setAttribute("viewBox",`${vb.x} ${vb.y} ${vb.w} ${vb.h}`);const u=vb.w/rect().w;
 const on=g=>cur&&((cur.k==="s"&&g.dataset.i==cur.i)||(cur.k==="m"&&g.dataset.m==cur.i)||(cur.k==="v"&&g.dataset.v==cur.i));
@@ -1415,7 +1417,7 @@ function domFrame(d){const[x0,y1]=P(d.bbox[0],d.bbox[1]),[x1,y0]=P(d.bbox[2],d.b
 function fit(){const L=S.filter(vis);if(!(va||dp)||!L.length)return flyTo(home());
 const pts=L.map(s=>P(s[2],s[1])),xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]);flyTo(frame(Math.min(...xs)-60,Math.min(...ys)-60,Math.max(...xs)+120,Math.max(...ys)+60))}
 function toSvg(cx,cy){const r=rect(),s=vb.w/r.w;return[vb.x+(cx-r.l)*s,vb.y+(cy-r.t)*s]}
-$("zi").onclick=()=>zoom(.6);$("zo").onclick=()=>zoom(1.6);$("z0").onclick=()=>{closeSheet();flyTo(home())};
+$("zi").onclick=()=>zoom(.6);$("zo").onclick=()=>zoom(1.6);$("z0").onclick=()=>{closeSheet();if(Z2){leaveZ2();return}flyTo(home())};$("bAll").onclick=()=>{closeSheet();leaveZ2()};
 svg.addEventListener("wheel",e=>{e.preventDefault();const[x,y]=toSvg(e.clientX,e.clientY);zoom(e.deltaY<0?.85:1.18,x,y)},{passive:false});
 const pt=new Map();let moved=0,pd=0,dg=null,dpos=null;
 svg.addEventListener("pointerdown",e=>{cancelAnimationFrame(anim);dg=e.target.closest&&e.target.closest(".st,.mi,.vi,.pk,.rk,.rf,.so,.co,.sv");if(!dg&&LV("ra"))for(const[dx,dy]of[[0,-7],[7,0],[0,7],[-7,0],[0,-13],[13,0],[0,13],[-13,0]]){const el=document.elementFromPoint(e.clientX+dx,e.clientY+dy);if(el&&el.classList&&el.classList.contains("rk")){dg=el;break}}dpos=[e.clientX,e.clientY];try{svg.setPointerCapture(e.pointerId)}catch(_){}pt.set(e.pointerId,[e.clientX,e.clientY]);if(pt.size===1)moved=0;if(pt.size===2){const[a,b]=[...pt.values()];pd=Math.hypot(a[0]-b[0],a[1]-b[1])}});
@@ -1495,7 +1497,7 @@ function hdLUT(){const L=new Uint8Array(256*91*3),lerp=(st,h)=>{let i=0;while(i<
  for(let a=0;a<256;a++){const h=a*20,c0=lerp(saison==="ete"?ETE:HIV,h),snowy=saison==="ete"?h>2950:h>SNOW;
   for(let sl=0;sl<91;sl++){const t=Math.max(0,Math.min(1,(sl-(snowy?40:33))/14))*(h>900||snowy?1:.5),R=snowy?SNOWR:ROCK,k=3*(a*91+sl);for(let j=0;j<3;j++)L[k+j]=c0[j]+(R[j]-c0[j])*t}}
  return L}
-function hdCanvas(t,for3d){const{w,h}=t,c=document.createElement("canvas");c.width=w;c.height=h;const x=c.getContext("2d"),im=x.createImageData(w,h),d=im.data,L=hdLUT(),dk=!for3d&&DARK(),fe=t!==HDS[0]&&!for3d?40:0;
+function hdCanvas(t,for3d){const{w,h}=t,c=document.createElement("canvas");c.width=w;c.height=h;const x=c.getContext("2d"),im=x.createImageData(w,h),d=im.data,L=hdLUT(),dk=!for3d&&DARK(),fe=(t!==HDS[0]||t.zone)&&!for3d?40:0;
  const m=for3d?depMask(t,w,h,Math.max(2,w/400)):null,fade=[184,193,204];
  for(let k=0,n=w*h;k<n;k++){const q=3*(t.al[k]*91+Math.min(90,t.sl[k])),s=t.sh[k]/255,f=.18+1.17*s,p=4*k;let r=L[q]*f,g=L[q+1]*f,b=L[q+2]*(f+(1-f)*.18);
   if(m){const v=(1-m[k])*.62,lum=(r+g+b)/3;r+=(lum*.5+fade[0]*.5-r)*v;g+=(lum*.5+fade[1]*.5-g)*v;b+=(lum*.5+fade[2]*.5-b)*v}
@@ -1535,8 +1537,15 @@ function autoZone(){if(PLAN)return null;if(cur&&cur.k==="s")return zoneOfSta(cur
 function needZone(id){const Z=()=>window.ZONES&&window.ZONES[id];return Z()?Promise.resolve(Z()):loadJs(`zones/${id}.js?v=${DV}`).then(Z,()=>null)}
 function kill3d(){if(!three)return;three.dead=1;try{three.ctl.dispose();three.rd.dispose();three.rd.forceContextLoss()}catch(_){}const o=$("gl"),n=o.cloneNode(false);o.replaceWith(n);three=null}
 let zoneNext=false;
+/* zone 2D : depuis une station ou un domaine, la carte 2D ne charge que le relief de cette zone (zones/<id>.js), pas toutes les Alpes */
+let Z2=null;
+async function zone2d(id){if(PLAN||!id)return;if(lazyGo){Z2=null;$("bAll").hidden=true;return}const me=Z2={id,bbox:null};$("bAll").hidden=false;const z=await needZone(id);if(Z2!==me)return;if(!z){Z2=null;$("bAll").hidden=true;startLazy();return}
+ const g=z.grid;Z2.bbox=[g.lon0,g.lat1,g.lon1,g.lat0];
+ if(!lazyGo){need("sommets");need("routes");await prepHD(z.hd);if(z.hd.ok&&!lazyGo&&Z2===me){z.hd.zone=1;HDS=[z.hd];hdOK=true;await draw2dHD();applyLays()}}
+ set()}
+function leaveZ2(){if(!Z2)return;Z2=null;$("bAll").hidden=true;startLazy();const cx=vb.x+vb.w/2,cy=vb.y+vb.h/2,w=Math.min(1000,vb.w*3);flyTo({x:cx-w/2,y:cy-w*vb.h/vb.w/2,w,h:w*vb.h/vb.w})}
 async function go3d(on,zid){is3d=on;$("b3d").setAttribute("aria-pressed",on);$("b3t").textContent=on?"2D":"3D";$("b3d").setAttribute("aria-label",on?"Revenir à la carte 2D":"Passer en vue 3D");$("box").classList.toggle("is3d",on);if(adding)setAdding(true);
-zoneNext=false;if(!on)startLazy();
+zoneNext=false;if(!on){if(!Z2&&three&&three.zone&&!lazyGo)zone2d(three.zone);else if(!Z2)startLazy()}
 let want=on?(PLAN?null:(zid!==undefined?zid:autoZone())):null;
 if(on&&three&&(three.zone||null)!==want)kill3d();
 if(on&&!three){$("load").hidden=false;await new Promise(r=>setTimeout(r,30));try{
@@ -1763,7 +1772,7 @@ const hpush=st=>{try{history.pushState(st,"")}catch(_){}};
 function barSel(tb){document.querySelectorAll(".hbar button").forEach(b=>b.dataset.go===tb?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current"))}
 function nav(st,push=true){if(PLAN)return;if(st.v!=="illu"&&window.Illu)Illu.close();
  if(st.v==="illu"){if(push)hpush(st);HV=st;$("home").hidden=true;document.body.classList.remove("athome");hmEdit=false;closeSheet();barSel("carte");openIllu(st.d);return}
- if(st.v==="carte"){if(push)hpush(st);closeHome();setTab("map");barSel("carte");return}
+ if(st.v==="carte"){if(push)hpush(st);if(st.z){zoneNext=true;closeHome();zoneNext=false;zone2d(st.z)}else{if(Z2){Z2=null;$("bAll").hidden=true}zoneNext=!!st.d3;closeHome();if(!zoneNext)startLazy()}setTab("map");barSel("carte");return}
  HV=st;if($("home").hidden){$("home").hidden=false;document.body.classList.add("athome");closeSheet()}
  for(const k in VIEWS)$(VIEWS[k]).hidden=k!==st.v;
  barSel(st.v==="home"||st.v==="fav"?st.v:st.from||"exp");
@@ -1787,8 +1796,8 @@ function openIllu(di){const d=DOMS[di];if(!d||!ILLU.includes(d.id))return nav({v
  illuJs=illuJs||loadJs(`illustre.js?v=${DV}`);
  illuJs.then(()=>{if(HV.v!=="illu"||HV.d!==di)return;Illu.open(d.id,{nom:d.nom,sous:"Plan des pistes · vue illustrée",etat:etatTxt(d),v:DV,
   onBack:()=>{if(history.state&&history.state.v==="illu")history.back();else nav({v:"dom",d:di})},
-  on2d:()=>{zoneNext=false;nav({v:"carte"});startLazy();requestAnimationFrame(()=>{if(is3d)go3d(false);planDom(d)})},
-  on3d:()=>{zoneNext=true;nav({v:"carte"});requestAnimationFrame(()=>{cur=null;vb=domFrame(d);fitAspect();go3d(true,d.id)})}});
+  on2d:()=>{nav({v:"carte",z:d.id});requestAnimationFrame(()=>{if(is3d)go3d(false);planDom(d)})},
+  on3d:()=>{nav({v:"carte",d3:1});requestAnimationFrame(()=>{cur=null;vb=domFrame(d);fitAspect();go3d(true,d.id)})}});
   srLoad().then(()=>{if(HV.v==="illu"&&HV.d===di)Illu.setEtat(etatTxt(d))})}).catch(()=>{illuJs=null;toast("Le plan illustré n'a pas pu être chargé.")})}
 
 function drawHome(){const row=$("hmRow"),has=favs.length;$("hmEdit").hidden=!has;$("hmEdit").textContent=hmEdit?"Terminé":"Gérer";if(!has)hmEdit=false;row.classList.toggle("edit",hmEdit);
@@ -1860,8 +1869,8 @@ $("home").addEventListener("click",e=>{const el=e.target.closest("[data-go],[dat
  if(a==="back"){try{history.back()}catch(_){nav({v:"home"})}return}
  if(a==="fav"){toggleFav(S[+ds.i][0]);return}
  if(a==="pil"){nav({v:"illu",d:+ds.d});return}
- if(a==="p2d"||a==="p3d"){const d=DOMS[+ds.d];zoneNext=a==="p3d";nav({v:"carte"});requestAnimationFrame(()=>{if(a==="p2d"){if(is3d)go3d(false);planDom(d)}else{cur=null;vb=domFrame(d);fitAspect();go3d(true,d.id)}});return}
- if(a==="s2d"||a==="s3d"){const i=+ds.i;zoneNext=a==="s3d";nav({v:"carte"});requestAnimationFrame(()=>{closeSheet();if(a==="s2d"&&is3d)go3d(false);goTo("s",i,1);if(a==="s3d")go3d(true,zoneOfSta(i)).then(()=>{if(three&&DOMS.some(d=>d.id===three.zone))focus3d(...P(S[i][2],S[i][1]))})});return}
+ if(a==="p2d"||a==="p3d"){const d=DOMS[+ds.d];zoneNext=a==="p3d";nav(a==="p2d"?{v:"carte",z:d.id}:{v:"carte",d3:1});requestAnimationFrame(()=>{if(a==="p2d"){if(is3d)go3d(false);planDom(d)}else{cur=null;vb=domFrame(d);fitAspect();go3d(true,d.id)}});return}
+ if(a==="s2d"||a==="s3d"){const i=+ds.i;zoneNext=a==="s3d";nav(a==="s2d"?{v:"carte",z:zoneOfSta(i)}:{v:"carte",d3:1});requestAnimationFrame(()=>{closeSheet();if(a==="s2d"&&is3d)go3d(false);goTo("s",i,1);if(a==="s3d")go3d(true,zoneOfSta(i)).then(()=>{if(three&&DOMS.some(d=>d.id===three.zone))focus3d(...P(S[i][2],S[i][1]))})});return}
  if(a==="dom"){nav({v:"dom",d:+ds.d,from:HV.from});return}
  if(ds.i!=null){const i=+ds.i;if(hmEdit&&(HV.v==="fav"||HV.v==="home")){toggleFav(S[i][0]);return}nav({v:"sta",i,from:HV.v==="fav"?"fav":HV.v==="home"?"home":"exp"});return}
  if(ds.d!=null){nav({v:"dom",d:+ds.d,from:HV.v==="home"?"home":"exp"})}});
