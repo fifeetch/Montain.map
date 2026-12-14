@@ -159,3 +159,4 @@
 - `sw.js` (cache `montain-map-v1.1b`) garde dès l'installation les fichiers de base (`BASE`) : l'appli s'ouvre sans réseau.
 - APK : sur Android, Chrome fabrique lui-même une vraie appli (WebAPK) quand on installe. Un fichier .apk à part se fait avec PWABuilder (pwabuilder.com, à partir de l'adresse du site) ; non faisable depuis l'environnement cloud (outils Android non accessibles).
 - `outils/plan.py` retire le manifeste et l'icône de l'appli dans les plans seuls (ils ont les leurs).
+- Captures d'écran du manifeste (`icones/captures/`, 780×1688) : accueil, plan illustré, fiche fond. PWABuilder : 0 erreur.
