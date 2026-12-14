@@ -179,3 +179,9 @@
 - Ski de fond : cadrage 2D/3D sur « cb » (cœur des pistes, 8–92 % de la longueur) calculé par outils/fond_cadrage.py à relancer après outils/fond.py ; caméra 3D reculée sur écran en hauteur.
 - Sommets : noms qui se chevauchent masqués (on garde le plus haut).
 - Barre du bas : réagit au doigt levé (tolérance 45 px de glissé), touch-action:none, retour visuel .prs.
+
+## Correctif « Plan centré ici » / « En 3D » (14 déc. 2026, soir)
+- Cause des pastilles géantes, de la vue « toute la Savoie » et du message « Cannot read properties of undefined (reading 'setAttribute') » : `set()` cherchait `.st,.mi` dans toute la page ; les icônes météo de la fiche station (`<span class="mi">`) étaient prises pour « Mes points » et faisaient planter le redessin (dès que la météo Open-Meteo répondait). Tous les sélecteurs de `set()` sont maintenant limités à la carte (`svg.querySelectorAll`). **Règle : dans le code de la carte, ne jamais chercher des éléments avec `document.querySelectorAll` par un nom de classe court** (les écrans de l'accueil réutilisent des noms).
+- Filet : `fast()` programme un `set()` 400 ms après le dernier mouvement (l'image agrandie ne peut plus rester bloquée).
+- 3D d'une zone : seules les pistes et remontées dont le milieu est dans la zone sont dessinées (avant, celles des Sybelles flottaient dans le vide au-dessus de Valloire).
+- Test : simuler la réponse Open-Meteo (`context.route(/open-meteo/…)`), sinon le bug n'apparaît pas depuis l'environnement cloud.
