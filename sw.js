@@ -3,9 +3,9 @@
    - gros fichiers de données versionnés (relief.js?v=…, routes, sentiers…) et three.js : copie gardée servie tout de suite,
      mise à jour en arrière-plan ;
    - le reste (pages, data.js, pistes) : réseau d'abord (2,5 s au plus si une copie existe), sinon copie gardée. */
-const C="montain-map-v1.1i";
+const C="montain-map-v1.1j";
 /* appli installée : les fichiers de base sont gardés dès l'installation, pour s'ouvrir même sans réseau */
-const BASE=["./","index.html","data.js","pistes-3vallees.js","pistes-7laux.js","pistes-sybelles.js","pistes-paradiski.js","pistes-grandmassif.js","pistes-portesdusoleil.js","pistes-tignes.js","fond-sites.js","manifest.webmanifest",
+const BASE=["./","index.html","data.js","domaines.js","fond-sites.js","manifest.webmanifest",
  "icones/icone-192.png","icones/icone-512.png","icones/apple-touch-icon.png","icones/favicon-32.png",
  "accueil/savoie-aube.svg","accueil/3vallees-aube.svg","accueil/7laux-aube.svg","accueil/sybelles-aube.svg","accueil/carte-nuit.jpg"];
 self.addEventListener("install",e=>e.waitUntil(caches.open(C).then(c=>Promise.all(BASE.map(u=>c.add(u).catch(()=>{})))).then(()=>self.skipWaiting())));
@@ -13,7 +13,7 @@ self.addEventListener("activate",e=>e.waitUntil(caches.keys().then(ks=>Promise.a
 const put=(req,r)=>{if(r&&r.ok){const c=r.clone();caches.open(C).then(k=>k.put(req,c))}return r};
 /* plans officiels gardés sur le téléphone par l'utilisateur (cache « montain-plans », rempli par index.html) :
    une image de plan venant du site d'une station est servie depuis cette copie quand elle existe (lecture sans réseau) */
-const PL="montain-plans";
+const PL="montain-plans",DOM="montain-dom";
 /* « Partager → Montain.map » (share_target du manifeste) : le plan reçu est rangé, puis l'appli s'ouvre et le garde hors ligne */
 self.addEventListener("fetch",e=>{const req=e.request,u=new URL(req.url);
  if(req.method==="POST"&&u.origin===location.origin&&u.pathname.endsWith("/partage-plan")){e.respondWith((async()=>{
@@ -21,6 +21,10 @@ self.addEventListener("fetch",e=>{const req=e.request,u=new URL(req.url);
   return Response.redirect("./?partage=plan",303)})());return}
  if(req.method!=="GET")return;
  if(u.origin!==location.origin){if(req.destination==="image")e.respondWith(caches.open(PL).then(c=>c.match(req.url)).then(hit=>hit||fetch(req)).catch(()=>fetch(req)));return}
+ /* domaines et zones déjà ouverts (pistes-<id>.js, zones/<id>.js) : réserve « montain-dom », gardée d'une version à l'autre,
+    servie tout de suite (sans réseau aussi) puis rafraîchie en arrière-plan */
+ if(/\/(pistes-[a-z0-9]+\.js|zones\/[a-z0-9-]+\.js)$/.test(u.pathname)){
+  const key=u.origin+u.pathname;e.respondWith(caches.open(DOM).then(async c=>{const hit=await c.match(key),net=fetch(req).then(r=>{if(r&&r.ok)c.put(key,r.clone());return r});if(hit){e.waitUntil(net.catch(()=>{}));return hit}return net}));return}
  if(u.searchParams.has("v")||u.pathname.includes("/lib/")){
   e.respondWith(caches.match(req).then(hit=>{const net=fetch(req).then(r=>put(req,r));if(hit){e.waitUntil(net.catch(()=>{}));return hit}return net}));return}
  /* réseau d'abord, mais pas plus de 2,5 s quand une copie existe : avec un réseau faible, l'appli s'ouvre avec la copie

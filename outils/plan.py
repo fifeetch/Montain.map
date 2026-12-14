@@ -5,13 +5,14 @@ Exemple : python3 outils/plan.py 3vallees
 import sys,re,os,json
 os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)),'..'))
 dom=sys.argv[1];html=open('index.html',encoding='utf-8').read()
-keep={'data.js',f'pistes-{dom}.js'}
+keep={'data.js','domaines.js'}   # domaines.js = index ; les tracés du domaine (pistes-<id>.js) sont embarqués juste après
 # fichiers chargés à la demande dans index.html (LAZY) : ici embarqués tout de suite, juste après data.js
 lazy=['relief.js','sommets-savoie.js','routes-osm.js','relief-hd.js']
 emb=lambda src:'<script>\n'+open(src,encoding='utf-8').read().replace('</script','<\\/script')+'\n</script>'
 def inline(m):
     src=m.group(1)
     if src not in keep:return ''
+    if src=='domaines.js':return emb(src)+'\n'+emb(f'pistes-{dom}.js')
     return emb(src)+('\n'+'\n'.join(emb(f) for f in lazy) if src=='data.js' else '')
 html=re.sub(r'<script src="([^"]+)"></script>',inline,html)
 html=html.replace('<link rel="preload" as="image" href="accueil/savoie-aube.svg">\n','')  # pas d'accueil dans un plan seul

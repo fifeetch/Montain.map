@@ -695,11 +695,26 @@ window.RELIEF_HD_FINE=[{nom:"Les 3 Vallées",lon0:6.42,lon1:6.76,lat0:45.49,lat1
      relief.js, sommets-savoie.js, routes-osm.js, relief-hd.js, et rando-savoie.js seulement en été.
      outils/plan.py les embarque directement dans les fichiers plan-<id>.html. -->
 <!-- Plans des pistes : un fichier par domaine (ajouter une ligne pour chaque nouveau domaine) -->
+<script>
+/* Index des domaines skiables (écrit par outils/domaines_index.py). Les tracés sont dans pistes-<id>.js, chargés à la demande. */
+window.DOMAINES=[
+{id:"3vallees",nom:"Les 3 Vallées",stations:["Courchevel", "Méribel", "Les Menuires", "Val Thorens", "Saint-Martin-de-Belleville", "Orelle", "La Tania", "Brides-les-Bains"],bbox:[6.504, 45.208, 6.667, 45.45],lite:1,pistes:[],remontees:[],poi:[]},
+{id:"7laux",nom:"Les 7 Laux",stations:["Les 7 Laux"],bbox:[5.993, 45.241, 6.055, 45.28],lite:1,pistes:[],remontees:[],poi:[]},
+{id:"sybelles",nom:"Les Sybelles",stations:["Le Corbier", "La Toussuire", "Saint-Sorlin-d'Arves"],bbox:[6.18, 45.199, 6.298, 45.294],lite:1,pistes:[],remontees:[],poi:[]},
+{id:"paradiski",nom:"Paradiski",stations:["La Plagne", "Les Arcs"],bbox:[6.631, 45.455, 6.874, 45.614],lite:1,pistes:[],remontees:[],poi:[]},
+{id:"grandmassif",nom:"Le Grand Massif",stations:["Flaine", "Samoëns", "Les Carroz"],bbox:[6.639, 45.977, 6.776, 46.083],lite:1,pistes:[],remontees:[],poi:[]},
+{id:"portesdusoleil",nom:"Les Portes du Soleil",stations:["Avoriaz", "Morzine", "Les Gets", "Châtel"],bbox:[6.569, 46.128, 6.874, 46.31],lite:1,pistes:[],remontees:[],poi:[]},
+{id:"tignes",nom:"Tignes – Val d'Isère",stations:["Tignes", "Val d'Isère"],bbox:[6.863, 45.411, 7.066, 45.508],lite:1,pistes:[],remontees:[],poi:[]},
+{id:"evasion",nom:"Évasion Mont-Blanc",stations:["Megève", "Saint-Gervais", "Combloux"],bbox:[6.523, 45.773, 6.732, 45.898],lite:1,pistes:[],remontees:[],poi:[]},
+{id:"hautemaurienne",nom:"Haute Maurienne Vanoise",stations:["Val Cenis", "Aussois", "Bonneval-sur-Arc"],bbox:[6.633, 45.136, 7.072, 45.374],lite:1,pistes:[],remontees:[],poi:[]},
+{id:"diamant",nom:"Espace Diamant",stations:["Les Saisies", "Crest-Voland", "Notre-Dame-de-Bellecombe"],bbox:[6.49, 45.736, 6.616, 45.842],lite:1,pistes:[],remontees:[],poi:[]},
+{id:"alpedhuez",nom:"Alpe d'Huez Grand Domaine",stations:["L'Alpe d'Huez", "Vaujany"],bbox:[6.031, 45.048, 6.134, 45.169],lite:1,pistes:[],remontees:[],poi:[]},
+{id:"galibier",nom:"Galibier-Thabor",stations:["Valloire", "Valmeinier"],bbox:[6.418, 45.131, 6.533, 45.194],lite:1,pistes:[],remontees:[],poi:[]},
+{id:"deuxalpes",nom:"Les Deux Alpes",stations:["Les Deux Alpes"],bbox:[6.105, 44.985, 6.237, 45.033],lite:1,pistes:[],remontees:[],poi:[]},
+{id:"granddomaine",nom:"Le Grand Domaine",stations:["Valmorel", "Saint-François-Longchamp"],bbox:[6.347, 45.403, 6.457, 45.499],lite:1,pistes:[],remontees:[],poi:[]},
+{id:"clusaz",nom:"La Clusaz",stations:["La Clusaz", "Manigod"],bbox:[6.4, 45.858, 6.502, 45.911],lite:1,pistes:[],remontees:[],poi:[]}];
 
-
-
-
-
+</script>
 <script>
 /* Plan des pistes – Les Portes du Soleil.
    Données : © contributeurs OpenStreetMap (licence ODbL), via OpenSkiMap (openskimap.org), simplifiées.
@@ -2358,7 +2373,6 @@ window.RELIEF_HD_FINE=[{nom:"Les 3 Vallées",lon0:6.42,lon1:6.76,lat0:45.49,lat1
 
 </script>
 
-
 <script>
 {
 /* ===== projection et outils ===== */
@@ -2382,7 +2396,7 @@ const LAYS=[["st","Stations","var(--m)"],["pi","Pistes","#2e9e44"],["pn","Noms d
 let lays=Object.assign({fd:1,sv:1,rn:1,co:1,ra:1,rf:1,pn:1,so:1,st:1,pi:1,vi:1,au:1,ro:1,la:1,mi:1,re:1},store.get("savoie-lays",{}));
 let saison=store.get("savoie-saison","hiver")==="ete"?"ete":"hiver";const SEASON={pi:"hiver",pn:"hiver",fd:"hiver",ra:"ete",rf:"ete"};
 const LV=k=>!!lays[k]&&avail(k)&&(!SEASON[k]||SEASON[k]===saison);
-const DOMS_POI=()=>!!(window.DOMAINES||[]).some(d=>d.poi&&d.poi.length);
+const DOMS_POI=()=>!!(window.DOMAINES||[]).length;
 /* ===== chargement progressif : la carte s'affiche tout de suite, les gros fichiers arrivent ensuite, un par un ===== */
 const DV="1.1"; /* à changer quand un fichier de données change : le navigateur reprend alors la nouvelle version */
 const LAZY={relief:["relief.js","RELIEF","Relief"],sommets:["sommets-savoie.js","SOMMETS_OSM","Sommets"],routes:["routes-osm.js","ROUTES","Routes"],hd:["relief-hd.js","RELIEF_HD","Relief détaillé"],rando:["rando-savoie.js","RANDO","Sentiers"],fond:["fond.js","FOND_RUNS","Ski de fond"]};
@@ -2647,13 +2661,13 @@ if(!THREE.OrbitControls)await loadJs("lib/OrbitControls.js").catch(()=>loadJs("h
 const slug=s=>String(s).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"");
 function zoneOfSta(i){const d=(window.DOMAINES||[]).find(d=>d.stations.includes(S[i][0]));return d?d.id:slug(S[i][0])}
 function autoZone(){if(PLAN)return null;if(cur&&cur.k==="s")return zoneOfSta(cur.i);if(Z2&&Z2.id)return Z2.id;if(vb.w>160&&!COARSE)return null;const cx=vb.x+vb.w/2,cy=vb.y+vb.h/2;let b=null,bd=vb.w>160?1e9:40;S.forEach((s,i)=>{const[x,y]=P(s[2],s[1]),d=Math.hypot(x-cx,y-cy);if(d<bd){bd=d;b=i}});if(b!=null&&vb.w>160)toast("Vue 3D autour de "+S[b][0]+". Zoome sur une autre station pour la voir en 3D.",6000);return b==null?null:zoneOfSta(b)}
-function needZone(id){const Z=()=>window.ZONES&&window.ZONES[id];return Z()?Promise.resolve(Z()):loadJs(`zones/${id}.js?v=${DV}`).then(Z,()=>null)}
+function needZone(id){const Z=()=>window.ZONES&&window.ZONES[id];return(Z()?Promise.resolve(Z()):loadJs(`zones/${id}.js?v=${DV}`).then(Z,()=>null)).then(z=>{if(!z||PLAN)return z;const g=z.grid;return domsIn([g.lon0,g.lat1,g.lon1,g.lat0]).then(()=>z)})}
 function kill3d(){if(!three)return;three.dead=1;try{three.ctl.dispose();three.rd.dispose();three.rd.forceContextLoss()}catch(_){}const o=$("gl"),n=o.cloneNode(false);o.replaceWith(n);three=null}
 let zoneNext=false;
 /* zone 2D : depuis une station ou un domaine, la carte 2D ne charge que le relief de cette zone (zones/<id>.js), pas toutes les Alpes */
 let Z2=null;
 async function zone2d(id){if(PLAN||!id)return;if(lazyGo){Z2=null;$("bAll").hidden=true;return}const me=Z2={id,bbox:null};$("bAll").hidden=false;const z=await needZone(id);if(Z2!==me)return;if(!z){Z2=null;$("bAll").hidden=true;startLazy();return}
- const g=z.grid;Z2.bbox=[g.lon0,g.lat1,g.lon1,g.lat0];
+ const g=z.grid;Z2.bbox=[g.lon0,g.lat1,g.lon1,g.lat0];domsIn(Z2.bbox);
  if(!lazyGo){need("sommets");need("routes");if(saison==="hiver")need("fond");await prepHD(z.hd);if(z.hd.ok&&!lazyGo&&Z2===me){z.hd.zone=1;HDS=[z.hd];hdOK=true;await draw2dHD();applyLays()}}
  set()}
 function leaveZ2(){if(!Z2)return;Z2=null;$("bAll").hidden=true;startLazy();const cx=vb.x+vb.w/2,cy=vb.y+vb.h/2,w=Math.min(1000,vb.w*3);flyTo({x:cx-w/2,y:cy-w*vb.h/vb.w/2,w,h:w*vb.h/vb.w})}
@@ -2810,7 +2824,16 @@ const LICO={"ts": "M2 6 22 3M12 4.5V9M7 9h10M7 9v5h10v-5M9 14v4M15 14v4", "tc": 
 const lti=k=>`<span class="lt"><svg class="i"><use href="#ic-l-${k}"/></svg></span>`;
 const LT={ts:["Télésiège","TS"],tc:["Télécabine","TC"],tp:["Téléphérique","TP"],tk:["Téléski","TK"],tapis:["Tapis roulant","T"],fn:["Funiculaire","F"]};
 const dec=e=>{const o=[];let x=0,y=0;for(let i=0;i<e.length;i+=2){x+=e[i];y+=e[i+1];o.push([x/1e5,y/1e5])}return o};
-DOMS.forEach(d=>{d.pistes.forEach(p=>p.c=dec(p[5]));d.remontees.forEach(r=>r.c=dec(r[5]))});
+/* Domaines : domaines.js ne donne que l'index (lite). Les tracés (pistes-<id>.js) arrivent à la demande : needDom(id). */
+const decDom=d=>{if(d._dec)return;d._dec=1;d.pistes.forEach(p=>p.c=dec(p[5]));d.remontees.forEach(r=>r.c=dec(r[5]))};
+function mergeDoms(){let ch=0;for(let j=DOMS.length-1;j>=0;j--){const f=DOMS[j];if(f.lite)continue;decDom(f);const k=DOMS.findIndex(d=>d.lite&&d.id===f.id);if(k>=0&&k!==j){Object.assign(DOMS[k],f);delete DOMS[k].lite;DOMS.splice(j,1);ch=1}}return ch}
+mergeDoms();
+const domP={};
+function needDom(id){const d=DOMS.find(x=>x.id===id);if(!d||!d.lite)return Promise.resolve(d);
+ return domP[id]||(domP[id]=new Promise((ok,ko)=>{const s=document.createElement("script");s.src=`pistes-${id}.js`;s.onload=()=>{mergeDoms();domLoaded();ok(d)};s.onerror=()=>{delete domP[id];s.remove();ko(new Error("Pistes indisponibles ("+d.nom+")"))};document.head.appendChild(s)}))}
+const bbHit=(a,b)=>a[0]<b[2]&&a[2]>b[0]&&a[1]<b[3]&&a[3]>b[1];
+function domsIn(bb){return Promise.all(DOMS.filter(d=>bbHit(d.bbox,bb)).map(d=>needDom(d.id).catch(e=>toast(e.message))))}
+let domLT=0;function domLoaded(){clearTimeout(domLT);domLT=setTimeout(()=>{buildPois();drawPistes();drawPisteNames();drawPoi();applyVF(false);applyLays();pW=-1;pU=-1;set();if(three)build3d()},30)}
 const km=m=>m>=1000?(m/1000).toLocaleString("fr-FR",{maximumFractionDigits:1})+" km":Math.round(m/10)*10+" m";
 let pSel=null;
 function drawPisteNames(){const best=new Map();DOMS.forEach(d=>d.pistes.forEach(p=>{if(!p[0]||p[2]==="c")return;const k=p[0]+"|"+p[2];if(!best.has(k)||best.get(k)[3]<p[3])best.set(k,p)}));
@@ -2831,7 +2854,7 @@ L0.innerHTML=DOMS.map((d,di)=>`<g class="dom" data-bb="${bbSvg([[[d.bbox[0],d.bb
 ${d.remontees.map((r,i)=>{const m=r.c[Math.floor(r.c.length/2)],a=r.c[0],b=r.c[r.c.length-1],[x,y]=P(...(r.c.length>2?m:[(a[0]+b[0])/2,(a[1]+b[1])/2])),[ax,ay]=P(...a),[bx,by]=P(...b),k=LICO[r[1]]?r[1]:"tk";
  return`<g class="pk lf" data-d="${di}" data-t="r" data-i="${i}" data-k="${k}"><path class="ph" d="${pth(r.c)}"/><path class="lv lv-${k}" d="${pth(r.c)}"/><circle class="lend sc" data-x="${ax}" data-y="${ay}" r="2.6"/><circle class="lend sc" data-x="${bx}" data-y="${by}" r="2.6"/><g class="lb sc" data-x="${x}" data-y="${y}"><rect x="-10" y="-10" width="20" height="20" rx="5"/><path transform="translate(-7.5,-7.5) scale(.625)" d="${LICO[k]}"/>${r[0]?`<text x="13" y="4">${esc(r[0])}</text>`:""}</g></g>`}).join("")}</g>`).join("")}
 const pstyle=document.createElement("style");document.head.appendChild(pstyle);
-let pW=-1,pU=-1;onSet.push(u=>{if(!DOMS.length)return;const w=Math.round(Math.max(1.8,Math.min(3.6,.5/u))*2)/2;
+let pW=-1,pU=-1;onSet.push(u=>{if(!DOMS.length)return;if(vb.w<=170&&!PLAN){const V=[vb.x,vb.y,vb.x+vb.w,vb.y+vb.h];DOMS.forEach(d=>{if(!d.lite||domP[d.id])return;const[x0,y1]=P(d.bbox[0],d.bbox[1]),[x1,y0]=P(d.bbox[2],d.bbox[3]);if(bbHit([x0,y0,x1,y1],V))needDom(d.id).catch(()=>{})})}const w=Math.round(Math.max(1.8,Math.min(3.6,.5/u))*2)/2;
 if(w!==pW){pW=w;pstyle.textContent=`#map .pv{stroke-width:${w}px}#map .pcase{stroke-width:${w+2.6}px}#map .pk-h .pv,#map .pk-c .pv{stroke-dasharray:4 4}#map .pk.sel .pv,#map .pk.sel .lv{stroke-width:${w+3}px;filter:drop-shadow(0 0 3px var(--acc))}`}
 const L=$("L-pi"),z=u<.06?"2":u<.17?"1":"0";if(L.dataset.z!==z)L.dataset.z=z;if(cullKids(L,LV("pi")&&u<=.8?(V=>g=>bbIn(g,V))(viewBB(.4)):null))pU=-1;
 if(u!==pU&&z!=="0"){pU=u;L.querySelectorAll(".sc").forEach(g=>g.setAttribute("transform",`translate(${g.dataset.x},${g.dataset.y}) scale(${u})`))}
@@ -2851,7 +2874,7 @@ function goPiste(di,t,i){const d=DOMS[di],c=(t==="p"?d.pistes:d.remontees)[i].c,
 function selPiste(di,t,i){cur={k:"pk",i:0};pSel={di,t,i};pkAll().forEach(d=>d.querySelectorAll(".sel").forEach(g=>g.classList.remove("sel")));const D_=pkAll()[di],g=D_&&D_.querySelector(`.pk[data-t="${t}"][data-i="${i}"]`);g&&g.classList.add("sel");pisteInfo(di,t,i);if(three)mark3d()}
 tapHandlers.pk=g=>selPiste(+g.dataset.d,g.dataset.t,+g.dataset.i);
 const domOf=name=>DOMS.find(d=>d.stations.includes(name));
-function planDom(d){if(saison!=="hiver")setSaison("hiver");if(!lays.pi){lays.pi=1;applyLays()}closeSheet();setTab("map");const[x0,y1]=P(d.bbox[0],d.bbox[1]),[x1,y0]=P(d.bbox[2],d.bbox[3]);
+function planDom(d){if(d.lite)needDom(d.id).catch(e=>toast(e.message));if(saison!=="hiver")setSaison("hiver");if(!lays.pi){lays.pi=1;applyLays()}closeSheet();setTab("map");const[x0,y1]=P(d.bbox[0],d.bbox[1]),[x1,y0]=P(d.bbox[2],d.bbox[3]);
 if(is3d&&three){const cx=(x0+x1)/2,cz=(y0+y1)/2;focus3d(cx,cz);const tw=three.tw,dir=tw.pb.clone().sub(tw.b).setLength(Math.max(x1-x0,y1-y0)*1.25);tw.pb=tw.b.clone().add(dir)}
 else flyTo(frame(x0-4,y0-4,x1+4,y1+4))}
 stationActs=i=>{const d=domOf(S[i][0]);return d?[[`<svg class="i"><use href="#ic-map"/></svg>Plan des pistes`,()=>planDom(d),"btn"],...(PLAN?[]:[[`<svg class="i"><use href="#ic-dl"/></svg>Plan seul, à garder sur le téléphone`,()=>{location.href="plan-"+d.id+".html"},"ghost"]])]:[]};
@@ -2906,7 +2929,7 @@ function nav(st,push=true){if(PLAN)return;if(st.v!=="illu"&&window.Illu)Illu.clo
  if(st.v!=="fav")hmEdit=false;render();$("home").scrollTop=0;if(push)hpush(st);
  const t0=SR&&SR.t;srLoad().then(r=>{if(HV===st&&!$("home").hidden&&((r&&r.t)!==t0||srKo))render()})}
 /* préchargement discret (sans le démarrer) du moteur 3D et du relief de la station ouverte : « En 3D » s'ouvre plus vite */
-const prefDone=new Set();function pref3d(id){try{if(PLAN||navigator.connection&&navigator.connection.saveData)return;const L=[...(window.THREE?[]:["lib/three.min.js","lib/OrbitControls.js"]),...(id&&!(window.ZONES&&window.ZONES[id])?[`zones/${id}.js?v=${DV}`]:[])];
+const prefDone=new Set();function pref3d(id){try{if(PLAN||navigator.connection&&navigator.connection.saveData)return;const L=[...(window.THREE?[]:["lib/three.min.js","lib/OrbitControls.js"]),...(id&&!(window.ZONES&&window.ZONES[id])?[`zones/${id}.js?v=${DV}`]:[]),...DOMS.filter(d=>d.lite&&d.id===id).map(d=>`pistes-${d.id}.js`)];
  setTimeout(()=>L.forEach(u=>{if(prefDone.has(u))return;prefDone.add(u);const l=document.createElement("link");l.rel="prefetch";l.href=u;document.head.appendChild(l)}),1500)}catch(_){}}
 function render(){const v=HV.v;if(v==="home")drawHome();else if(v==="fav")drawFav();else if(v==="exp")drawExp();else if(v==="dom"){drawDom(HV.d);DOMS[HV.d]&&pref3d(DOMS[HV.d].id)}else if(v==="sta"){const st=HV,on=()=>HV===st;drawSta(HV.i);pref3d(zoneOfSta(HV.i));if(S[HV.i]){fillMeteo(S[HV.i],on);fillWebcams(S[HV.i],on)}}else if(v==="fond"){const st=HV,on=()=>HV===st;drawFondV(HV.f);const f=FSI[HV.f];if(f){fillMeteo(fsS(f),on);fillWebcams(fsS(f),on)}}}
 function closeHome(){if($("home").hidden)return;if(!zoneNext)startLazy();$("home").hidden=true;document.body.classList.remove("athome");hmEdit=false;requestAnimationFrame(()=>{fitAspect();if(three)three.resize();startHelp()})}
@@ -3143,7 +3166,7 @@ tapHandlers.fk=g=>{const r=FOND_RUNS[+g.dataset.r],f=FSI[r[0]];document.querySel
  f?[["Fiche du domaine nordique",()=>nav({v:"fond",f:f.id,from:"carte"}),"ghost"]]:[],false);$("capx").hidden=false;$("capx").textContent="Tracé OpenStreetMap / OpenSkiMap, longueur approximative. L'ouverture du jour n'est pas connue."};
 hooks3d.push((dyn,add)=>{if(!LV("fd")||!window.FOND_RUNS)return;const bb=ZONE&&PLAN3?PLAN3:null; /* ZONE (pas three.zone : pas encore posé au premier dessin) */let x0=-1e9,x1=1e9,z0=-1e9,z1=1e9;
  if(bb){const g=bb.grids[0];[x0,z0]=P(g.lon0,g.lat0);[x1,z1]=P(g.lon1,g.lat1);if(z0>z1)[z0,z1]=[z1,z0]}
- const seg={};FOND_RUNS.forEach(r=>{if(!r.c)r.c=dec(r[5]);const m=r.c[Math.floor(r.c.length/2)],[mx,mz]=P(...m);if(mx<x0||mx>x1||mz<z0||mz>z1)return;const pts=drapePts(r.c,.15),k=FC[r[2]]?r[2]:"?",a=seg[k]||(seg[k]=[]);for(let q=1;q<pts.length;q++)a.push(new THREE.Vector3(pts[q-1][0],pts[q-1][1]+.1,pts[q-1][2]),new THREE.Vector3(pts[q][0],pts[q][1]+.1,pts[q][2]))});
+ const seg={};FOND_RUNS.forEach(r=>{if(!r.c)r.c=dec(r[5]);const inq=q=>q[0]>=x0&&q[0]<=x1&&q[2]>=z0&&q[2]<=z1;if(!r.c.some(m=>{const[mx,mz]=P(...m);return mx>=x0&&mx<=x1&&mz>=z0&&mz<=z1}))return;const pts=drapePts(r.c,.15),k=FC[r[2]]?r[2]:"?",a=seg[k]||(seg[k]=[]);for(let q=1;q<pts.length;q++)if(inq(pts[q-1])&&inq(pts[q]))a.push(new THREE.Vector3(pts[q-1][0],pts[q-1][1]+.1,pts[q-1][2]),new THREE.Vector3(pts[q][0],pts[q][1]+.1,pts[q][2]))});
  for(const k in seg){const l=new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(seg[k]),new THREE.LineDashedMaterial({color:FC[k],dashSize:.25,gapSize:.12}));l.computeLineDistances();dyn.add(l)}
  FS.forEach(f=>{const[x,z]=P(f.lon,f.lat);if(x<x0||x>x1||z<z0||z>z1)return;const s=mkSprite({text:f.nom,size:20,mk:4,ink:"#0e7490"});s.center.set(.5,0);add(s,yAt(f.lon,f.lat)+.8,x,z,{fn:()=>nav({v:"fond",f:f.id,from:"carte"})},bb?60:25)})});
 function fondNear(n){const L=FS.filter(f=>f.st===n);if(!L.length)return"";return`<section class="mbox" aria-label="Ski de fond à proximité"><h2>${SVG(IC.snow)}Ski de fond à proximité</h2><ul class="slist">${L.map(fRow).join("")}</ul></section>`}
@@ -3186,7 +3209,7 @@ const etatTxt=(d,i)=>{const es=S[i]&&d.stations.length>1?srOf(S[i][0]):null,e=es
 /* plan illustré ouvert depuis une station d'un grand domaine : on part centré sur ses pistes (départ à moins de 3 km) */
 function illuVers(d,i){const s=S[i];if(!s||d.stations.length<2)return null;const K=Math.cos(s[1]*Math.PI/180),L=d.pistes.map((p,k)=>[k,Math.hypot((p[5][0]/1e5-s[2])*K,p[5][1]/1e5-s[1])*111.32]).sort((a,b)=>a[1]-b[1]);
  const r=L.filter(x=>x[1]<3);return(r.length>=8?r:L.slice(0,20)).map(x=>x[0])}
-function openIllu(di){const d=DOMS[di];if(!d||!ILLU.includes(d.id))return nav({v:"home"},false);
+function openIllu(di){const d=DOMS[di];if(!d||!ILLU.includes(d.id))return nav({v:"home"},false);if(d.lite){needDom(d.id).then(()=>openIllu(di),e=>toast(e.message));return}
  illuJs=illuJs||loadJs(`illustre.js?v=${DV}`);
  illuJs.then(()=>{if(HV.v!=="illu"||HV.d!==di)return;Illu.open(d.id,{nom:d.nom,sous:"Plan des pistes · vue illustrée",etat:etatTxt(d,HV.s),v:DV,vers:illuVers(d,HV.s),
   onBack:()=>{if(history.state&&history.state.v==="illu")history.back();else nav({v:"dom",d:di})},
@@ -3293,9 +3316,9 @@ $("leg").open=false;document.addEventListener("pointerdown",e=>{if($("leg").open
 /* pistes en 3D : traits posés sur le relief */
 hooks3d.push((dyn,add)=>{if(!LV("pi")||!LV("pn")||!vf.pi)return;const best=new Map();DOMS.forEach((d,di)=>d.pistes.forEach((p,i)=>{if(!p[0]||p[2]==="c")return;const k=p[0]+"|"+p[2];if(!best.has(k)||best.get(k)[0][3]<p[3])best.set(k,[p,di,i])}));
  best.forEach(([p,di,i])=>{const m=p.c[Math.floor(p.c.length/2)],[x,z]=P(...m);if(out3(x,z))return;const s=mkSprite({text:p[0],size:20,mk:4,ink:PC[p[2]]});s.center.set(.5,.5);add(s,yAt(...m)+.6,x,z,{fn:()=>selPiste(di,"p",i)},PLAN?20:30)})});
-hooks3d.push((dyn,add)=>{if(!LV("pi"))return;const inZ=c=>{if(!PLAN3||PLAN3.x0==null)return true;const[x,z]=P(...c[Math.floor(c.length/2)]);return x>=Math.min(PLAN3.x0,PLAN3.x1)&&x<=Math.max(PLAN3.x0,PLAN3.x1)&&z>=Math.min(PLAN3.z0,PLAN3.z1)&&z<=Math.max(PLAN3.z0,PLAN3.z1)}; /* en 3D d'une zone : seulement les tracés posés sur son relief (sinon ils flottent dans le vide) */DOMS.forEach((d,di)=>{
+hooks3d.push((dyn,add)=>{if(!LV("pi"))return;const inP=(x,z)=>!PLAN3||PLAN3.x0==null||x>=Math.min(PLAN3.x0,PLAN3.x1)&&x<=Math.max(PLAN3.x0,PLAN3.x1)&&z>=Math.min(PLAN3.z0,PLAN3.z1)&&z<=Math.max(PLAN3.z0,PLAN3.z1),inZ=c=>inP(...P(...c[0]))&&inP(...P(...c[c.length-1])),clipC=c=>{if(!PLAN3||PLAN3.x0==null)return c;let best=[],cu=[];for(const q of c){if(inP(...P(...q)))cu.push(q);else{if(cu.length>best.length)best=cu;cu=[]}}return cu.length>best.length?cu:best}; /* tracés coupés au bord de la zone (sinon ils pendent dans le vide) */ /* en 3D d'une zone : seulement les tracés posés sur son relief (sinon ils flottent dans le vide) */DOMS.forEach((d,di)=>{
  const mats={};const mat=k=>mats[k]||(mats[k]=(k==="h"||k==="c")?new THREE.LineDashedMaterial({color:PC[k],dashSize:.35,gapSize:.3}):new THREE.LineBasicMaterial({color:PC[k]}));
- if(vf.pi)d.pistes.forEach((p,i)=>{if(!inZ(p.c))return;const pts=drapePts(p.c,.15).map(q=>new THREE.Vector3(q[0],q[1]+.12,q[2])),l=new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),mat(p[2]));if(p[2]==="h"||p[2]==="c")l.computeLineDistances();l.userData={fn:()=>selPiste(di,"p",i),pl:1};dyn.add(l);three.pick.push(l)});
+ if(vf.pi)d.pistes.forEach((p,i)=>{const cc=clipC(p.c);if(cc.length<2)return;const pts=drapePts(cc,.15).map(q=>new THREE.Vector3(q[0],q[1]+.12,q[2])),l=new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),mat(p[2]));if(p[2]==="h"||p[2]==="c")l.computeLineDistances();l.userData={fn:()=>selPiste(di,"p",i),pl:1};dyn.add(l);three.pick.push(l)});
  const lm=new THREE.LineBasicMaterial({color:0x111111});
  if(vf.lf)d.remontees.forEach((r,i)=>{if(!inZ(r.c))return;const a=r.c[0],b=r.c[r.c.length-1],[x0,z0]=P(...a),[x1,z1]=P(...b),y0=yAt(...a)+.5,y1=yAt(...b)+.5,n=12,pts=[];
   for(let k=0;k<=n;k++){const t=k/n,x=x0+(x1-x0)*t,z=z0+(z1-z0)*t,yl=y0+(y1-y0)*t,yg=yXY(x,z)+.4;pts.push(new THREE.Vector3(x,Math.max(yl-Math.sin(t*Math.PI)*.3,yg),z))}
@@ -3305,7 +3328,7 @@ hooks3d.push((dyn,add)=>{if(!LV("pi"))return;const inZ=c=>{if(!PLAN3||PLAN3.x0==
 const PCAT={"restaurant": ["Restaurants", "#c2410c"], "bar": ["Bars", "#7c3aed"], "toilettes": ["Toilettes", "#0e7490"], "secours": ["Secours", "#d6332b"], "parking": ["Parkings", "#1f6fd1"], "forfaits": ["Forfaits", "#0f766e"], "ecole_ski": ["Écoles de ski", "#db2777"], "location_ski": ["Location de skis", "#0369a1"], "information": ["Informations", "#2563c9"], "point_de_vue": ["Points de vue", "#475569"], "abri": ["Abris", "#6b5b4b"]},PICO={"restaurant": "M7 3v7M4.5 3v4.5a2.5 2.5 0 0 0 5 0V3M7 10v11M17 21V3c-2.5 1.5-3.5 4.5-3.5 8h3.5", "bar": "M5 4h14l-7 8zM12 12v7M8 20h8", "toilettes": "", "secours": "M12 5v14M5 12h14", "parking": "", "forfaits": "M3 8h18v3a2 2 0 0 0 0 4v3H3v-3a2 2 0 0 0 0-4zM10 8v10", "ecole_ski": "M14 3.5a1.6 1.6 0 1 0 .1 0M3 20l18-5M8.5 9l4.5 2-2.5 4 3.5 2", "location_ski": "M8 3l2.5 18M15 3l2.5 18M6 15l4 .5M13 15l4 .5", "information": "", "point_de_vue": "M2 12s4-6 10-6 10 6 10 6-4 6-10 6S2 12 2 12zM12 9.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5", "abri": "M3 11 12 4l9 7M5.5 9.5V20h13V9.5"},PTXT={"restaurant": "", "bar": "", "toilettes": "WC", "secours": "", "parking": "P", "forfaits": "", "ecole_ski": "", "location_ski": "", "information": "i", "point_de_vue": "", "abri": ""};
 let poiOn=Object.assign(Object.fromEntries(Object.keys(PCAT).map(k=>[k,k==="restaurant"||k==="bar"?1:0])),store.get("savoie-poi",{}));
 const pic=k=>`<span class="pic" style="background:${PCAT[k][1]}"><svg class="i"><use href="#ic-p-${k}"/></svg></span>`;
-const POIS=[];DOMS.forEach((d,di)=>(d.poi||[]).forEach((q,i)=>{if(PCAT[q[0]])POIS.push({di,i,k:q[0],n:q[1],lo:q[2],la:q[3],x:q[4]||{}})}));
+const POIS=[];function buildPois(){POIS.length=0;DOMS.forEach((d,di)=>(d.poi||[]).forEach((q,i)=>{if(PCAT[q[0]])POIS.push({di,i,k:q[0],n:q[1],lo:q[2],la:q[3],x:q[4]||{}})}))}buildPois();
 function drawPoi(){const L0=$("L-sv");L0._all=null;L0._vis=null;L0.innerHTML=POIS.map((o,j)=>{const[x,y]=P(o.lo,o.la);return`<g class="sv sc2 sv-${o.k}" data-j="${j}" data-x="${x}" data-y="${y}"><rect x="-9" y="-9" width="18" height="18" rx="5" fill="${PCAT[o.k][1]}"/><use href="#ic-p-${o.k}" x="-7" y="-7" width="14" height="14"/></g>`}).join("");
  $("poif").innerHTML=Object.entries(PCAT).filter(([k])=>POIS.some(o=>o.k===k)).map(([k,[n]])=>`<button data-k="${k}" aria-pressed="${!!poiOn[k]}">${pic(k)}${n}</button>`).join("");$("poif").hidden=!POIS.length;poiVis()}
 function poiVis(){store.set("savoie-poi",poiOn);svU=-1;$("L-sv")._vis=null;set()}
@@ -3421,7 +3444,7 @@ async function instGo(){if(instEv){instEv.prompt();try{await instEv.userChoice}c
 instUI();
 if("serviceWorker"in navigator&&location.protocol==="https:")try{navigator.serviceWorker.register("sw.js").catch(()=>{})}catch(_){}
 document.body.dataset.saison=saison;document.querySelectorAll(".season button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.s===saison));
-draw2dRelief();drawPistes();drawPisteNames();drawRefuges();drawSommets();drawPoi();applyVF(false);fillLeg();fillVa();applyLays();filt();drawMine();
+if(PLAN&&PLAN.lite)needDom(PLAN.id).catch(e=>toast(e.message));draw2dRelief();drawPistes();drawPisteNames();drawRefuges();drawSommets();drawPoi();applyVF(false);fillLeg();fillVa();applyLays();filt();drawMine();
 new ResizeObserver(()=>fitAspect()).observe(svg);
 /* puis, une fois la carte affichée : relief, sommets, routes, (sentiers en été), relief détaillé */
 let lazyGo=false;function startLazy(){if(lazyGo)return;lazyGo=true;requestAnimationFrame(()=>setTimeout(async()=>{for(const k of["relief","sommets","routes",...(saison==="ete"&&!PLAN?["rando"]:[]),...(saison==="hiver"&&!PLAN?["fond"]:[]),"hd"])await need(k)},60))}

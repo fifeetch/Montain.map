@@ -2,7 +2,8 @@
 Chaque fichier ajoute à window.ZONES une grille d'altitudes (~80 m, maillage 3D) et un relief détaillé
 (~30 m : estompage, altitude, pente) pour la texture. La 3D d'une station ne charge que ce fichier (≈ 100–300 Ko)
 au lieu du relief de toutes les Alpes (≈ 3,7 Mo).
-- Domaines avec plan des pistes (pistes-<id>.js) : on reprend leurs grilles fines de relief.js et relief-hd.js.
+- Domaines avec plan des pistes (pistes-<id>.js) : on reprend leurs grilles fines de relief.js et relief-hd.js ;
+  sans grille fine (nouveaux domaines), relief calculé directement pour la zone (rectangle des pistes + 1,5 km).
 - Autres stations : carré autour de la station (rayon 4 à 9 km selon la taille du domaine), tuiles AWS zoom 12 et 13.
 Usage : TUILES=<dossier cache tuiles> python3 outils/zones.py [nom de station …]   (sans argument : toutes)
         TUILES=… python3 outils/zones.py --fond [id …]   (domaines de ski de fond de fond-sites.js)"""
@@ -25,7 +26,8 @@ def domaines():
         if f.startswith('pistes-') and f.endswith('.js'):
             t=open(f,encoding='utf-8').read()
             out.append(dict(id=re.search(r'id:"([^"]+)"',t).group(1),nom=re.search(r'nom:"([^"]+)"',t).group(1),
-                            stations=json.loads(re.search(r'stations:(\[[^\]]*\])',t).group(1))))
+                            stations=json.loads(re.search(r'stations:(\[[^\]]*\])',t).group(1)),
+                            bbox=json.loads(re.search(r'bbox:(\[[^\]]*\])',t).group(1))))
     return out
 
 def entree(var_file,var,nom):
@@ -54,6 +56,19 @@ def zone_station(s):
     hd=R.pack(R.sample(13,lon0,lon1,lat0,lat1,f,f),lon0,lon1,lat0,lat1,f,f,q=80)
     return grid,hd
 
+def zone_domaine(d):
+    """Domaine sans grille fine dans relief.js : rectangle des pistes + 1,5 km, grille ~80 m et relief détaillé ~30 m."""
+    lo0,la0,lo1,la1=d['bbox'];la=(la0+la1)/2;K=math.cos(math.radians(la));m=1500
+    lon0,lon1=round(lo0-m/(111320*K),4),round(lo1+m/(111320*K),4);lat0,lat1=round(la1+m/111320,4),round(la0-m/111320,4)
+    W=(lon1-lon0)*111320*K;H=(lat0-lat1)*111320
+    pg=max(80,max(W,H)/300);ph=max(30,max(W,H)/900)   # grands domaines : résolution un peu réduite (fichier ≤ ~500 Ko)
+    nx,ny=round(W/pg)+1,round(H/pg)+1
+    h=R.sample(12,lon0,lon1,lat0,lat1,nx,ny)
+    g=base64.b64encode(np.clip(np.round(h),0,65535).astype('<u2').tobytes()).decode()
+    grid=f'{{nom:{json.dumps(d["nom"],ensure_ascii=False)},lon0:{lon0},lon1:{lon1},lat0:{lat0},lat1:{lat1},nx:{nx},ny:{ny},data:"{g}"}}'
+    fx,fy=round(W/ph)//2*2,round(H/ph)//2*2
+    return grid,R.pack(R.sample(13,lon0,lon1,lat0,lat1,fx,fy),lon0,lon1,lat0,lat1,fx,fy,q=80)
+
 def zone_fond(f):
     """Domaine nordique (fond-sites.js) : carré qui couvre ses tracés + 1,5 km, rayon 3 à 9 km."""
     lo0,la0,lo1,la1=f['bb'];la=(la0+la1)/2;lo=(lo0+lo1)/2;K=math.cos(math.radians(la))
@@ -80,7 +95,7 @@ if __name__=='__main__':
         if veut and d['nom'] not in veut and not (veut&set(d['stations'])):continue
         g=entree('relief.js','RELIEF_FINE',d['nom']);h=entree('relief-hd.js','RELIEF_HD_FINE',d['nom'])
         if g and h:ecrire(d['id'],d['nom'],g,'{'+h[h.find('lon0:'):])
-        else:print('pas de grille fine pour',d['nom'])
+        else:ecrire(d['id'],d['nom'],*zone_domaine(d))   # nouveaux domaines : relief seulement dans la zone (relief.js ne grossit plus)
     for s in S:
         if s[0] in dans or (veut and s[0] not in veut):continue
         ecrire(slug(s[0]),s[0],*zone_station(s))

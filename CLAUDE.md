@@ -218,3 +218,12 @@
 - Relief fin : `outils/domaine_relief.py "Le Grand Massif" 6.62 6.795 46.095 45.965` et `"Les Portes du Soleil" 6.55 6.89 46.325 46.115` ; zones : `outils/zones.py "Le Grand Massif" "Les Portes du Soleil"`.
 - `outils/pistes.py --poi` accepte aussi la liste de `outils/poi_osm.py` (garde les points à moins de 400 m d'une piste ou remontée).
 - Pas encore de plan illustré pour ces deux domaines.
+
+## Domaines chargés à la demande (14 déc. 2026, nuit) — demande de Fi
+- Fi : « la carte ne doit ouvrir aucun domaine de base ; les domaines s'ouvrent quand on accède à la carte via les stations ».
+- Au démarrage : seulement `domaines.js` (index : id, nom, stations, bbox, `lite:1`, ~3 Ko), écrit par `outils/domaines_index.py` (à relancer après tout ajout de pistes-<id>.js). Plus aucun `<script src="pistes-…">` dans index.html.
+- `needDom(id)` charge `pistes-<id>.js`, `mergeDoms()` remplace l'entrée lite (mêmes indices dans `DOMS`), `domLoaded()` redessine pistes, noms, points utiles, 3D. Déclencheurs : `needZone()` (2D/3D d'une station ou d'un domaine → domaines qui touchent la zone), `openIllu`, `planDom`, préchargement dans `pref3d`, et carte complète zoomée (vb.w ≤ 170) sur un domaine.
+- sw.js : `pistes-*.js` et `zones/*.js` dans la réserve `montain-dom` (gardée d'une version à l'autre, servie hors ligne, rafraîchie en arrière-plan). Plus de pistes dans `BASE`.
+- Nouveaux domaines SANS grille fine dans relief.js (sinon la carte complète grossit) : `zones.py` calcule le relief directement pour la zone (`zone_domaine`, rectangle des pistes + 1,5 km, résolution réduite pour les très grands). Pas de plan autonome (plan-<id>.html) pour eux. `plan.py` embarque domaines.js + pistes-<id>.js.
+- 3D d'une zone : pistes et ski de fond coupés au bord de la zone (`clipC`), remontées gardées si les deux gares sont dans la zone.
+- Domaines ajoutés (par taille OpenSkiMap) : evasion (Megève, Saint-Gervais, Combloux), hautemaurienne (Val Cenis, Aussois, Bonneval-sur-Arc), diamant (Les Saisies, Crest-Voland, Notre-Dame-de-Bellecombe), alpedhuez (+ Vaujany), galibier (Valloire, Valmeinier), granddomaine (Valmorel, Saint-François-Longchamp), deuxalpes, clusaz (+ Manigod). Extraction groupée : scratchpad bin/filtre_multi.py. Suite par taille : Portes du Mont-Blanc, Espace San Bernardo (La Rosière), Villard-Corrençon, Grand-Bornand, Contamines, Chamrousse, Karellis, Arêches-Beaufort, Chamonix…
