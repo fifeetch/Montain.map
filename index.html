@@ -216,6 +216,7 @@ details.mas[open] .chev{transform:rotate(90deg)}details.mas .slist{padding:0 0 8
 .mtypes{display:flex;gap:8px}.mtypes button{flex:1;min-height:96px;border-radius:16px;border:1px solid rgba(251,247,244,.2);background:rgba(251,247,244,.05);color:#fbf7f4;padding:10px 6px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;font:700 14px/1.15 Archivo,Barlow,system-ui,sans-serif}
 .mtypes button svg{width:26px;height:26px;color:#ffc46b}.mtypes small{font-weight:500;font-size:11px;color:#c9b3c4}.mtypes button:disabled svg{color:#c9b3c4}.mtypes button:disabled{opacity:.75}
 .mtypes button:not(:disabled):hover{border-color:#ffc46b}
+.mtypes button.gold{background:#ffc46b;border-color:#ffc46b;color:#171d33}.mtypes button.gold svg{color:#171d33}.mtypes button.gold small{color:#3a3350}
 .etat{margin-top:16px;border-radius:18px;background:#222a48;border:1px solid rgba(251,247,244,.14);padding:14px 16px;display:flex;flex-direction:column;gap:9px}
 .etat .eh{display:flex;align-items:baseline;justify-content:space-between;gap:10px}.hm .etat h2{margin:0;font-size:16px}.etat .eh small,.etat p{font-size:12px;color:#c9b3c4;margin:0}
 .big{display:flex;gap:18px;flex-wrap:wrap}.big b{font-weight:800;font-stretch:112%;font-size:28px;line-height:1}.big span{font-size:14px;color:#c9b3c4}
@@ -224,6 +225,7 @@ details.mas[open] .chev{transform:rotate(90deg)}details.mas .slist{padding:0 0 8
 .kv{margin-top:14px}.kv div{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid rgba(251,247,244,.1);font-size:14px}.kv span{color:#c9b3c4}.kv b{font-weight:600;text-align:right}
 .acts{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}.acts button{flex:1 1 140px;min-height:50px;border-radius:25px;border:1px solid rgba(251,247,244,.3);background:none;color:#fbf7f4;font:600 15px Archivo,Barlow,system-ui,sans-serif;display:flex;align-items:center;justify-content:center;gap:6px}
 .acts button.gold{background:#ffc46b;border-color:#ffc46b;color:#171d33;font-weight:700}.acts svg{width:20px;height:20px}
+.acts+.acts{margin-top:8px}
 #home button:focus-visible{outline:2px solid #ffc46b;outline-offset:2px}
 .ttl{display:flex;align-items:center;gap:6px;min-width:0}.hbtn{flex:none;width:40px;height:40px;margin-left:-8px;border:0;border-radius:50%;background:none;color:#fff;display:grid;place-items:center}.hbtn:hover{background:rgba(255,255,255,.1)}.hbtn svg{width:22px;height:22px}
 body.plan .hbtn{display:none}
@@ -997,7 +999,9 @@ let HV={v:"home"},expQ="",expDp="";
 const VIEWS={home:"hvHome",fav:"hvFav",exp:"hvExp",dom:"hvDom",sta:"hvSta"};
 const hpush=st=>{try{history.pushState(st,"")}catch(_){}};
 function barSel(tb){document.querySelectorAll(".hbar button").forEach(b=>b.dataset.go===tb?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current"))}
-function nav(st,push=true){if(PLAN)return;if(st.v==="carte"){if(push)hpush(st);closeHome();setTab("map");barSel("carte");return}
+function nav(st,push=true){if(PLAN)return;if(st.v!=="illu"&&window.Illu)Illu.close();
+ if(st.v==="illu"){if(push)hpush(st);HV=st;$("home").hidden=true;document.body.classList.remove("athome");hmEdit=false;closeSheet();barSel("carte");openIllu(st.d);return}
+ if(st.v==="carte"){if(push)hpush(st);closeHome();setTab("map");barSel("carte");return}
  HV=st;if($("home").hidden){$("home").hidden=false;document.body.classList.add("athome");closeSheet()}
  for(const k in VIEWS)$(VIEWS[k]).hidden=k!==st.v;
  barSel(st.v==="home"||st.v==="fav"?st.v:st.from||"exp");
@@ -1006,6 +1010,16 @@ function nav(st,push=true){if(PLAN)return;if(st.v==="carte"){if(push)hpush(st);c
 function render(){const v=HV.v;if(v==="home")drawHome();else if(v==="fav")drawFav();else if(v==="exp")drawExp();else if(v==="dom")drawDom(HV.d);else if(v==="sta")drawSta(HV.i)}
 function closeHome(){if($("home").hidden)return;if(!zoneNext)startLazy();$("home").hidden=true;document.body.classList.remove("athome");hmEdit=false;requestAnimationFrame(()=>{fitAspect();if(three)three.resize();startHelp()})}
 const openHome=()=>nav({v:"home"});
+/* plan illustré (vue de face, façon plan papier) : illustre.js + plans/<id>-illustre.* */
+const ILLU=["7laux"];let illuJs=null;
+const etatTxt=d=>{const e=d.stations.map(srOf).find(hasP);return e?`${e.p[0]}/${e.p[1]} pistes · ${e.r[0]}/${e.r[1]} remontées`:""};
+function openIllu(di){const d=DOMS[di];if(!d||!ILLU.includes(d.id))return nav({v:"home"},false);
+ illuJs=illuJs||loadJs(`illustre.js?v=${DV}`);
+ illuJs.then(()=>{if(HV.v!=="illu"||HV.d!==di)return;Illu.open(d.id,{nom:d.nom,sous:"Plan des pistes · vue illustrée",etat:etatTxt(d),v:DV,
+  onBack:()=>{if(history.state&&history.state.v==="illu")history.back();else nav({v:"dom",d:di})},
+  on2d:()=>{zoneNext=false;nav({v:"carte"});startLazy();requestAnimationFrame(()=>{if(is3d)go3d(false);planDom(d)})},
+  on3d:()=>{zoneNext=true;nav({v:"carte"});requestAnimationFrame(()=>{cur=null;vb=domFrame(d);fitAspect();go3d(true,d.id)})}});
+  srLoad().then(()=>{if(HV.v==="illu"&&HV.d===di)Illu.setEtat(etatTxt(d))})}).catch(()=>{illuJs=null;toast("Le plan illustré n'a pas pu être chargé.")})}
 
 function drawHome(){const row=$("hmRow"),has=favs.length;$("hmEdit").hidden=!has;$("hmEdit").textContent=hmEdit?"Terminé":"Gérer";if(!has)hmEdit=false;row.classList.toggle("edit",hmEdit);
  $("hmH").textContent=has?"Mes favoris":"À découvrir";
@@ -1040,7 +1054,7 @@ function drawExpRes(){const q=norm(expQ),ok=s=>!expDp||s[8]===expDp,idx=S.map((s
 function drawDom(di){const d=DOMS[di];if(!d)return nav({v:"home"},false);const L=S.map((s,i)=>[s,i]).filter(([s])=>d.stations.includes(s[0])).sort((a,b)=>"gmp".indexOf(a[0][4])-"gmp".indexOf(b[0][4])||((srOf(b[0][0])||{p:[0,0]}).p[1]||0)-((srOf(a[0][0])||{p:[0,0]}).p[1]||0)||a[0][0].localeCompare(b[0][0],"fr")),many=L.length>1,dep=L[0]&&L[0][0][8];
  $("hvDom").innerHTML=`<div class="dhero">${panoImg(d)}<div class="dtop"><button class="dback" data-act="back">${SVG(IC.back)}Retour</button></div></div>
  <div class="hv-pad dbody"><p class="kick">${many?"Domaine relié":"Domaine skiable"}${dep?" · "+DEPN[dep]:""}</p><h1>${esc(d.nom)}</h1><p class="hm-sub">${many?L.length+" stations · ":""}≈ ${domKm(d)} km de pistes · ${altRange(L.map(x=>x[0]))}</p>
- <h2>Voir le plan</h2><div class="mtypes"><button data-act="p2d" data-d="${di}">${SVG(IC.map)}Plan 2D<small>Pistes et remontées</small></button><button data-act="p3d" data-d="${di}">${SVG(IC.cube)}Relief 3D<small>Survol du domaine</small></button><button disabled>${SVG(IC.brush)}Plan illustré<small>Bientôt</small></button></div>
+ <h2>Voir le plan</h2><div class="mtypes">${ILLU.includes(d.id)?`<button class="gold" data-act="pil" data-d="${di}">${SVG(IC.brush)}Plan des pistes<small>Vue illustrée</small></button><button data-act="p2d" data-d="${di}">${SVG(IC.map)}Vue du dessus<small>Carte 2D</small></button>`:`<button data-act="p2d" data-d="${di}">${SVG(IC.map)}Plan 2D<small>Pistes et remontées</small></button>`}<button data-act="p3d" data-d="${di}">${SVG(IC.cube)}Relief 3D<small>Survol du domaine</small></button>${ILLU.includes(d.id)?"":`<button disabled>${SVG(IC.brush)}Plan illustré<small>Bientôt</small></button>`}</div>
  <h2>${many?"Les stations":"La station"}</h2><ul class="slist">${L.map(([,i])=>sRow(i)).join("")}</ul>${srNote()}</div>`}
 
 function drawSta(i){const s=S[i];if(!s)return nav({v:"home"},false);const d=domOf(s[0]),many=d&&d.stations.length>1,e=srOf(s[0]),f=isFav(s[0]),[src,pos]=panoSrc(d,s[2]);
@@ -1054,7 +1068,7 @@ function drawSta(i){const s=S[i];if(!s)return nav({v:"home"},false);const d=domO
  const fj=e&&e.fj?`${e.fj.toLocaleString("fr-FR",{minimumFractionDigits:2,maximumFractionDigits:2})} €${e.fn?` (${esc(e.fn)}${e.fs?", "+esc(e.fs):""})`:""}`:"";
  $("hvSta").innerHTML=`<div class="dhero"><img src="${src}" alt=""${pos?` style="${pos}"`:""}><div class="dtop"><button class="dback" data-act="back">${SVG(IC.back)}Retour</button><button class="dstar" data-act="fav" data-i="${i}" aria-pressed="${f}" aria-label="${f?"Retirer des favoris":"Ajouter aux favoris"}"><svg viewBox="0 0 24 24" fill="${f?"currentColor":"none"}" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true">${IC.star}</svg></button></div></div>
  <div class="hv-pad dbody"><p class="kick">${many?"Station du domaine "+esc(d.nom):"Station"} · ${DEPN[s[8]]}</p><h1>${esc(s[0])}</h1><p class="hm-sub">${esc(s[3])} · station ${T[s[4]].toLowerCase()}</p>
- <div class="acts"><button class="gold" data-act="s2d" data-i="${i}">${SVG(IC.map)}${d?"Plan centré ici":"Voir sur la carte"}</button><button data-act="s3d" data-i="${i}">${SVG(IC.cube)}En 3D</button></div>
+ ${d&&ILLU.includes(d.id)?`<div class="acts"><button class="gold" data-act="pil" data-d="${DOMS.indexOf(d)}">${SVG(IC.brush)}Plan des pistes</button></div><div class="acts"><button data-act="s2d" data-i="${i}">${SVG(IC.map)}Vue du dessus</button><button data-act="s3d" data-i="${i}">${SVG(IC.cube)}En 3D</button></div>`:`<div class="acts"><button class="gold" data-act="s2d" data-i="${i}">${SVG(IC.map)}${d?"Plan centré ici":"Voir sur la carte"}</button><button data-act="s3d" data-i="${i}">${SVG(IC.cube)}En 3D</button></div>`}
  ${etat}
  <div class="kv"><div><span>Altitude</span><b>${esc(s[5])} ≈</b></div><div><span>Pistes</span><b>≈ ${s[6]} km${s[6]>=100&&many?" (domaine relié)":""}</b></div><div><span>Domaine</span><b>${esc(s[7])}</b></div>${fj?`<div><span>Forfait jour adulte</span><b>${fj}</b></div>`:""}</div>
  ${many?`<div class="acts"><button data-act="dom" data-d="${DOMS.indexOf(d)}">Voir le domaine ${esc(d.nom)}</button></div>`:""}
@@ -1074,6 +1088,7 @@ $("home").addEventListener("click",e=>{const el=e.target.closest("[data-go],[dat
  if(a==="search"){nav({v:"exp"});setTimeout(()=>$("xq")&&$("xq").focus(),60);return}
  if(a==="back"){try{history.back()}catch(_){nav({v:"home"})}return}
  if(a==="fav"){toggleFav(S[+ds.i][0]);return}
+ if(a==="pil"){nav({v:"illu",d:+ds.d});return}
  if(a==="p2d"||a==="p3d"){const d=DOMS[+ds.d];zoneNext=a==="p3d";nav({v:"carte"});requestAnimationFrame(()=>{if(a==="p2d"){if(is3d)go3d(false);planDom(d)}else{cur=null;vb=domFrame(d);fitAspect();go3d(true,d.id)}});return}
  if(a==="s2d"||a==="s3d"){const i=+ds.i;zoneNext=a==="s3d";nav({v:"carte"});requestAnimationFrame(()=>{closeSheet();if(a==="s2d"&&is3d)go3d(false);goTo("s",i,1);if(a==="s3d")go3d(true,zoneOfSta(i)).then(()=>{if(three&&DOMS.some(d=>d.id===three.zone))focus3d(...P(S[i][2],S[i][1]))})});return}
  if(a==="dom"){nav({v:"dom",d:+ds.d,from:HV.from});return}

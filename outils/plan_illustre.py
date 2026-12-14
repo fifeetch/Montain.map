@@ -309,6 +309,9 @@ def main():
     for g in ('sommets', 'lieux', 'lacs'):
         for o in J[g]: o['x'] = r1(o['x']); o['y'] = r1(o['y'])
     json.dump(J, open(out + '.json', 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
+    # même contenu en .js pour l'appli (lisible aussi en ouvrant index.html par double-clic, sans serveur)
+    with open(out + '.js', 'w', encoding='utf-8') as fj:
+        fj.write(f'(window.ILLU_DATA=window.ILLU_DATA||{{}})[{json.dumps(did)}]=' + json.dumps(J, ensure_ascii=False, separators=(',', ':')) + ';\n')
     print('image', W, 'x', Hh, os.path.getsize(out + '.jpg') // 1000, 'Ko ;', len(J['pistes']), 'pistes,', len(J['remontees']),
           'remontées,', len(J['sommets']), 'sommets,', len(J['lieux']), 'lieux,', len(J['lacs']), 'lacs visibles')
 

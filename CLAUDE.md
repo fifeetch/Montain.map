@@ -119,3 +119,11 @@
 - Les gros fichiers (relief, routes, relief-hd) ne se chargent plus au lancement : `startLazy()` quand la carte 2D s'ouvre (pas pendant les menus ni la 3D d'une zone). En mode plan : tout de suite.
 - Routeur des menus renommé `nav()` (il entrait en conflit avec `showV(i)`, la fiche d'une ville). `goTo(k,i,1)` : depuis un menu, pas d'ancienne fiche et zoom serré.
 - Habillage nuit / or (palette de l'accueil, titres Archivo) sur l'en-tête « Montain.map », les boutons de la carte, les fiches et les menus (variables CSS redéfinies sur ces éléments).
+
+## Plan illustré (V1.1, chantier 3, déc. 2026)
+
+- Fi a validé la maquette des 7 Laux : montagne vue de face « d'avion », esprit plans papier (sans copier les plans officiels). Fi a demandé que rien ne soit caché derrière la crête : vue plongeante (`plongee=33`, `cap=170`), 100 % des pistes visibles.
+- `outils/plan_illustre.py <id> <osm.json>` (tuiles terrarium z11/z13/z14 dans `TUILES`, extrait OSM : lieux, sommets, eau, forêts, routes, bâtiments) écrit `plans/<id>-illustre.jpg`, `.json` et `.js` (`window.ILLU_DATA[id]`, lu par l'appli même ouverte par double-clic). Affiche la part de pistes visibles : viser 100 %.
+- `illustre.js` (chargé à la demande) : `Illu.open(id,{nom,sous,etat,onBack,on2d,on3d})`, déplacement / zoom / pincement, pistes et remontées en SVG, étiquettes sans chevauchement (villages hors écran épinglés au bord avec une flèche), fiche d'une piste ou remontée. Classes préfixées (`ichip`, `isheet`, `ikv`…) pour ne pas hériter des styles de l'appli.
+- Appli : `ILLU=["7laux"]` ; routeur `nav({v:"illu",d})` ; bouton or « Plan des pistes » dans le menu du domaine et sur la fiche station, puis « Vue du dessus » (ancienne 2D) et « En 3D ». Le sélecteur Illustré / 2D / 3D du plan mène aux autres vues ; retour = menu précédent.
+- Ajouter un domaine : extraire l'OSM de la zone, ajouter sa vue dans `VUES` de plan_illustre.py, lancer l'outil, ajouter l'id dans `ILLU`.
