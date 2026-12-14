@@ -74,3 +74,14 @@
 - Les chiffres des stations (altitudes, km) sont approximatifs et marqués « ≈ ».
 - Les tracés routiers viennent d'OpenStreetMap (routes-osm.js), simplifiés à ~20 m.
 - Tester en 390×780 et 1366×820, en clair et en sombre, sans erreur console, avant de livrer.
+
+## Version 1.1 (déc. 2026) : choix validés par Fi
+
+- Périmètre : ski uniquement (été / randonnée mis de côté, juste chargés à la demande).
+- Chantiers : 1) chargement progressif des calques + cache ; 2) écran d'accueil ; 3) vue station « plan des pistes » (vue de face depuis la vallée, esprit plans papier Courchevel / 3 Vallées, sans les copier) + noms des sommets ; 4) état des pistes en direct.
+- **Accueil : variante D « L'aube sur tes stations »** (maquettes : artifact « Montain.map – Accueil, 3 variantes », page Série 2). Fi a rejeté le style appli standard : ambiance immersive.
+  - Haut : panorama des crêtes de Savoie à l'aube, calculé depuis le relief réel (couches de crêtes, de la nuit au rose), sommets nommés comme une table d'orientation (MAJUSCULES étroites + altitude, trait vertical).
+  - Titre « Où skies-tu aujourd'hui ? », puis « Mes stations » (cartes avec le panorama propre à chaque station), puis carte « La carte » (relief aux couleurs de l'aube) qui ouvre la carte.
+  - Palette accueil : nuit #171d33, nuit 2 #222a48, mauve texte #c9b3c4, rose #f0c9c0, neige #fbf7f4, or #ffc46b (texte #171d33 dessus). Police Archivo (axe largeur : 112–115 % titres, 75 % étiquettes de sommets).
+- Panoramas : `outils/panorama.py` (tuiles terrarium z11, rendu « voxel », lignes de crête par tranche de distance) puis `outils/panorama_affiche.py` (SVG en couches, palettes `aube` et `jour`, ~20 Ko). Vues : savoie, 3vallees, 7laux, sybelles.
+- État des pistes : API SkiRadar (https://api.skiradar.fr/api/v1/geo-feed?niche=montagne, gratuite, CORS ouvert, 30 req/min, attribution « skiradar.fr »). Donne des COMPTEURS par station (`neige.pistesOuvertes/pistesTotal`, `remonteesOuvertes/Total`, par couleur, `releveLe`), pas l'état piste par piste. Le détail par piste vient des bulletins Lumiplan (non ouverts).
