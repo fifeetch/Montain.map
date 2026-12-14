@@ -161,3 +161,12 @@
 - APK : sur Android, Chrome fabrique lui-même une vraie appli (WebAPK) quand on installe. Un fichier .apk à part se fait avec PWABuilder (pwabuilder.com, à partir de l'adresse du site) ; non faisable depuis l'environnement cloud (outils Android non accessibles).
 - `outils/plan.py` retire le manifeste et l'icône de l'appli dans les plans seuls (ils ont les leurs).
 - Captures d'écran du manifeste (`icones/captures/`, 780×1688) : accueil, plan illustré, fiche fond. PWABuilder : 0 erreur.
+
+## Fluidité de la carte 2D (déc. 2026, priorité de Fi)
+
+- Mesure de départ (téléphone simulé, processeur ×4) : 37 000 éléments dans la page, gestes à ~9 images/s, blocages jusqu'à 1,3 s, bascule d'un calque 0,4–0,5 s.
+- Gestes : pendant un glisser, un pincement, la molette ou une animation (`flyTo`), on déplace l'image déjà dessinée (`fast()` : transformation CSS sur `#map`) ; le vrai dessin (`set()`) se fait une fois à la fin. `rect()` est mis en cache (ResizeObserver) : plus de recalcul de mise en page à chaque mouvement.
+- Un calque masqué ou hors écran ne doit PAS rester dans la page (même en `display:none` il coûte) : `cullKids(L,test)` garde tous les éléments en mémoire (`L._all`) et n'attache que ceux qui passent le test (à l'écran + zoom). Utilisé pour pistes (par domaine), ski de fond (par domaine nordique, `.fsite` + `data-bb`), sommets, points utiles, noms de pistes, cols, refuges. Un calque coupé dans « Calques » sort de la page (`L._off`). Tout constructeur qui refait `innerHTML` doit remettre `L._all=null`.
+- Routes : un seul tracé par catégorie (au, rn, ro) au lieu d'un tracé par tronçon.
+- Relief : masque des départements appliqué dans l'image (`bakeMask`) au lieu d'un masque SVG ; calcul des couleurs (`hdCanvasA`) et lecture des images (`prepHD`) découpés en petits morceaux avec des pauses.
+- Résultat : ~3 500 éléments en vue d'ensemble, gestes à 60 images/s, redessin 50 ms, bascule de calque < 120 ms, plus long blocage au chargement ~0,37 s.

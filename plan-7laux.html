@@ -53,7 +53,7 @@ svg.i{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-widt
 
 /* ---------- structure ---------- */
 main{flex:1;display:flex;position:relative;min-height:0}
-#box{flex:1;position:relative;overflow:hidden;background:var(--near)}
+#box{flex:1;position:relative;overflow:hidden;background:var(--near)}#map .lod{display:none}
 .dot{width:14px;height:14px;border-radius:50%;flex:none;border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.15)}
 .d-p{background:var(--p)}.d-m{background:var(--m)}.d-g{background:var(--g);border-color:var(--gr)}
 .sq{width:11px;height:11px;flex:none;background:var(--ink);margin:0 2px}
@@ -104,7 +104,7 @@ select{font:inherit;font-size:16px;min-height:44px;border-radius:12px;padding:0 
 }
 
 /* ---------- carte 2D ---------- */
-#map{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
+#map{position:absolute;inset:0;width:100%;height:100%;display:block;transform-origin:0 0;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
 #map.adding{cursor:crosshair}
 #map .dep{fill:var(--land);stroke:var(--dep)}
 #map .dl{fill:var(--dep);opacity:.28;font-family:var(--fd);font-weight:700;letter-spacing:.06em;pointer-events:none}
@@ -1010,8 +1010,8 @@ let RT=null;
 function drawRoutes(){RT=window.ROUTES||null;
 if(RT){if(!RT.ok){RT.ok=1;const d4=e=>{const o=[];let x=0,y=0;for(let i=0;i<e.length;i+=2){x+=e[i];y+=e[i+1];o.push([x/1e4,y/1e4])}return o};["au","rn","ro"].forEach(k=>RT[k].forEach(r=>r.c=r[2].map(d4)))}
  const lab=(k,r)=>{if(!r[0])return"";const c=r.c.reduce((a,b)=>b.length>a.length?b:a),m=c[Math.floor(c.length/2)],[x,y]=P(m[0],m[1]);return`<g class="rlab rlab-${k}" data-x="${x}" data-y="${y}"><rect x="${-(r[0].length*3.5+4)}" y="-7.5" width="${r[0].length*7+8}" height="15" rx="3" fill="${k==="au"?"#cf5a26":"#b08400"}"/><text class="rl" y="4" text-anchor="middle" style="font-size:11px">${esc(r[0])}</text></g>`};
- ["au","rn","ro"].forEach(k=>$("L-"+k).innerHTML=RT[k].map(r=>r.c.map(c=>`<path class="${k}" d="${pth(c)}"/>`).join("")).join("")+RT[k].map(r=>lab(k,r)).join(""));
- $("L-co").innerHTML=RT.cols.map(([n,e,lo,la],i)=>{const[x,y]=P(lo,la);return`<g class="co" data-i="${i}" data-x="${x}" data-y="${y}"><circle class="hc" r="9"/><circle class="p" r="4"/><text x="7" y="4">${esc(n)}${e?" "+e.toLocaleString("fr-FR")+" m":""}</text></g>`}).join("")}
+ ["au","rn","ro"].forEach(k=>$("L-"+k).innerHTML=`<path class="${k}" d="${RT[k].map(r=>r.c.map(pth).join("")).join("")}"/>`+RT[k].map(r=>lab(k,r)).join(""));
+ $("L-co")._all=null;$("L-co")._vis=null;$("L-co").innerHTML=RT.cols.map(([n,e,lo,la],i)=>{const[x,y]=P(lo,la);return`<g class="co" data-i="${i}" data-x="${x}" data-y="${y}"><circle class="hc" r="9"/><circle class="p" r="4"/><text x="7" y="4">${esc(n)}${e?" "+e.toLocaleString("fr-FR")+" m":""}</text></g>`}).join("")}
 else{$("L-au").innerHTML=roadSvg(AU,"au");$("L-ro").innerHTML=roadSvg(RO,"rn")}}
 drawRoutes();
 lazyDone.routes=()=>{drawRoutes();rdU=-1;applyLays();set()};
@@ -1074,8 +1074,9 @@ $("grid").addEventListener("click",e=>{const b=e.target.closest(".it");if(b)goTo
 /* ===== calques ===== */
 $("layl").innerHTML=LAYS.map(([k,n,c])=>`<button class="sw" role="switch" data-l="${k}" aria-checked="false"><i style="background:${c}"></i><span>${n}<small></small></span><b class="tog"></b></button>`).join("");
 function applyLays(){$("leman").style.display=lays.la?"":"none";if(typeof fillLeg==="function")fillLeg();
-for(const[k]of LAYS)$("L-"+k).style.display=LV(k)?"":"none";swState();
-store.set("savoie-lays",lays);if(three)build3d()}
+let back=false;for(const[k]of LAYS){const L=$("L-"+k),on=LV(k);L.style.display=on?"":"none";if(!on&&L._all){cullKids(L,null)}else if(!on&&L.childNodes.length){L._off=[...L.childNodes];L.replaceChildren()}else if(on&&L._off){if(!L.childNodes.length){L.replaceChildren(...L._off);back=true}L._off=null}}
+if(back)[()=>rdU=-1,()=>fU=-1,()=>pU=-1,()=>svU=-1,()=>rfU=-1,()=>soU=-1].forEach(f=>{try{f()}catch(_){}});swState();
+store.set("savoie-lays",lays);if(tab==="map"&&!is3d)set();if(three)build3d()}
 function swState(){for(const[k]of LAYS){const ok=avail(k),z=LAZYOF[k],b=document.querySelector(`.sw[data-l=${k}]`);b.hidden=!!SEASON[k]&&SEASON[k]!==saison||!!PLAN&&k==="fd";b.setAttribute("aria-checked",LV(k));b.disabled=!ok;
  b.querySelector("small").textContent=ok?"":z&&lazyKo.has(z)?"pas chargé (hors ligne ?)":z?"chargement…":"bientôt disponible"}}
 $("layl").addEventListener("click",e=>{const b=e.target.closest(".sw");if(!b||b.disabled)return;const k=b.dataset.l;lays[k]=lays[k]?0:1;applyLays()});
@@ -1086,15 +1087,20 @@ document.addEventListener("keydown",e=>{if(e.key!=="Escape")return;if(!$("layp")
 
 /* ===== carte 2D : cadrage, zoom, déplacement ===== */
 const svg=$("map");let vb={x:0,y:0,w:1000,h:H},anim=0;
-const rect=()=>{const r=svg.getBoundingClientRect();return{w:r.width||1000,h:r.height||H,l:r.left,t:r.top}};
+let RC=null;const rect=()=>{if(RC&&!svgMoved)return RC;const r=$("box").getBoundingClientRect();const o={w:r.width||1000,h:r.height||H,l:r.left,t:r.top};if(r.width)RC=o;return o};let svgMoved=0;
+new ResizeObserver(()=>{RC=null}).observe($("box"));addEventListener("resize",()=>{RC=null});addEventListener("scroll",()=>{RC=null},true);
 function fitAspect(){const r=rect(),cy=vb.y+vb.h/2;vb.h=vb.w*r.h/r.w;vb.y=cy-vb.h/2;set()}
 function frame(x0,y0,x1,y1){const r=rect(),w=Math.max(x1-x0,(y1-y0)*r.w/r.h),h=w*r.h/r.w;return{x:(x0+x1)/2-w/2,y:(y0+y1)/2-h/2,w,h}}
 function around(x,y,w){const r=rect(),h=w*r.h/r.w,f=sheetOpen()&&!desk()?.3:.5,dx=sheetOpen()&&desk()?-Math.min(200,r.w*.25)*w/r.w:0;return{x:x-w/2+dx,y:y-h*f,w,h}}
 function flyTo(t){cancelAnimationFrame(anim);if(calm||tab!=="map"){vb=t;return set()}const a={...vb},t0=performance.now();
-const step=now=>{let k=Math.min(1,(now-t0)/500);k=1-Math.pow(1-k,3);vb={x:a.x+(t.x-a.x)*k,y:a.y+(t.y-a.y)*k,w:a.w+(t.w-a.w)*k,h:a.h+(t.h-a.h)*k};set();if(k<1)anim=requestAnimationFrame(step)};anim=requestAnimationFrame(step)}
-function set(){const LB=PLAN?PLAN.bbox:Z2?Z2.bbox:null;if(LB){const[x0,y1]=P(LB[0],LB[1]),[x1,y0]=P(LB[2],LB[3]),r=vb.h/vb.w,mw=Math.max(x1-x0,(y1-y0)/r)*(PLAN?1.6:1.15);if(vb.w>mw){const cx=vb.x+vb.w/2,cy=vb.y+vb.h/2;vb.w=mw;vb.h=mw*r;vb.x=cx-mw/2;vb.y=cy-vb.h/2}
- const cx=Math.min(x1+10,Math.max(x0-10,vb.x+vb.w/2)),cy=Math.min(y1+10,Math.max(y0-10,vb.y+vb.h/2));vb.x=cx-vb.w/2;vb.y=cy-vb.h/2}
-svg.setAttribute("viewBox",`${vb.x} ${vb.y} ${vb.w} ${vb.h}`);const u=vb.w/rect().w;
+const step=now=>{let k=Math.min(1,(now-t0)/500);k=1-Math.pow(1-k,3);vb={x:a.x+(t.x-a.x)*k,y:a.y+(t.y-a.y)*k,w:a.w+(t.w-a.w)*k,h:a.h+(t.h-a.h)*k};if(k<1){fast();anim=requestAnimationFrame(step)}else set()};anim=requestAnimationFrame(step)}
+let vbR=null,commitT=0,fastOn=false;
+function fast(){clampVB();if(!vbR||is3d){set();return}const r=rect(),s=vb.w/r.w,k=vbR.w/vb.w;fastOn=true;svg.style.transform=`translate(${(vbR.x-vb.x)/s}px,${(vbR.y-vb.y)/s}px) scale(${k})`}
+function commitSoon(ms){clearTimeout(commitT);commitT=setTimeout(set,ms||180)}
+function clampVB(){const LB=PLAN?PLAN.bbox:Z2?Z2.bbox:null;if(LB){const[x0,y1]=P(LB[0],LB[1]),[x1,y0]=P(LB[2],LB[3]),r=vb.h/vb.w,mw=Math.max(x1-x0,(y1-y0)/r)*(PLAN?1.6:1.15);if(vb.w>mw){const cx=vb.x+vb.w/2,cy=vb.y+vb.h/2;vb.w=mw;vb.h=mw*r;vb.x=cx-mw/2;vb.y=cy-vb.h/2}
+ const cx=Math.min(x1+10,Math.max(x0-10,vb.x+vb.w/2)),cy=Math.min(y1+10,Math.max(y0-10,vb.y+vb.h/2));vb.x=cx-vb.w/2;vb.y=cy-vb.h/2}}
+function set(){clearTimeout(commitT);clampVB();
+svg.setAttribute("viewBox",`${vb.x} ${vb.y} ${vb.w} ${vb.h}`);if(fastOn){svg.style.transform="";fastOn=false}vbR={...vb};const u=vb.w/rect().w;
 const on=g=>cur&&((cur.k==="s"&&g.dataset.i==cur.i)||(cur.k==="m"&&g.dataset.m==cur.i)||(cur.k==="v"&&g.dataset.v==cur.i));
 document.querySelectorAll(".st,.mi").forEach(g=>{const x=+g.dataset.x,y=+g.dataset.y,[hc,c,t]=g.children,st=g.classList.contains("st"),s=st?S[+g.dataset.i]:null,r=(st?R[s[4]]*.45+2.5:6.5)*u,o=on(g);
 hc.setAttribute("cx",x);hc.setAttribute("cy",y);hc.setAttribute("r",Math.max(r,16*u));
@@ -1104,27 +1110,33 @@ document.querySelectorAll(".vi").forEach(g=>{const x=+g.dataset.x,y=+g.dataset.y
 rc.setAttribute("x",x-sz/2);rc.setAttribute("y",y-sz/2);rc.setAttribute("width",sz);rc.setAttribute("height",sz);
 t.setAttribute("x",x+sz/2+3*u);t.setAttribute("y",y-4*u);t.style.fontSize=(v[3]>100000?15:v[3]>15000?13:11)*u+"px";t.style.strokeWidth=3*u+"px";t.style.display=(v[3]>100000||v[3]>25000&&u<2||v[3]>10000&&u<1.3||u<.8||on(g))?"":"none"});
 if(u!==rdU){rdU=u;$("L-ro").dataset.z=u<1.3?"1":"0";document.querySelectorAll(".rlab").forEach(g=>{const k=g.classList.contains("rlab-au")?2.2:g.classList.contains("rlab-rn")?1:.3;g.style.display=u<k?"":"none";if(u<k)g.setAttribute("transform",`translate(${g.dataset.x},${g.dataset.y}) scale(${u})`)});
- const C=$("L-co");C.dataset.t=u<.35?"1":"0";C.style.visibility=u<.9?"":"hidden";if(u<.9)C.querySelectorAll(".co").forEach(g=>g.setAttribute("transform",`translate(${g.dataset.x},${g.dataset.y}) scale(${u})`))}
+ const C=$("L-co");C.dataset.t=u<.35?"1":"0";cullKids(C,u<.9?()=>true:null);if(u<.9)C.querySelectorAll(".co").forEach(g=>g.setAttribute("transform",`translate(${g.dataset.x},${g.dataset.y}) scale(${u})`))}
 document.querySelectorAll(".reg").forEach(t=>{t.setAttribute("x",t.dataset.x);t.setAttribute("y",t.dataset.y);t.style.fontSize=13*u+"px";t.style.strokeWidth=3*u+"px"});
 document.querySelectorAll(".nb").forEach(p=>p.style.strokeWidth=u);document.querySelectorAll(".dep").forEach(p=>p.style.strokeWidth=2.2*u);
 document.querySelectorAll(".dl").forEach(t=>{t.setAttribute("x",t.dataset.x);t.setAttribute("y",t.dataset.y);t.style.fontSize=26*u+"px";t.style.display=u>1.2?"":"none"});
 onSet.forEach(f=>f(u))}
 const onSet=[];let rdU=-1;
-function zoom(f,cx=vb.x+vb.w/2,cy=vb.y+vb.h/2){cancelAnimationFrame(anim);const w=Math.min(1800,Math.max(25,vb.w*f)),r=w/vb.w;vb={x:cx-(cx-vb.x)*r,y:cy-(cy-vb.y)*r,w,h:vb.h*r};set()}
+function viewBB(f){const m=Math.max(vb.w,vb.h)*f;return[vb.x-m,vb.y-m,vb.x+vb.w+m,vb.y+vb.h+m]}
+const bbIn=(g,V)=>{const b=g._bb||(g._bb=g.dataset.bb.split(",").map(Number));return b[2]>V[0]&&b[0]<V[2]&&b[3]>V[1]&&b[1]<V[3]};
+const ptIn=(g,V)=>{const x=+g.dataset.x,y=+g.dataset.y;return x>V[0]&&x<V[2]&&y>V[1]&&y<V[3]};
+/* cullKids : garde en mémoire tous les éléments du calque (L._all) et n'attache à la page que ceux qui passent le test */
+function cullKids(L,test){if(!L)return false;if(!L._all)L._all=[...L.children];const vis=test?L._all.filter(test):[],pv=L._vis||[];if(vis.length===pv.length&&vis.every((g,i)=>g===pv[i])&&L.children.length===vis.length)return false;L._vis=vis;L.replaceChildren(...vis);return true}
+function bbSvg(cs){let a=1e9,b=1e9,c=-1e9,d=-1e9;for(const C of cs)for(const q of C){const[x,y]=P(q[0],q[1]);if(x<a)a=x;if(y<b)b=y;if(x>c)c=x;if(y>d)d=y}return[a,b,c,d].map(v=>Math.round(v*10)/10).join(",")}
+function zoom(f,cx=vb.x+vb.w/2,cy=vb.y+vb.h/2,live){cancelAnimationFrame(anim);const w=Math.min(1800,Math.max(25,vb.w*f)),r=w/vb.w;vb={x:cx-(cx-vb.x)*r,y:cy-(cy-vb.y)*r,w,h:vb.h*r};live?fast():set()}
 const home=()=>PLAN?domFrame(PLAN):frame(-10,-10,1010,H+10);
 function domFrame(d){const[x0,y1]=P(d.bbox[0],d.bbox[1]),[x1,y0]=P(d.bbox[2],d.bbox[3]);return frame(x0-4,y0-4,x1+4,y1+4)}
 function fit(){const L=S.filter(vis);if(!(va||dp)||!L.length)return flyTo(home());
 const pts=L.map(s=>P(s[2],s[1])),xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]);flyTo(frame(Math.min(...xs)-60,Math.min(...ys)-60,Math.max(...xs)+120,Math.max(...ys)+60))}
 function toSvg(cx,cy){const r=rect(),s=vb.w/r.w;return[vb.x+(cx-r.l)*s,vb.y+(cy-r.t)*s]}
 $("zi").onclick=()=>zoom(.6);$("zo").onclick=()=>zoom(1.6);$("z0").onclick=()=>{closeSheet();if(Z2){leaveZ2();return}flyTo(home())};$("bAll").onclick=()=>{closeSheet();leaveZ2()};
-svg.addEventListener("wheel",e=>{e.preventDefault();const[x,y]=toSvg(e.clientX,e.clientY);zoom(e.deltaY<0?.85:1.18,x,y)},{passive:false});
+svg.addEventListener("wheel",e=>{e.preventDefault();const[x,y]=toSvg(e.clientX,e.clientY);zoom(e.deltaY<0?.85:1.18,x,y,true);commitSoon(200)},{passive:false});
 const pt=new Map();let moved=0,pd=0,dg=null,dpos=null;
 svg.addEventListener("pointerdown",e=>{cancelAnimationFrame(anim);dg=e.target.closest&&e.target.closest(".st,.mi,.vi,.pk,.rk,.rf,.so,.co,.sv,.fk,.fsm");if(!dg&&LV("ra"))for(const[dx,dy]of[[0,-7],[7,0],[0,7],[-7,0],[0,-13],[13,0],[0,13],[-13,0]]){const el=document.elementFromPoint(e.clientX+dx,e.clientY+dy);if(el&&el.classList&&el.classList.contains("rk")){dg=el;break}}dpos=[e.clientX,e.clientY];try{svg.setPointerCapture(e.pointerId)}catch(_){}pt.set(e.pointerId,[e.clientX,e.clientY]);if(pt.size===1)moved=0;if(pt.size===2){const[a,b]=[...pt.values()];pd=Math.hypot(a[0]-b[0],a[1]-b[1])}});
 svg.addEventListener("pointermove",e=>{if(!pt.has(e.pointerId))return;const o=pt.get(e.pointerId),n=[e.clientX,e.clientY];
-if(pt.size===1){const s=vb.w/rect().w,dx=n[0]-o[0],dy=n[1]-o[1];moved+=Math.abs(dx)+Math.abs(dy);vb.x-=dx*s;vb.y-=dy*s;set()}
+if(pt.size===1){const s=vb.w/rect().w,dx=n[0]-o[0],dy=n[1]-o[1];moved+=Math.abs(dx)+Math.abs(dy);vb.x-=dx*s;vb.y-=dy*s;fast()}
 pt.set(e.pointerId,n);
-if(pt.size===2){const[a,b]=[...pt.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pd&&d){const[x,y]=toSvg((a[0]+b[0])/2,(a[1]+b[1])/2);zoom(pd/d,x,y)}pd=d;moved=99}});
-const up=e=>{pt.delete(e.pointerId);if(pt.size<2)pd=0};
+if(pt.size===2){const[a,b]=[...pt.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pd&&d){const[x,y]=toSvg((a[0]+b[0])/2,(a[1]+b[1])/2);zoom(pd/d,x,y,true)}pd=d;moved=99}});
+const up=e=>{pt.delete(e.pointerId);if(pt.size<2)pd=0;if(!pt.size&&fastOn)set()};
 svg.addEventListener("pointerup",e=>{if(moved<8&&pt.size===1){if(adding&&dpos){const[x,y]=toSvg(...dpos);startAdd(...UNP(x,y))}else if(dg)tapItem(dg);else if(sheetOpen())closeSheet()}up(e)});
 svg.addEventListener("pointercancel",up);
 svg.addEventListener("keydown",e=>{const g=e.target.closest(".st,.mi");if(g&&(e.key==="Enter"||e.key===" ")){e.preventDefault();tapItem(g)}});
@@ -1184,9 +1196,12 @@ let HDS=[],hdP=null,hdOK=false;
 lazyDone.hd=()=>{HDS=[window.RELIEF_HD,...(window.RELIEF_HD_FINE||[])].filter(Boolean);hdP=null;hdLoad().then(()=>{if(hdOK){draw2dHD();if(three&&!three.zone){three.mkTerr();three.dirty=1}}})};
 const imgOf=src=>new Promise(ok=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>ok(null);i.src=src});
 async function prepHD(t){if(t.ok)return;const im=await Promise.all([imgOf(t.ombre),imgOf(t.alt),imgOf(t.pente)]);if(im.some(i=>!i))return;
- const c=document.createElement("canvas");c.width=t.w;c.height=t.h;const x=c.getContext("2d",{willReadFrequently:true}),ch=[];
- for(const i of im){x.clearRect(0,0,t.w,t.h);x.drawImage(i,0,0,t.w,t.h);const d=x.getImageData(0,0,t.w,t.h).data,a=new Uint8Array(t.w*t.h);for(let k=0;k<a.length;k++)a[k]=d[4*k];ch.push(a)}
+ await Promise.all(im.map(i=>i.decode?i.decode().catch(()=>{}):0));
+ const c=document.createElement("canvas");c.width=t.w;c.height=t.h;const x=c.getContext("2d",{willReadFrequently:true}),ch=[],B=256;
+ for(const i of im){x.clearRect(0,0,t.w,t.h);x.drawImage(i,0,0,t.w,t.h);await pause();const a=new Uint8Array(t.w*t.h);
+  for(let j=0;j<t.h;j+=B){const hh=Math.min(B,t.h-j),d=x.getImageData(0,j,t.w,hh).data,o=j*t.w;for(let k=0,n=t.w*hh;k<n;k++)a[o+k]=d[4*k];await pause()}ch.push(a)}
  [t.sh,t.al,t.sl]=ch;t.ok=1}
+const pause=()=>new Promise(r=>setTimeout(r,0));
 function hdLoad(){return hdP||(hdP=Promise.all(HDS.map(prepHD)).then(()=>{hdOK=HDS.length>0&&HDS.every(t=>t.ok)}))}
 const DARK=()=>matchMedia("(prefers-color-scheme:dark)").matches;
 /* table des couleurs : altitude (pas de 20 m) × pente (degrés) */
@@ -1196,18 +1211,22 @@ function hdLUT(){const L=new Uint8Array(256*91*3),lerp=(st,h)=>{let i=0;while(i<
  for(let a=0;a<256;a++){const h=a*20,c0=lerp(saison==="ete"?ETE:HIV,h),snowy=saison==="ete"?h>2950:h>SNOW;
   for(let sl=0;sl<91;sl++){const t=Math.max(0,Math.min(1,(sl-(snowy?40:33))/14))*(h>900||snowy?1:.5),R=snowy?SNOWR:ROCK,k=3*(a*91+sl);for(let j=0;j<3;j++)L[k+j]=c0[j]+(R[j]-c0[j])*t}}
  return L}
-function hdCanvas(t,for3d){const{w,h}=t,c=document.createElement("canvas");c.width=w;c.height=h;const x=c.getContext("2d"),im=x.createImageData(w,h),d=im.data,L=hdLUT(),dk=!for3d&&DARK(),fe=(t!==HDS[0]||t.zone)&&!for3d?40:0;
+function hdCanvas(t,for3d){const g=hdCanvasG(t,for3d);let r=g.next();while(!r.done)r=g.next();return r.value}
+async function hdCanvasA(t){const g=hdCanvasG(t,false);let r=g.next();while(!r.done){await pause();r=g.next()}return r.value}
+function*hdCanvasG(t,for3d){const{w,h}=t,c=document.createElement("canvas");c.width=w;c.height=h;const x=c.getContext("2d"),im=x.createImageData(w,h),d=im.data,L=hdLUT(),dk=!for3d&&DARK(),fe=(t!==HDS[0]||t.zone)&&!for3d?40:0;
  const m=for3d?depMask(t,w,h,Math.max(2,w/400)):null,fade=[184,193,204];
- for(let k=0,n=w*h;k<n;k++){const q=3*(t.al[k]*91+Math.min(90,t.sl[k])),s=t.sh[k]/255,f=.18+1.17*s,p=4*k;let r=L[q]*f,g=L[q+1]*f,b=L[q+2]*(f+(1-f)*.18);
+ for(let k=0,n=w*h;k<n;k++){if(k%262144===0&&k)yield;const q=3*(t.al[k]*91+Math.min(90,t.sl[k])),s=t.sh[k]/255,f=.18+1.17*s,p=4*k;let r=L[q]*f,g=L[q+1]*f,b=L[q+2]*(f+(1-f)*.18);
   if(m){const v=(1-m[k])*.62,lum=(r+g+b)/3;r+=(lum*.5+fade[0]*.5-r)*v;g+=(lum*.5+fade[1]*.5-g)*v;b+=(lum*.5+fade[2]*.5-b)*v}
   if(dk){r*=.58;g*=.6;b*=.66}d[p]=r;d[p+1]=g;d[p+2]=b;d[p+3]=255}
  if(fe)for(let j=0;j<h;j++)for(let i=0;i<w;i++){const e=Math.min(i,j,w-1-i,h-1-j);if(e<fe)d[4*(j*w+i)+3]=255*e/fe}
  x.putImageData(im,0,0);return c}
 const blobURL=(c,type)=>new Promise(ok=>c.toBlob(b=>ok(b?URL.createObjectURL(b):c.toDataURL()),type,.9));
 let hdURLs=[],hdGen=0;
-async function draw2dHD(){const gen=++hdGen,urls=await Promise.all(HDS.map((t,i)=>blobURL(hdCanvas(t,false),i?"image/png":"image/jpeg")));if(gen!==hdGen){urls.forEach(u=>URL.revokeObjectURL(u));return}
+/* masque des départements appliqué une fois dans l'image (au lieu d'un masque SVG recalculé à chaque redessin) */
+function bakeMask(c,t){const[x0,y0]=P(t.lon0,t.lat0),[x1,y1]=P(t.lon1,t.lat1),x=c.getContext("2d"),sx=c.width/(x1-x0),sy=c.height/(y1-y0);x.save();x.globalCompositeOperation="source-atop";x.globalAlpha=.71;x.fillStyle=DARK()?"#08121c":"#dde5ec";x.setTransform(sx,0,0,sy,-x0*sx,-y0*sy);const p=new Path2D(`M${x0-10} ${y0-10}H${x1+10}V${y1+10}H${x0-10}Z`);Object.values(DEPS).forEach(o=>p.addPath(new Path2D(o.d)));x.fill(p,"evenodd");x.restore();return c}
+async function draw2dHD(){const gen=++hdGen,urls=[];for(const[i,t]of HDS.entries()){const c=await hdCanvasA(t);await pause();urls.push(await blobURL(bakeMask(c,t),i?"image/png":"image/jpeg"))}if(gen!==hdGen){urls.forEach(u=>URL.revokeObjectURL(u));return}
  const im=(t,u)=>{const[x0,y0]=P(t.lon0,t.lat0),[x1,y1]=P(t.lon1,t.lat1);return`<image href="${u}" x="${x0}" y="${y0}" width="${x1-x0}" height="${y1-y0}" preserveAspectRatio="none"/>`};
- $("L-re").innerHTML=`<defs><mask id="mdep" maskUnits="userSpaceOnUse" x="-500" y="-500" width="2000" height="2100"><rect x="-500" y="-500" width="2000" height="2100" fill="#4a4a4a"/>${Object.values(DEPS).map(o=>`<path d="${o.d}" fill="#fff"/>`).join("")}</mask></defs><g mask="url(#mdep)">${HDS.map((t,i)=>im(t,urls[i])).join("")}</g>`;
+ $("L-re").innerHTML=`<g>${HDS.map((t,i)=>im(t,urls[i])).join("")}</g>`;
  hdURLs.forEach(u=>u.startsWith("blob:")&&URL.revokeObjectURL(u));hdURLs=urls;document.body.classList.add("hd")}
 matchMedia("(prefers-color-scheme:dark)").addEventListener("change",()=>{if(hdOK)draw2dHD()});
 /* textures 3D (taille puissance de 2 pour les téléphones) */
@@ -1378,7 +1397,8 @@ if(lays.st)S.forEach((s,i)=>{if(!vis(s))return;const[x,z]=P(s[2],s[1]),c=C[s[4]]
 if(lays.mi)mine.forEach((m,i)=>{const[x,z]=P(m.lo,m.la),s=mkSprite({dot:m.c,text:m.n,r:12});add(s,yAt(m.lo,m.la)+1.4,x,z,{k:"m",i,pr:4})});
 mark3d()}
 function mark3d(){if(!three)return;const{hl}=three;hl.visible=!!cur;if(cur){const[lo,la]=where(cur.k,cur.i),[x,z]=P(lo,la);hl.position.set(x,yAt(lo,la)+1.3,z)}three.dirty=1}
-function clearPk(){pSel=null;rSel=null;document.querySelectorAll("#L-ra .sel").forEach(g=>g.classList.remove("sel"));document.querySelectorAll("#L-pi .sel").forEach(g=>g.classList.remove("sel"))}
+function pkAll(){const L=$("L-pi");return L._all||[...L.children]}
+function clearPk(){pSel=null;rSel=null;document.querySelectorAll("#L-ra .sel").forEach(g=>g.classList.remove("sel"));pkAll().forEach(d=>d.querySelectorAll(".sel").forEach(g=>g.classList.remove("sel")))}
 /* ===== plans des pistes (un fichier pistes-*.js par domaine) ===== */
 const DOMS=window.DOMAINES||[];
 /* mode « Plan des pistes » : ?plan=<id> dans l'adresse, ou fichier plan-<id>.html autonome (window.PLAN_MODE) */
@@ -1393,22 +1413,23 @@ DOMS.forEach(d=>{d.pistes.forEach(p=>p.c=dec(p[5]));d.remontees.forEach(r=>r.c=d
 const km=m=>m>=1000?(m/1000).toLocaleString("fr-FR",{maximumFractionDigits:1})+" km":Math.round(m/10)*10+" m";
 let pSel=null;
 function drawPisteNames(){const best=new Map();DOMS.forEach(d=>d.pistes.forEach(p=>{if(!p[0]||p[2]==="c")return;const k=p[0]+"|"+p[2];if(!best.has(k)||best.get(k)[3]<p[3])best.set(k,p)}));
-$("L-pn").innerHTML=[...best.values()].map(p=>{const c=p.c,i=Math.floor((c.length-1)/2),a=P(...c[i]),b=P(...c[Math.min(c.length-1,i+1)]),m=c.length>2?a:[(a[0]+b[0])/2,(a[1]+b[1])/2];let ang=Math.atan2(b[1]-a[1],b[0]-a[0])*180/Math.PI;if(ang>90)ang-=180;if(ang<-90)ang+=180;
+$("L-pn")._all=null;$("L-pn")._vis=null;$("L-pn").innerHTML=[...best.values()].map(p=>{const c=p.c,i=Math.floor((c.length-1)/2),a=P(...c[i]),b=P(...c[Math.min(c.length-1,i+1)]),m=c.length>2?a:[(a[0]+b[0])/2,(a[1]+b[1])/2];let ang=Math.atan2(b[1]-a[1],b[0]-a[0])*180/Math.PI;if(ang>90)ang-=180;if(ang<-90)ang+=180;
 return`<text class="pn" style="fill:${PC[p[2]]}" data-x="${m[0]}" data-y="${m[1]}" data-a="${ang.toFixed(0)}" dy="-4">${esc(p[0])}</text>`}).join("")}
 const PEAKS=SOM.map(([n,la,lo,al])=>[n,al,lo,la,1]);
 lazyDone.sommets=()=>{if(PEAKS.osm)return;PEAKS.osm=1;window.SOMMETS_OSM.forEach(([n,al,lo,la])=>{const[x,y]=P(lo,la);if(!SOM.some(q=>{const[a,b]=P(q[2],q[1]);return Math.hypot(a-x,b-y)<(q[0]===n?40:4)}))PEAKS.push([n,al,lo,la,0])});drawSommets();soU=-1;set();if(three)build3d()};
-function drawSommets(){$("L-so").innerHTML=PEAKS.map(([n,al,lo,la,maj],i)=>{const[x,y]=P(lo,la);return`<g class="so" data-i="${i}" data-m="${maj}" data-x="${x}" data-y="${y}" data-al="${al}"><circle class="hc" r="9"/><path d="M0,-6L5.5,4H-5.5Z"/><text x="8" y="4">${esc(n)} ${al.toLocaleString("fr-FR")} m</text></g>`}).join("")}
-onSet.push(u=>{const pn=$("L-pn");if(pn.style.display!=="none"){const v=u<.06;pn.style.visibility=v?"":"hidden";if(v)pn.querySelectorAll(".pn").forEach(t=>t.setAttribute("transform",`translate(${t.dataset.x},${t.dataset.y}) rotate(${t.dataset.a}) scale(${u})`))}
-if(u!==soU){soU=u;$("L-so").querySelectorAll(".so").forEach(g=>{const a=+g.dataset.al,m=g.dataset.m==="1";g.setAttribute("transform",`translate(${g.dataset.x},${g.dataset.y}) scale(${u})`);g.style.display=(m?(a>3900||u<.9&&a>2900||u<.5):(a>3500&&u<.4||a>3000&&u<.2||a>2400&&u<.1||u<.05))?"":"none"})}});let soU=-1;
+function drawSommets(){const L=$("L-so");L._all=null;L._vis=null;L.innerHTML=PEAKS.map(([n,al,lo,la,maj],i)=>{const[x,y]=P(lo,la);return`<g class="so" data-i="${i}" data-m="${maj}" data-x="${x}" data-y="${y}" data-al="${al}"><circle class="hc" r="9"/><path d="M0,-6L5.5,4H-5.5Z"/><text x="8" y="4">${esc(n)} ${al.toLocaleString("fr-FR")} m</text></g>`}).join("")}
+onSet.push(u=>{const pn=$("L-pn");if(pn.style.display!=="none"){const v=u<.06;cullKids(pn,v?(V=>g=>ptIn(g,V))(viewBB(.3)):null);if(v)pn.querySelectorAll(".pn").forEach(t=>t.setAttribute("transform",`translate(${t.dataset.x},${t.dataset.y}) rotate(${t.dataset.a}) scale(${u})`))}
+{soU=u;const L=$("L-so"),V=viewBB(.25);cullKids(L,LV("so")?g=>{const a=+g.dataset.al,m=g.dataset.m==="1";return(m?(a>3900||u<.9&&a>2900||u<.5):(a>3500&&u<.4||a>3000&&u<.2||a>2400&&u<.1||u<.05))&&ptIn(g,V)}:null);
+ for(const g of L.children)if(g._u!==u){g._u=u;g.setAttribute("transform",`translate(${g.dataset.x},${g.dataset.y}) scale(${u})`)}}});let soU=-1;
 tapHandlers.so=g=>{const[n,al,lo,la]=PEAKS[+g.dataset.i];cur={k:"pt",i:[lo,la]};openSheet(`<svg class="i" style="color:#7a5c3e"><use href="#ic-peak"/></svg>${esc(n)}`,"Sommet · Savoie",[["Altitude",al.toLocaleString("fr-FR")+" m"]],[],false);$("capx").hidden=false;$("capx").textContent="Données OpenStreetMap.";set();if(three)mark3d()};
-function drawPistes(){const ord={c:0,h:1,v:2,b:3,r:4,n:5};
-$("L-pi").innerHTML=DOMS.map((d,di)=>`<g class="dom"><path class="pcase" d="${d.pistes.map(p=>pth(p.c)).join("")}"/>${d.pistes.map((p,i)=>[p,i]).sort((a,b)=>ord[a[0][2]]-ord[b[0][2]]).map(([p,i])=>`<g class="pk pk-${p[2]}" data-d="${di}" data-t="p" data-i="${i}"><path class="ph" d="${pth(p.c)}"/><path class="pv" d="${pth(p.c)}"/></g>`).join("")}
+function drawPistes(){const ord={c:0,h:1,v:2,b:3,r:4,n:5};const L0=$("L-pi");L0._all=null;L0._vis=null;
+L0.innerHTML=DOMS.map((d,di)=>`<g class="dom" data-bb="${bbSvg([[[d.bbox[0],d.bbox[1]],[d.bbox[2],d.bbox[3]]]])}"><path class="pcase" d="${d.pistes.map(p=>pth(p.c)).join("")}"/>${d.pistes.map((p,i)=>[p,i]).sort((a,b)=>ord[a[0][2]]-ord[b[0][2]]).map(([p,i])=>`<g class="pk pk-${p[2]}" data-d="${di}" data-t="p" data-i="${i}"><path class="ph" d="${pth(p.c)}"/><path class="pv" d="${pth(p.c)}"/></g>`).join("")}
 ${d.remontees.map((r,i)=>{const m=r.c[Math.floor(r.c.length/2)],a=r.c[0],b=r.c[r.c.length-1],[x,y]=P(...(r.c.length>2?m:[(a[0]+b[0])/2,(a[1]+b[1])/2])),[ax,ay]=P(...a),[bx,by]=P(...b),k=LICO[r[1]]?r[1]:"tk";
  return`<g class="pk lf" data-d="${di}" data-t="r" data-i="${i}" data-k="${k}"><path class="ph" d="${pth(r.c)}"/><path class="lv lv-${k}" d="${pth(r.c)}"/><circle class="lend sc" data-x="${ax}" data-y="${ay}" r="2.6"/><circle class="lend sc" data-x="${bx}" data-y="${by}" r="2.6"/><g class="lb sc" data-x="${x}" data-y="${y}"><rect x="-10" y="-10" width="20" height="20" rx="5"/><path transform="translate(-7.5,-7.5) scale(.625)" d="${LICO[k]}"/>${r[0]?`<text x="13" y="4">${esc(r[0])}</text>`:""}</g></g>`}).join("")}</g>`).join("")}
 const pstyle=document.createElement("style");document.head.appendChild(pstyle);
 let pW=-1,pU=-1;onSet.push(u=>{if(!DOMS.length)return;const w=Math.round(Math.max(1.8,Math.min(3.6,.5/u))*2)/2;
 if(w!==pW){pW=w;pstyle.textContent=`#map .pv{stroke-width:${w}px}#map .pcase{stroke-width:${w+2.6}px}#map .pk-h .pv,#map .pk-c .pv{stroke-dasharray:4 4}#map .pk.sel .pv,#map .pk.sel .lv{stroke-width:${w+3}px;filter:drop-shadow(0 0 3px var(--acc))}`}
-const L=$("L-pi"),z=u<.06?"2":u<.17?"1":"0";if(L.dataset.z!==z)L.dataset.z=z;L.querySelectorAll(".dom").forEach(g=>g.style.visibility=u>.8?"hidden":"");
+const L=$("L-pi"),z=u<.06?"2":u<.17?"1":"0";if(L.dataset.z!==z)L.dataset.z=z;if(cullKids(L,LV("pi")&&u<=.8?(V=>g=>bbIn(g,V))(viewBB(.4)):null))pU=-1;
 if(u!==pU&&z!=="0"){pU=u;L.querySelectorAll(".sc").forEach(g=>g.setAttribute("transform",`translate(${g.dataset.x},${g.dataset.y}) scale(${u})`))}
 const inView=DOMS.some(d=>{const[x0,y1]=P(d.bbox[0],d.bbox[1]),[x1,y0]=P(d.bbox[2],d.bbox[3]);return x1>vb.x&&x0<vb.x+vb.w&&y1>vb.y&&y0<vb.y+vb.h})&&u<.35;
 legendVis(LV("pi")&&(inView||is3d)||LV("ra")&&(u<.35||is3d));$("vfbar").hidden=!(LV("pi")&&(inView||is3d&&PLAN))});
@@ -1423,7 +1444,7 @@ function pisteIdx(){const di=DOMS.indexOf(PLAN),seen=new Set(),o=[];PLAN.pistes.
 let PLAN3=null;function mkPlan3(){if(!PLAN||!FINE.length)return null;const b=PLAN.bbox,grids=FINE.filter(f=>f.lon1>b[0]&&f.lon0<b[2]&&f.lat0>b[1]&&f.lat1<b[3]);if(!grids.length)return null;
  const lo0=Math.min(...grids.map(f=>f.lon0)),lo1=Math.max(...grids.map(f=>f.lon1)),la0=Math.max(...grids.map(f=>f.lat0)),la1=Math.min(...grids.map(f=>f.lat1)),[x0,z0]=P(lo0,la0),[x1,z1]=P(lo1,la1);return{grids,x0,x1,z0,z1,bbox:PLAN.bbox}}
 function goPiste(di,t,i){const d=DOMS[di],c=(t==="p"?d.pistes:d.remontees)[i].c,m=c[Math.floor(c.length/2)],[x,y]=P(...m);setTab("map");selPiste(di,t,i);if(is3d&&three)focus3d(x,y);else flyTo(around(x,y,Math.min(vb.w,22)))}
-function selPiste(di,t,i){cur={k:"pk",i:0};pSel={di,t,i};document.querySelectorAll("#L-pi .sel").forEach(g=>g.classList.remove("sel"));const g=document.querySelector(`#L-pi .pk[data-d="${di}"][data-t="${t}"][data-i="${i}"]`);g&&g.classList.add("sel");pisteInfo(di,t,i);if(three)mark3d()}
+function selPiste(di,t,i){cur={k:"pk",i:0};pSel={di,t,i};pkAll().forEach(d=>d.querySelectorAll(".sel").forEach(g=>g.classList.remove("sel")));const D_=pkAll()[di],g=D_&&D_.querySelector(`.pk[data-t="${t}"][data-i="${i}"]`);g&&g.classList.add("sel");pisteInfo(di,t,i);if(three)mark3d()}
 tapHandlers.pk=g=>selPiste(+g.dataset.d,g.dataset.t,+g.dataset.i);
 const domOf=name=>DOMS.find(d=>d.stations.includes(name));
 function planDom(d){if(saison!=="hiver")setSaison("hiver");if(!lays.pi){lays.pi=1;applyLays()}closeSheet();setTab("map");const[x0,y1]=P(d.bbox[0],d.bbox[1]),[x1,y0]=P(d.bbox[2],d.bbox[3]);
@@ -1533,10 +1554,11 @@ const fsS=f=>[f.nom,f.lat,f.lon,"","f",f.alt?`${f.alt[0]}–${f.alt[1]} m`:"",f.
 const fkm=v=>v.toLocaleString("fr-FR",{maximumFractionDigits:v<10?1:0});
 function fondOn(){if(saison!=="hiver")setSaison("hiver");if(!lays.fd){lays.fd=1;applyLays()}need("fond")}
 function drawFond(){const R_=window.FOND_RUNS||[];R_.forEach(r=>r.c||(r.c=dec(r[5])));const ord={"?":0,v:1,b:2,r:3,n:4};
- $("L-fd").innerHTML=`<g class="fruns">${R_.map((r,j)=>[r,j]).sort((a,b)=>ord[a[0][2]]-ord[b[0][2]]).map(([r,j])=>`<g class="fk" data-r="${j}"><path class="ph" d="${pth(r.c)}"/><path class="fv" style="stroke:${FC[r[2]]||FC["?"]}" d="${pth(r.c)}"/></g>`).join("")}</g>`
+ const bySite=new Map();R_.forEach((r,j)=>{if(!bySite.has(r[0]))bySite.set(r[0],[]);bySite.get(r[0]).push([r,j])});
+ $("L-fd").innerHTML=`<g class="fruns">${[...bySite.values()].map(L=>`<g class="fsite" data-bb="${bbSvg(L.map(([r])=>r.c))}">${L.sort((a,b)=>ord[a[0][2]]-ord[b[0][2]]).map(([r,j])=>`<g class="fk" data-r="${j}"><path class="ph" d="${pth(r.c)}"/><path class="fv" style="stroke:${FC[r[2]]||FC["?"]}" d="${pth(r.c)}"/></g>`).join("")}</g>`).join("")}</g>`
  +FS.map(f=>{const[x,y]=P(f.lon,f.lat);return`<g class="fsm" data-f="${f.id}" data-x="${x}" data-y="${y}" data-k="${f.km}"><circle r="7"/><text class="fsk" text-anchor="middle" y="3">F</text><text class="fsn" x="10" y="4">${esc(f.nom)}</text></g>`}).join("");fU=-1;set()}
 lazyDone.fond=()=>{drawFond();applyLays();if(three)build3d()};
-let fU=-1;onSet.push(u=>{const L=$("L-fd");if(!L||L.style.display==="none"||u===fU)return;fU=u;const g=L.querySelector(".fruns");if(g)g.style.visibility=u>.8?"hidden":"";
+let fU=-1;onSet.push(u=>{const L=$("L-fd");if(!L||L.style.display==="none")return;const g=L.querySelector(".fruns");if(g)cullKids(g,u<=.8?(V=>s=>bbIn(s,V))(viewBB(.4)):null);if(u===fU)return;fU=u;
  L.querySelectorAll(".fsm").forEach(m=>{m.setAttribute("transform",`translate(${m.dataset.x},${m.dataset.y}) scale(${u})`);const k=+m.dataset.k;m.style.display=u<.5||k>=20&&u<1.3||k>=45?"":"none";m.querySelector(".fsn").style.display=u<.35||k>=30&&u<.9?"":"none"})});
 tapHandlers.fsm=g=>nav({v:"fond",f:g.dataset.f,from:"carte"});
 tapHandlers.fk=g=>{const r=FOND_RUNS[+g.dataset.r],f=FSI[r[0]];document.querySelectorAll("#L-fd .fk.sel").forEach(x=>x.classList.remove("sel"));g.classList.add("sel");cur={k:"pt",i:r.c[Math.floor(r.c.length/2)]};
@@ -1575,9 +1597,10 @@ const PLAN_OFF={
  "3vallees":{site:"les3vallees.com",l:[["Plan des pistes","https://www.les3vallees.com/en/guide/the-world-s-largest-ski-area/ski-area-map"]]}};
 /* plan officiel : liens choisis (PLAN_OFF), sinon plan fourni par SkiRadar pour la station, sinon celui de son domaine, sinon le site de la station */
 const hostOf=u=>{try{return new URL(u).hostname.replace(/^www\./,"")}catch(_){return""}};
+const fmt=p=>/\.pdf($|\?)/i.test(p.pdf)||p.f==="pdf"?"pdf":/\.(jpe?g|png|webp)($|\?)/i.test(p.pdf)||p.f==="image"?"image":"";
 const mo=o=>o?` · ${(o/1048576).toLocaleString("fr-FR",{maximumFractionDigits:1})} Mo`:"";
-function offLinks(d,n){const o=d&&PLAN_OFF[d.id],e=srOf(n);if(o)return{l:[...o.l.map(([a,u])=>[a,u,o.site]),...(e&&e.pl&&e.pl.pdf?[[`Plan ${n} (PDF)`,e.pl.pdf,hostOf(e.pl.pdf)+mo(e.pl.o)]]:[])]};
- if(!e)return null;const plL=(p,dom)=>[...(p.pg?[[dom?`Plan du domaine ${dom}`:"Plan des pistes",p.pg,hostOf(p.pg)]]:[]),...(p.pdf?[[(dom?`Plan du domaine ${dom}`:"Plan des pistes")+" (PDF)",p.pdf,hostOf(p.pdf)+(p.f==="pdf"||/\.pdf/i.test(p.pdf)?mo(p.o):"")]]:[])];
+function offLinks(d,n){const o=d&&PLAN_OFF[d.id],e=srOf(n);if(o)return{l:[...o.l.map(([a,u])=>[a,u,o.site]),...(e&&e.pl&&e.pl.pdf?[[`Plan ${n}`+(fmt(e.pl)==="image"?" (image)":" (PDF)"),e.pl.pdf,hostOf(e.pl.pdf)+mo(e.pl.o)]]:[])]};
+ if(!e)return null;const plL=(p,dom)=>[...(p.pg?[[dom?`Plan du domaine ${dom}`:"Plan des pistes",p.pg,hostOf(p.pg)]]:[]),...(p.pdf?[[(dom?`Plan du domaine ${dom}`:"Plan des pistes")+(fmt(p)==="pdf"?" (PDF)":fmt(p)==="image"?" (image)":" (fichier)"),p.pdf,hostOf(p.pdf)+mo(p.o)]]:[])];
  if(e.pl)return{l:plL(e.pl)};const dp=SR&&SR.dp&&e.dm&&SR.dp[norm(e.dm)];if(dp)return{l:plL(dp,e.dm)};
  if(e.so)return{l:[["Site officiel de la station",e.so,hostOf(e.so)]],site:1};return null}
 const offBlock=(d,n)=>{const o=offLinks(d,n||(d&&d.stations[0]));if(!o||!o.l.length)return"";return`<section class="offp" aria-label="Plan officiel de la station"><h2>Plan officiel de la station</h2><p>${o.site?"Pas de lien direct vers le plan : il se trouve en général dans la rubrique « Plan des pistes » du site.":"Le plan dessiné par la station, à consulter sur son site."}</p>
@@ -1696,11 +1719,11 @@ const PCAT={"restaurant": ["Restaurants", "#c2410c"], "bar": ["Bars", "#7c3aed"]
 let poiOn=Object.assign(Object.fromEntries(Object.keys(PCAT).map(k=>[k,k==="restaurant"||k==="bar"?1:0])),store.get("savoie-poi",{}));
 const pic=k=>`<span class="pic" style="background:${PCAT[k][1]}"><svg class="i"><use href="#ic-p-${k}"/></svg></span>`;
 const POIS=[];DOMS.forEach((d,di)=>(d.poi||[]).forEach((q,i)=>{if(PCAT[q[0]])POIS.push({di,i,k:q[0],n:q[1],lo:q[2],la:q[3],x:q[4]||{}})}));
-function drawPoi(){$("L-sv").innerHTML=POIS.map((o,j)=>{const[x,y]=P(o.lo,o.la);return`<g class="sv sc2 sv-${o.k}" data-j="${j}" data-x="${x}" data-y="${y}"><rect x="-9" y="-9" width="18" height="18" rx="5" fill="${PCAT[o.k][1]}"/><use href="#ic-p-${o.k}" x="-7" y="-7" width="14" height="14"/></g>`}).join("");
+function drawPoi(){const L0=$("L-sv");L0._all=null;L0._vis=null;L0.innerHTML=POIS.map((o,j)=>{const[x,y]=P(o.lo,o.la);return`<g class="sv sc2 sv-${o.k}" data-j="${j}" data-x="${x}" data-y="${y}"><rect x="-9" y="-9" width="18" height="18" rx="5" fill="${PCAT[o.k][1]}"/><use href="#ic-p-${o.k}" x="-7" y="-7" width="14" height="14"/></g>`}).join("");
  $("poif").innerHTML=Object.entries(PCAT).filter(([k])=>POIS.some(o=>o.k===k)).map(([k,[n]])=>`<button data-k="${k}" aria-pressed="${!!poiOn[k]}">${pic(k)}${n}</button>`).join("");$("poif").hidden=!POIS.length;poiVis()}
-function poiVis(){document.querySelectorAll("#L-sv .sv").forEach(g=>g.style.display=poiOn[POIS[+g.dataset.j].k]?"":"none");store.set("savoie-poi",poiOn);svU=-1;set()}
+function poiVis(){store.set("savoie-poi",poiOn);svU=-1;$("L-sv")._vis=null;set()}
 $("poif").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const k=b.dataset.k;poiOn[k]=poiOn[k]?0:1;b.setAttribute("aria-pressed",!!poiOn[k]);for(const g in VFC)vf[g]=VFC[g].some(c=>poiOn[c])?1:0;store.set("savoie-vf",vf);drawVF();poiVis();if(three)build3d()});
-let svU=-1;onSet.push(u=>{const L=$("L-sv");if(L.style.display==="none")return;const v=u<.14;L.style.visibility=v?"":"hidden";if(v&&u!==svU){svU=u;L.querySelectorAll(".sc2").forEach(g=>g.setAttribute("transform",`translate(${g.dataset.x},${g.dataset.y}) scale(${u})`));declutter(u)}});
+let svU=-1;onSet.push(u=>{const L=$("L-sv"),v=u<.14&&LV("sv"),ch=cullKids(L,v?(V=>g=>poiOn[POIS[+g.dataset.j].k]&&ptIn(g,V))(viewBB(.3)):null);if(v&&(u!==svU||ch)){svU=u;L.querySelectorAll(".sc2").forEach(g=>g.setAttribute("transform",`translate(${g.dataset.x},${g.dataset.y}) scale(${u})`));declutter(u)}});
 /* tri de la vue domaine : puces en haut du plan, réglage de départ épuré */
 const VFC={rb:["restaurant","bar"],se:["toilettes","secours","forfaits","ecole_ski","location_ski","information","point_de_vue","abri"],pk:["parking"]};
 let vf=Object.assign({pi:1,lf:1,rb:1,se:0,pk:0},store.get("savoie-vf",{}));
@@ -1763,8 +1786,8 @@ function selR(t,i){rSel={t,i};cur={k:"rk",i:0};markR();
  $("capx").hidden=false;$("capx").textContent="Données OpenStreetMap. Vérifie l'état du sentier et la météo avant de partir.";set();if(three)mark3d()}
 tapHandlers.rk=g=>selR(g.dataset.t,+g.dataset.i);
 tapHandlers.co=g=>{const[n,e,lo,la]=RT.cols[+g.dataset.i];cur={k:"pt",i:[lo,la]};openSheet(`<span class="dot" style="background:#3b5b7a"></span>${esc(n)}`,"Col routier",[["Altitude",e?e.toLocaleString("fr-FR")+" m":"non renseignée"]],[],false);$("capx").hidden=false;$("capx").textContent="Données OpenStreetMap. Beaucoup de cols sont fermés l'hiver : vérifie avant de partir.";set();if(three)mark3d()};
-function drawRefuges(){$("L-rf").innerHTML=RD.ref.map((r,i)=>{const[x,y]=P(r[3],r[4]);return`<g class="rf rf-${r[2]}" data-i="${i}" data-x="${x}" data-y="${y}"><circle class="hc" r="10"/><path d="M-6.5,0.5L0,-6.5L6.5,0.5V6.5H-6.5Z"/><text x="10" y="4">${esc(r[0])}</text></g>`}).join("")}
-let rfU=-1;onSet.push(u=>{const L=$("L-rf");if(L.style.display==="none"||u===rfU)return;rfU=u;L.style.visibility=u<.3?"":"hidden";L.dataset.t=u<.09?"1":"0";
+function drawRefuges(){$("L-rf")._all=null;$("L-rf")._vis=null;$("L-rf").innerHTML=RD.ref.map((r,i)=>{const[x,y]=P(r[3],r[4]);return`<g class="rf rf-${r[2]}" data-i="${i}" data-x="${x}" data-y="${y}"><circle class="hc" r="10"/><path d="M-6.5,0.5L0,-6.5L6.5,0.5V6.5H-6.5Z"/><text x="10" y="4">${esc(r[0])}</text></g>`}).join("")}
+let rfU=-1;onSet.push(u=>{const L=$("L-rf");if(L.style.display==="none"||u===rfU)return;rfU=u;cullKids(L,u<.3?(V=>g=>ptIn(g,V))(viewBB(.3)):null);L.dataset.t=u<.09?"1":"0";
  if(u<.3)L.querySelectorAll(".rf").forEach(g=>g.setAttribute("transform",`translate(${g.dataset.x},${g.dataset.y}) scale(${u})`))});
 tapHandlers.rf=g=>{const r=RD.ref[+g.dataset.i];cur={k:"pt",i:[r[3],r[4]]};openSheet(`<svg class="i" style="color:#8a3b12"><use href="#ic-hut"/></svg>${esc(r[0])}`,`${r[2]==="g"?"Refuge":"Cabane non gardée"} · Savoie`,
  [["Type",r[2]==="g"?"Refuge (souvent gardé en saison)":"Cabane / abri non gardé"],["Altitude",r[1]?r[1].toLocaleString("fr-FR")+" m":"non renseignée"]],[],false);$("capx").hidden=false;$("capx").textContent="Données OpenStreetMap. Renseigne-toi sur l'ouverture et réserve avant de partir.";set();if(three)mark3d()};
