@@ -95,3 +95,11 @@
 - `sw.js` (site en https) : gros fichiers versionnés et `lib/` servis depuis la copie gardée puis mis à jour en arrière-plan ; le reste réseau d'abord. Changer `C` pour vider les anciennes copies.
 - `outils/plan.py` embarque les fichiers de `LAZY` juste après data.js dans `plan-<id>.html`.
 - Mesure (téléphone simulé, 4G 10 Mb/s, processeur ×4) : carte visible en 1,8 s (V1 : 12 s), relief 3,8 s, relief détaillé 10 s (surtout du calcul : piste d'amélioration).
+
+## Écran d'accueil (V1.1, chantier 2 fait : variante D)
+
+- `#home` (plein écran, au-dessus de tout) s'ouvre au lancement, sauf en mode plan (`PLAN`). Images dans `accueil/` : `savoie-aube.svg` (panorama du haut), `<id>-aube.svg` par domaine (cartes), `carte-nuit.jpg` (carte « La carte »).
+- Étiquettes de sommets placées en % sur le panorama (positions tirées du JSON de `outils/panorama.py`).
+- « Mes stations » = favoris (`montain-favoris`, noms de stations) : bouton « ☆ Garder dans mes stations » sur la fiche station (ajouté à `stationActs`), « Gérer » pour retirer (×), carte « Ajouter une station » (ouvre la liste). Sans favori : « À découvrir » = les 3 domaines (ouvre le plan des pistes).
+- Bouton maison dans l'en-tête (`#bHome`) ; bouton retour du téléphone = retour à l'accueil (`history.pushState` en quittant l'accueil). L'aide de première visite démarre seulement une fois l'accueil fermé (`startHelp`).
+- Sur grand écran : colonne de 520 px, panorama flouté en fond.

@@ -9,7 +9,7 @@
 <meta name="theme-color" content="#102a43">
 <title>Carte du ski – Savoie, Haute-Savoie, Isère</title>
 <meta name="claude:search" content="Carte interactive du ski en Savoie, Haute-Savoie et Isère : stations, plan des pistes, villes, routes, lacs et relief en 3D. On cherche une station ou une ville, on active les calques et on touche une station pour voir sa fiche.">
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;
 --bg:light-dark(#f3f6f9,#0b1622);--ink:light-dark(#0f1f2e,#e8eef4);--mute:light-dark(#55687a,#93a6b8);
@@ -142,6 +142,44 @@ select{font:inherit;font-size:16px;min-height:44px;border-radius:12px;padding:0 
 .attr{position:absolute;left:8px;bottom:6px;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--mute);background:color-mix(in srgb,var(--near) 80%,transparent);padding:1px 6px;border-radius:6px;z-index:5;max-width:calc(100% - 80px)}
 .prog{position:absolute;left:8px;bottom:30px;z-index:6;display:flex;align-items:center;gap:7px;font-size:13px;font-weight:600;color:var(--mute);background:color-mix(in srgb,var(--panel) 90%,transparent);border:1px solid var(--line);border-radius:999px;padding:3px 10px 3px 6px;box-shadow:0 2px 8px rgba(0,0,0,.1);pointer-events:none}
 .prog i{width:12px;height:12px;border-radius:50%;border:2px solid var(--line);border-top-color:var(--acc);animation:spin .8s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+/* ===== accueil « L'aube sur tes stations » (V1.1, variante D) ===== */
+#home{position:fixed;inset:0;z-index:200;background:#171d33;color:#fbf7f4;font:16px/1.4 Archivo,Barlow,system-ui,sans-serif;overflow-y:auto;overscroll-behavior:contain;color-scheme:dark}
+#home[hidden]{display:none}
+#home::before{content:"";position:fixed;inset:-40px;background:url(accueil/savoie-aube.svg) 50% 0/cover;filter:blur(22px) brightness(.5);pointer-events:none}
+.hm{z-index:1;box-shadow:0 0 60px rgba(0,0,0,.35);background:#171d33}
+.hm{position:relative;max-width:520px;margin:0 auto;padding-bottom:max(28px,env(safe-area-inset-bottom))}
+.hm-pano{position:relative;aspect-ratio:390/500;overflow:hidden}.hm-pano>img{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hm-top{position:absolute;left:16px;right:16px;top:max(16px,env(safe-area-inset-top));display:flex;align-items:center;justify-content:space-between;z-index:2}
+.hm-brand{font-weight:800;font-stretch:112%;font-size:20px;letter-spacing:-.01em}
+.hm-ico{width:44px;height:44px;border-radius:22px;border:1px solid rgba(251,247,244,.28);background:rgba(23,29,51,.35);color:#fbf7f4;display:grid;place-items:center}
+.hm-ico svg{width:20px;height:20px}
+.hm-pk{position:absolute;transform:translate(-50%,-100%);display:flex;flex-direction:column;align-items:center;text-align:center;pointer-events:none}
+.hm-pk b{font-weight:700;font-stretch:75%;font-size:11px;letter-spacing:.06em;text-transform:uppercase;line-height:1.1}
+.hm-pk small{font-size:10px;color:#f0c9c0;line-height:1.2}.hm-pk i{width:1px;height:18px;background:rgba(251,247,244,.7);margin-top:2px}
+.hm-body{position:relative;margin-top:-51.3%;padding:0 20px}
+.hm h1,.hm h2{font-family:Archivo,Barlow,system-ui,sans-serif;text-transform:none}.hm h1{margin:0;font-weight:800;font-stretch:112%;font-size:34px;line-height:1.02;letter-spacing:-.015em}
+.hm-sub{margin:8px 0 0;font-size:13px;color:#c9b3c4}
+.hm-sec{margin-top:26px}.hm-h{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.hm h2{margin:0;font-weight:700;font-size:20px}
+.hm-link{background:none;border:0;color:#ffc46b;font-weight:600;font-size:15px;min-height:40px;padding:0 4px}
+.hm-hint{margin:2px 0 0;font-size:13px;color:#c9b3c4}
+.hm-row{display:flex;gap:10px;margin:10px -20px 0;padding:2px 20px 6px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}.hm-row::-webkit-scrollbar{display:none}
+.hm-card{position:relative;flex:none;width:160px;border-radius:16px;overflow:hidden;background:rgba(251,247,244,.07);border:1px solid rgba(251,247,244,.14);color:#fbf7f4;text-align:left;padding:0;scroll-snap-align:start;font:inherit}
+.hm-card img{display:block;width:100%;height:78px;object-fit:cover;object-position:50% 30%}
+.hm-card div{padding:8px 12px 12px}.hm-card b{display:block;font-weight:700;font-stretch:105%;font-size:17px;line-height:1.15}.hm-card span{font-size:13px;color:#c9b3c4}
+.hm-card.add{display:grid;place-items:center;align-content:center;gap:6px;min-height:140px;border-style:dashed;color:#ffc46b;font-weight:600;font-size:15px;text-align:center;padding:12px}
+.hm-card.add svg{width:26px;height:26px}
+.hm-card .hm-x{position:absolute;right:6px;top:6px;width:30px;height:30px;border-radius:50%;background:#171d33;border:1px solid rgba(251,247,244,.4);color:#fbf7f4;display:none;place-items:center;font-size:18px;line-height:1}
+.hm-row.edit .hm-card .hm-x{display:grid}.hm-row.edit .hm-card:not(.add){animation:wig .3s ease-in-out}@keyframes wig{50%{transform:rotate(-1deg)}}
+.hm-map{margin-top:22px;width:100%;min-height:150px;border-radius:20px;overflow:hidden;display:flex;color:#fbf7f4;background:#222a48;border:1px solid rgba(251,247,244,.14);padding:0;text-align:left;font:inherit}
+.hm-map>div{flex:1;padding:16px;display:flex;flex-direction:column;justify-content:space-between;gap:12px}
+.hm-map b{color:#fbf7f4;display:block;font-weight:800;font-stretch:112%;font-size:22px;line-height:1.05}.hm-map span{font-size:13px;color:#c9b3c4}
+.hm-map em{align-self:flex-start;font-style:normal;min-height:40px;padding:0 16px;border-radius:20px;background:#ffc46b;color:#171d33;font-weight:700;display:flex;align-items:center}
+.hm-map img{width:132px;object-fit:cover;object-position:60% 60%;flex:none}
+#home button:focus-visible{outline:2px solid #ffc46b;outline-offset:2px}
+.ttl{display:flex;align-items:center;gap:6px;min-width:0}.hbtn{flex:none;width:40px;height:40px;margin-left:-8px;border:0;border-radius:50%;background:none;color:#fff;display:grid;place-items:center}.hbtn:hover{background:rgba(255,255,255,.1)}.hbtn svg{width:22px;height:22px}
+body.plan .hbtn{display:none}
+@media (prefers-reduced-motion:reduce){.hm-row.edit .hm-card{animation:none}}
 .load{position:absolute;inset:0;display:grid;place-items:center;color:var(--mute);pointer-events:none;z-index:4}
 .banner{position:absolute;left:12px;right:76px;top:12px;max-width:440px;background:var(--acc);color:var(--acc-ink);border-radius:14px;padding:8px 8px 8px 14px;font-weight:600;display:flex;align-items:center;gap:10px;z-index:13;box-shadow:var(--shadow)}
 .banner span{flex:1}.banner button{min-height:40px;border:0;border-radius:10px;background:var(--acc-ink);color:var(--acc);padding:0 12px;font-weight:600}
@@ -269,7 +307,8 @@ dialog input[type=text]{width:100%;font:inherit;font-size:16px;min-height:46px;p
 </svg>
 
 <header class="top">
- <h1>Le ski en Savoie<small>Savoie · Haute-Savoie · Isère</small></h1>
+ <div class="ttl"><button class="hbtn" id="bHome" aria-label="Revenir à l'accueil"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5M5.5 9.5V20h13V9.5M10 20v-5.5h4V20"/></svg></button>
+ <h1>Le ski en Savoie<small>Savoie · Haute-Savoie · Isère</small></h1></div>
  <div class="search" role="search">
   <svg class="i lo"><use href="#ic-search"/></svg>
   <input id="q" type="search" placeholder="Chercher une station ou une ville" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="sug" aria-autocomplete="list" aria-label="Chercher une station ou une ville">
@@ -346,6 +385,28 @@ dialog input[type=text]{width:100%;font:inherit;font-size:16px;min-height:46px;p
   </section>
  </div>
 </main>
+
+<div id="home" role="dialog" aria-modal="true" aria-label="Accueil" hidden>
+ <div class="hm">
+  <div class="hm-pano">
+   <img src="accueil/savoie-aube.svg" alt="Panorama des Alpes de Savoie à l'aube, du Mont Pourri à la Dent Parrachée">
+   <div class="hm-top"><span class="hm-brand">Montain.map</span><button class="hm-ico" id="hmQ" aria-label="Chercher une station"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></button></div>
+   <div class="hm-pk" style="left:33.41%;top:29.2%" aria-hidden="true"><b>Mont Pourri</b><small>3 779 m</small><i></i></div>
+   <div class="hm-pk" style="left:55.75%;top:29.1%" aria-hidden="true"><b>Grande Casse</b><small>3 855 m</small><i></i></div>
+   <div class="hm-pk" style="left:78.56%;top:29.4%" aria-hidden="true"><b>Dent Parrachée</b><small>3 697 m</small><i></i></div>
+  </div>
+  <div class="hm-body">
+   <h1>Où skies-tu aujourd'hui ?</h1>
+   <p class="hm-sub">Panorama calculé depuis le relief réel, des Bauges vers la Vanoise</p>
+   <section class="hm-sec" aria-labelledby="hmH">
+    <div class="hm-h"><h2 id="hmH">Mes stations</h2><button class="hm-link" id="hmEdit" hidden>Gérer</button></div>
+    <p class="hm-hint" id="hmHint"></p>
+    <div class="hm-row" id="hmRow"></div>
+   </section>
+   <button class="hm-map" id="hmMap"><div><span><b>La carte</b>Savoie, Haute-Savoie, Isère, en relief et en 3D</span><em>Ouvrir la carte</em></div><img src="accueil/carte-nuit.jpg" alt=""></button>
+  </div>
+ </div>
+</div>
 
 <nav class="tabs" role="tablist" aria-label="Navigation">
  <button role="tab" data-tab="map" aria-selected="true"><svg class="i"><use href="#ic-map"/></svg>Carte</button>
@@ -2011,6 +2072,34 @@ function planDom(d){if(saison!=="hiver")setSaison("hiver");if(!lays.pi){lays.pi=
 if(is3d&&three){const cx=(x0+x1)/2,cz=(y0+y1)/2;focus3d(cx,cz);const tw=three.tw,dir=tw.pb.clone().sub(tw.b).setLength(Math.max(x1-x0,y1-y0)*1.25);tw.pb=tw.b.clone().add(dir)}
 else flyTo(frame(x0-4,y0-4,x1+4,y1+4))}
 stationActs=i=>{const d=domOf(S[i][0]);return d?[[`<svg class="i"><use href="#ic-map"/></svg>Plan des pistes`,()=>planDom(d),"btn"],...(PLAN?[]:[[`<svg class="i"><use href="#ic-dl"/></svg>Plan seul, à garder sur le téléphone`,()=>{location.href="plan-"+d.id+".html"},"ghost"]])]:[]};
+/* ===== accueil : « Où skies-tu aujourd'hui ? » et mes stations (favoris) ===== */
+let favs=store.get("montain-favoris",[]);if(!Array.isArray(favs))favs=[];favs=favs.filter(n=>S.some(s=>s[0]===n));
+const isFav=n=>favs.includes(n);
+const PANO={"3vallees":1,"7laux":1,sybelles:1};
+const panoImg=(d,lo)=>d&&PANO[d.id]?`<img src="accueil/${d.id}-aube.svg" alt="" loading="lazy">`:`<img src="accueil/savoie-aube.svg" alt="" loading="lazy" style="object-position:${Math.round(Math.max(0,Math.min(100,(lo-5.6)/1.4*100)))}% 34%">`;
+const domKm=d=>Math.max(0,...S.filter(s=>d.stations.includes(s[0])).map(s=>+s[6]||0));
+function toggleFav(n){const on=!isFav(n);favs=on?[...favs,n]:favs.filter(x=>x!==n);store.set("montain-favoris",favs);drawHome();
+ if(cur&&cur.k==="s"&&S[cur.i][0]===n)$("cacts").replaceChildren(...actBtns(stationActs(cur.i)));if($("home").hidden)toast(on?`${n} est dans « Mes stations », sur l'accueil.`:`${n} est retirée de « Mes stations ».`,3500)}
+const actBtns=acts=>acts.map(([lab,fn,cls])=>{const b=document.createElement("button");b.className=cls||"ghost";b.innerHTML=lab;b.onclick=fn;return b});
+if(!PLAN){const base=stationActs;stationActs=i=>[...base(i),[isFav(S[i][0])?"★ Retirer de mes stations":"☆ Garder dans mes stations",()=>toggleFav(S[i][0]),"ghost"]]}
+let hmEdit=false;
+function drawHome(){const row=$("hmRow"),has=favs.length;$("hmEdit").hidden=!has;$("hmEdit").textContent=hmEdit?"Terminé":"Gérer";if(!has)hmEdit=false;row.classList.toggle("edit",hmEdit);
+ $("hmH").textContent=has?"Mes stations":"À découvrir";
+ $("hmHint").textContent=has?(hmEdit?"Touche × pour retirer une station.":""):"Les 3 domaines avec plan des pistes. Touche ☆ sur la fiche d'une station pour la garder ici.";$("hmHint").hidden=!$("hmHint").textContent;
+ row.innerHTML=has?favs.map(n=>{const i=S.findIndex(s=>s[0]===n),s=S[i],d=domOf(n);return`<button class="hm-card" data-i="${i}">${panoImg(d,s[2])}<div><b>${esc(n)}</b><span>≈ ${d?domKm(d):s[6]} km de pistes</span></div><span class="hm-x" data-x="${i}" aria-hidden="true">×</span></button>`}).join("")+`<button class="hm-card add" id="hmAdd"><svg class="i"><use href="#ic-plus"/></svg>Ajouter une station</button>`
+  :DOMS.map((d,di)=>`<button class="hm-card" data-d="${di}">${panoImg(d)}<div><b>${esc(d.nom)}</b><span>≈ ${domKm(d)} km de pistes</span></div></button>`).join("")}
+function openHome(){if(PLAN)return;drawHome();closeSheet();$("home").hidden=false;$("home").scrollTop=0;document.body.classList.add("athome")}
+function closeHome(push=true){if($("home").hidden)return;$("home").hidden=true;document.body.classList.remove("athome");hmEdit=false;try{if(push)history.pushState({carte:1},"")}catch(_){}
+ requestAnimationFrame(()=>{fitAspect();if(three)three.resize();startHelp()})}
+addEventListener("popstate",()=>{if(!PLAN&&$("home").hidden)openHome()});
+$("bHome").onclick=()=>{try{history.state&&history.state.carte?history.back():openHome()}catch(_){openHome()}};
+$("hmMap").onclick=()=>{closeHome();setTab("map")};
+$("hmQ").onclick=()=>{closeHome();$("q").focus()};
+$("hmEdit").onclick=()=>{hmEdit=!hmEdit;drawHome()};
+$("hmRow").addEventListener("click",e=>{const x=e.target.closest("[data-x]");if(x){toggleFav(S[+x.dataset.x][0]);return}
+ if(e.target.closest("#hmAdd")){closeHome();setTab("st");if(desk())$("q").focus();return}
+ const c=e.target.closest(".hm-card");if(!c)return;if(hmEdit){if(c.dataset.i!=null)toggleFav(S[+c.dataset.i][0]);return}closeHome();
+ if(c.dataset.d!=null)planDom(DOMS[+c.dataset.d]);else goTo("s",+c.dataset.i)});
 /* légende repliable */
 function legendVis(v){$("leg").hidden=!v;$("attr").textContent=v?"© contributeurs OpenStreetMap, OpenSkiMap · IGN · INSEE":"Contours IGN · Population INSEE · Données indicatives"}
 function fillLeg(){$("legb").innerHTML=saison==="ete"?`<span><i style="background:${RIC.r};height:5px;opacity:.6"></i>Randonnée balisée</span><span><i style="background:${RIC.v};height:5px;opacity:.6"></i>Itinéraire VTT</span>`+[[1,"Randonnée (T1)"],[2,"Montagne (T2)"],[3,"Montagne exigeante (T3)"],[4,"Alpin (T4 à T6)"]].map(([k,n])=>`<span><i class="dash" style="background:repeating-linear-gradient(90deg,${RDC[k]} 0 5px,transparent 5px 9px)"></i>${n}</span>`).join("")+`<span><b class="lt" style="background:#8a3b12">⌂</b>Refuge</span>`:["v","b","r","n"].map(k=>`<span><i style="background:${PC[k]}"></i>${PN[k][0].toUpperCase()+PN[k].slice(1)}</span>`).join("")+`<span><i class="dash"></i>Hors-piste, itinéraire</span>`+["ts","tc","tp","tk","tapis"].map(k=>`<span>${lti(k)}${LT[k][0]}</span>`).join("")}
@@ -2115,7 +2204,7 @@ if(pSel&&v==="ete"||rSel&&v==="hiver")closeSheet();fillLeg();draw2dRelief();appl
 document.querySelectorAll(".season button").forEach(b=>b.onclick=()=>setSaison(b.dataset.s));
 /* ===== aide de première visite (3 bulles) ===== */
 const HELP=[
- {t:`<svg class="i"><use href="#ic-hand"/></svg><span>Touche une station pour ouvrir sa fiche.</span>`,at:()=>{const i=S.findIndex(s=>s[0]==="Courchevel"),g=document.querySelector(`.st[data-i="${i}"] .pt`);if(!g||is3d)return null;const r=g.getBoundingClientRect();return{x:r.left+r.width/2,y:r.top+r.height/2,ping:1}}},
+ {t:`<svg class="i"><use href="#ic-hand"/></svg><span>Touche une station pour ouvrir sa fiche.</span>`,at:()=>{const i=S.findIndex(s=>s[0]==="Courchevel"),g=document.querySelector(`.st[data-i="${i}"] .pt`);if(!g||is3d)return null;const r=g.getBoundingClientRect(),B=$("box").getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;if(x<B.left+20||x>B.right-20||y<B.top+20||y>B.bottom-20)return null;return{x,y,ping:1}}},
  {t:`<svg class="i"><use href="#ic-pinch"/></svg><span>Pince avec deux doigts pour zoomer. Sur ordinateur, utilise la molette ou les boutons + et −.</span>`,at:()=>null},
  {t:`<svg class="i"><use href="#ic-layers"/></svg><span>Active ou masque les calques ici : pistes, routes, lacs, relief…</span>`,at:()=>{const r=$("bLay").getBoundingClientRect();return{x:r.left+r.width/2,y:r.bottom}}}];
 let hs=0;
@@ -2140,7 +2229,8 @@ new ResizeObserver(()=>fitAspect()).observe(svg);
 /* puis, une fois la carte affichée : relief, sommets, routes, (sentiers en été), relief détaillé */
 requestAnimationFrame(()=>setTimeout(async()=>{for(const k of["relief","sommets","routes",...(saison==="ete"&&!PLAN?["rando"]:[]),"hd"])await need(k)},60));
 vb=home();fitAspect();vb=home();set();setTab(desk()?"map":"map");
-if(!store.get("savoie-aide-vue",0))setTimeout(()=>{if(tab!=="map")return;hs=0;$("help").hidden=false;helpStep()},500);
+function startHelp(){if(!store.get("savoie-aide-vue",0)&&$("home").hidden&&$("help").hidden)setTimeout(()=>{if(tab!=="map"||!$("home").hidden)return;hs=0;$("help").hidden=false;helpStep()},500)}
+if(!PLAN)openHome();else startHelp();
 window.APP={P,UNP,H,S,elevAt,yAt:(lo,la)=>yAt(lo,la),hooks3d,mkSprite,ribbon,drapePts,flatMat,build3d,closeSheet,lays,applyLays,set,onSet,tapHandlers,openSheet,goTo,around,flyTo,frame,setTab,stationActs:null,get three(){return three}};
 }
 </script>
