@@ -22,7 +22,7 @@
 ## Interface (chantier 1)
 
 - En-tête : titre + recherche (stations, villes, mes points, domaines) avec suggestions.
-- Sous 900 px : barre d'onglets en bas (Carte / Stations / Mes points) ; `#side` passe en plein écran. Au-dessus : `#side` est une colonne à gauche.
+- (V1.1) L'ancienne barre Carte / Stations / Mes points et le panneau `#side` (liste « 73 stations ») sont masqués : une seule barre `nav.hbar` (Accueil · Favoris · Explorer · Carte) partout, « Mes points » est dans l'écran Favoris.
 - Bouton « Calques » : interrupteurs `st pi vi au ro la mi re` (sauvegardés sous `savoie-lays`). Bouton 2D/3D. Fiches en panneau bas (`openSheet`), fermées en glissant. Aide en 3 bulles à la première visite (`savoie-aide-vue`).
 
 ## Plans des pistes (chantier 2)
@@ -75,3 +75,99 @@
 - Les chiffres des stations (altitudes, km) sont approximatifs et marqués « ≈ ».
 - Les tracés routiers viennent d'OpenStreetMap (routes-osm.js), simplifiés à ~20 m.
 - Tester en 390×780 et 1366×820, en clair et en sombre, sans erreur console, avant de livrer.
+
+## Version 1.1 (déc. 2026) : choix validés par Fi
+
+- Périmètre : ski uniquement (été / randonnée mis de côté, juste chargés à la demande).
+- Chantiers : 1) chargement progressif des calques + cache ; 2) écran d'accueil ; 3) vue station « plan des pistes » (vue de face depuis la vallée, esprit plans papier Courchevel / 3 Vallées, sans les copier) + noms des sommets ; 4) état des pistes en direct.
+- **Accueil : variante D « L'aube sur tes stations »** (maquettes : artifact « Montain.map – Accueil, 3 variantes », page Série 2). Fi a rejeté le style appli standard : ambiance immersive.
+  - Haut : panorama des crêtes de Savoie à l'aube, calculé depuis le relief réel (couches de crêtes, de la nuit au rose), sommets nommés comme une table d'orientation (MAJUSCULES étroites + altitude, trait vertical).
+  - Titre « Où skies-tu aujourd'hui ? », puis « Mes stations » (cartes avec le panorama propre à chaque station), puis carte « La carte » (relief aux couleurs de l'aube) qui ouvre la carte.
+  - Palette accueil : nuit #171d33, nuit 2 #222a48, mauve texte #c9b3c4, rose #f0c9c0, neige #fbf7f4, or #ffc46b (texte #171d33 dessus). Police Archivo (axe largeur : 112–115 % titres, 75 % étiquettes de sommets).
+- Panoramas : `outils/panorama.py` (tuiles terrarium z11, rendu « voxel », lignes de crête par tranche de distance) puis `outils/panorama_affiche.py` (SVG en couches, palettes `aube` et `jour`, ~20 Ko). Vues : savoie, 3vallees, 7laux, sybelles.
+- État des pistes : API SkiRadar (https://api.skiradar.fr/api/v1/geo-feed?niche=montagne, gratuite, CORS ouvert, 30 req/min, attribution « skiradar.fr »). Donne des COMPTEURS par station (`neige.pistesOuvertes/pistesTotal`, `remonteesOuvertes/Total`, par couleur, `releveLe`), pas l'état piste par piste. Le détail par piste vient des bulletins Lumiplan (non ouverts).
+
+## Chargement progressif (V1.1, chantier 1 fait)
+
+- Au démarrage, seuls `data.js` et les `pistes-*.js` (≈ 230 Ko) sont chargés : la carte s'affiche tout de suite. Ensuite, un par un : `relief.js`, `sommets-savoie.js`, `routes-osm.js`, `relief-hd.js` ; `rando-savoie.js` seulement en été (`setSaison`).
+- Code : `LAZY` (fichier, variable globale, nom affiché), `need(k)` (promesse, une seule fois), `lazyDone[k]` (redessine les calques concernés). Pastille `#prog` en bas à gauche pendant le chargement ; interrupteurs de calques « chargement… » (`swState`). La 3D attend `relief` + `hd`.
+- `DV` (version des données) est ajouté aux adresses (`relief.js?v=1.1`) : **l'augmenter quand un gros fichier de données change**.
+- `sommets-savoie.js` (`window.SOMMETS_OSM`) : sommets OSM sortis de rando-savoie.js (écrit par `outils/rando.py`).
+- `sw.js` (site en https) : gros fichiers versionnés et `lib/` servis depuis la copie gardée puis mis à jour en arrière-plan ; le reste réseau d'abord. Changer `C` pour vider les anciennes copies.
+- `outils/plan.py` embarque les fichiers de `LAZY` juste après data.js dans `plan-<id>.html`.
+- Mesure (téléphone simulé, 4G 10 Mb/s, processeur ×4) : carte visible en 1,8 s (V1 : 12 s), relief 3,8 s, relief détaillé 10 s (surtout du calcul : piste d'amélioration).
+
+## Écran d'accueil (V1.1, chantier 2 fait : variante D)
+
+- `#home` (plein écran, au-dessus de tout) s'ouvre au lancement, sauf en mode plan (`PLAN`). Images dans `accueil/` : `savoie-aube.svg` (panorama du haut), `<id>-aube.svg` par domaine (cartes), `carte-nuit.jpg` (carte « La carte »).
+- Étiquettes de sommets placées en % sur le panorama (positions tirées du JSON de `outils/panorama.py`).
+- « Mes favoris » (`montain-favoris`, noms de stations ; anciennement « Mes stations ») : bouton « ☆ Garder dans mes favoris » sur la fiche station (ajouté à `stationActs`), « Gérer » pour retirer (×), carte « Ajouter une station » (ouvre la liste). Sans favori : « À découvrir » = les 3 domaines (ouvre le menu du domaine).
+- Bouton maison dans l'en-tête (`#bHome`) ; bouton retour du téléphone = retour à l'accueil (`history.pushState` en quittant l'accueil). L'aide de première visite démarre seulement une fois l'accueil fermé (`startHelp`).
+- Sur grand écran : colonne de 520 px, panorama flouté en fond.
+
+## Navigation et état des pistes (V1.1, déc. 2026)
+
+- Fi a gardé l'accueil D et voulu une barre en bas : **Accueil · Favoris · Explorer · Carte** (`nav.hbar`, boutons `data-go`). Maquettes : artifact « Montain.map – Accueil », page Série 3.
+- Écrans dans `#home` (`.hv`) : `hvHome`, `hvFav` (favoris + état du jour), `hvExp` (recherche, filtres 73/74/38, domaines avec plan, liste par massif), `hvDom` (menu d'un domaine : « Voir le plan » 2D / 3D / « Plan illustré · Bientôt », stations du domaine triées par taille), `hvSta` (fiche : boutons « Plan centré ici » / « En 3D », bloc « Aujourd'hui » avec barres par couleur, neige, heure du relevé, forfait).
+- Toucher une station ou un domaine ouvre son menu, plus la carte. Routeur `showV({v:home|fav|exp|dom|sta|carte})`, historique du navigateur (`pushState`, bouton retour du téléphone).
+- SkiRadar : `srLoad()` lit `SR_URL&limit=1000` (sinon l'API ne renvoie que 200 stations sur 315), cache `montain-etat` (15 min). Correspondance par nom normalisé (`norm`) + `SR_ALIAS` (« Les 7 Laux » → « Prapoutel »). Sans chiffre : « pas de relevé », jamais de chiffre inventé. Mention « skiradar.fr » obligatoire.
+
+## 3D par zone et interface unique (V1.1, déc. 2026)
+
+- Fi : la 3D ouverte depuis une station ou un domaine ne doit charger que cette zone, pas toutes les Alpes.
+- `zones/<id>.js` (`window.ZONES[id]` = `{nom, grid, hd}`) : grille ~80 m + relief détaillé ~30 m. Un fichier par domaine avec plan (repris de relief.js / relief-hd.js) et par station hors domaine (carré de rayon 4 à 9 km selon les km de pistes). Fabriqués par `TUILES=<cache> python3 outils/zones.py [noms…]` ; nom de fichier = `slug()` du nom de station (même règle en Python et en JS).
+- `go3d(on, zid)` : avec une zone, charge seulement three.js + `zones/<id>.js` (7 Laux 2,3 s, Aussois 1,8 s en 4G simulée), `ZONE`, `PLAN3` (avec `tex` et `bbox`). Sans zone : toutes les Alpes comme avant. `kill3d()` remplace la scène quand on change de zone. Depuis la carte 2D, `autoZone()` choisit la station sélectionnée ou la plus proche si on est zoomé (vb.w ≤ 160).
+- Les gros fichiers (relief, routes, relief-hd) ne se chargent plus au lancement : `startLazy()` quand la carte 2D s'ouvre (pas pendant les menus ni la 3D d'une zone). En mode plan : tout de suite.
+- Routeur des menus renommé `nav()` (il entrait en conflit avec `showV(i)`, la fiche d'une ville). `goTo(k,i,1)` : depuis un menu, pas d'ancienne fiche et zoom serré.
+- Habillage nuit / or (palette de l'accueil, titres Archivo) sur l'en-tête « Montain.map », les boutons de la carte, les fiches et les menus (variables CSS redéfinies sur ces éléments).
+
+## Plan illustré (V1.1, chantier 3, déc. 2026)
+
+- Fi a validé la maquette des 7 Laux : montagne vue de face « d'avion », esprit plans papier (sans copier les plans officiels). Fi a demandé que rien ne soit caché derrière la crête : vue plongeante (`plongee=33`, `cap=170`), 100 % des pistes visibles.
+- `outils/plan_illustre.py <id> <osm.json>` (tuiles terrarium z11/z13/z14 dans `TUILES`, extrait OSM : lieux, sommets, eau, forêts, routes, bâtiments) écrit `plans/<id>-illustre.jpg`, `.json` et `.js` (`window.ILLU_DATA[id]`, lu par l'appli même ouverte par double-clic). Affiche la part de pistes visibles : viser 100 %.
+- `illustre.js` (chargé à la demande) : `Illu.open(id,{nom,sous,etat,onBack,on2d,on3d})`, déplacement / zoom / pincement, pistes et remontées en SVG, étiquettes sans chevauchement (villages hors écran épinglés au bord avec une flèche), fiche d'une piste ou remontée. Classes préfixées (`ichip`, `isheet`, `ikv`…) pour ne pas hériter des styles de l'appli.
+- Appli : `ILLU=["7laux"]` ; routeur `nav({v:"illu",d})` ; bouton or « Plan des pistes » dans le menu du domaine et sur la fiche station, puis « Vue du dessus » (ancienne 2D) et « En 3D ». Le sélecteur Illustré / 2D / 3D du plan mène aux autres vues ; retour = menu précédent.
+- Ajouter un domaine : extraire l'OSM de la zone, ajouter sa vue dans `VUES` de plan_illustre.py, lancer l'outil, ajouter l'id dans `ILLU`.
+- Rubrique « Plan officiel de la station » (`PLAN_OFF`, `offBlock`) sur la fiche station et le menu du domaine : liens vers la page du plan sur le site de la station (nouvel onglet). Fi voulait afficher les plans officiels téléchargeables : on ne les copie pas (droits des stations), on y renvoie. Pour les intégrer un jour, il faudra l'accord écrit de la station.
+- Plan officiel de toutes les stations (`offLinks`) : `PLAN_OFF` (7 Laux, Sybelles, 3 Vallées) + PDF SkiRadar de la station ; sinon `planPistes` SkiRadar de la station (page + PDF avec son poids), sinon celui d'une autre station du même domaine SkiRadar (`SR.dp`, « Plan du domaine … »), sinon le site officiel (`siteOfficiel`). Cache SkiRadar versionné (`SR.v=2`).
+
+## 2D par zone et points utiles des 3 Vallées (déc. 2026)
+
+- Fi : depuis une station, la 2D chargeait toutes les Alpes (lent). Maintenant « Vue du dessus » / « Plan centré ici » ouvre `nav({v:"carte",z:<id>})` → `zone2d(id)` : seulement `zones/<id>.js` (relief de la zone, `HDS=[z.hd]`), `sommets` et `routes`. Dézoom limité à la zone (`Z2.bbox`, ×1,15). Bouton « Voir toute la carte » (`#bAll`, ou ⤢) → `leaveZ2()` charge la carte complète. La barre « Carte » ouvre toujours la carte complète. Revenir de la 3D d'une zone en 2D reste dans la zone.
+- `avail("re")` vrai dès que `hdOK` (relief de zone sans relief.js).
+- Points utiles des 3 Vallées : `outils/poi_osm.py <savoie.osm.pbf> lon0,lat0,lon1,lat1 <sortie.json>` (extrait download.openstreetmap.fr), puis gardés à moins de 200 m des pistes/remontées (400 m pour les services). 509 points dont 225 restaurants. Avant, le filtre « Restos & bars » ne montrait rien sur les 3 Vallées faute de données.
+
+## Enneigement, météo et webcams sur la fiche station (déc. 2026)
+
+- Fi veut des données venues d'API, comme SkiRadar. Blocs `meteoBlocks(i)` + `fillMeteo(i)` dans `hvSta` :
+  - **Enneigement** : hauteurs bas / haut déclarées par la station (SkiRadar `neige.basCm/hautCm`, source ANMSM). Sinon, estimation Open-Meteo (`snow_depth`) marquée « ≈ » et « estimation, pas une mesure ».
+  - **Météo** : API Open-Meteo (gratuite, sans clé, CORS), deux points (altitude basse et haute de la station, `altsOf`), conditions actuelles + 4 jours (temps, min/max, neige fraîche). Cache `montain-meteo` 30 min. Inaccessible depuis l'environnement cloud : testée avec une réponse simulée.
+  - **Bulletin d'avalanche** : lien Météo-France. L'API officielle (DonneesPubliquesBRA, portail-api.meteofrance.fr) demande une clé.
+  - **Webcams** : images en direct via l'API Windy Webcams v3 (`WINDY_KEY`, clé gratuite de Fi limitée au domaine github.io ; `fillWebcams(i)` : webcams à moins de 8 km, 6 max ; liens d'image valables 10 min, cache 8 min ; chaque image renvoie vers windy.com, obligatoire). Hors github.io (page d'essai Claude, double-clic), seulement le lien vers la page webcams officielle (`WEBCAMS`). Test : `window.WC_FORCE=1`.
+- data.gouv.fr était inaccessible depuis l'environnement (tunnel coupé) le 14/12.
+
+## Ski de fond (V1.1, déc. 2026)
+
+- Fi a demandé les domaines de ski de fond, séparés de l'alpin dans le menu : Explorer a un sélecteur **Ski alpin | Ski de fond** (`expK`), la liste fond est classée par département puis par km.
+- `outils/fond.py <ski_areas.geojson> <extraits .osm.pbf 73, 74, 38>` : domaines OpenSkiMap avec l'activité « nordic » (lieux FR-73/74/38), tracés OSM `piste:type=nordic` (noms des relations `route=piste`), rattachés au domaine qui les contient ou au plus proche (< 7 km). Couleurs comme pistes.py (novice verte, easy bleue, intermediate rouge, advanced noire). Écrit `fond-sites.js` (`FOND_SITES`, 59 domaines ≥ 3 km, chargé au démarrage, 20 Ko) et `fond.js` (`FOND_RUNS`, 2 557 tracés, 290 Ko, `LAZY.fond`, chargé en hiver avec la carte). Domaines sans nom : « Ski de fond de <commune> ».
+- `zones/fond-<id>.js` : relief 2D/3D de chaque domaine (`TUILES=… python3 outils/zones.py --fond`).
+- Appli : calque `fd` « Ski de fond » (hiver) : tracés en tirets couleur de difficulté (bleu-vert #0e7490 si inconnue), pastilles « F » des domaines ; toucher un tracé = fiche (couleur, longueur, technique) ; en 3D, traits en tirets et noms des domaines. Écran `hvFond` (`nav({v:"fond",f:id})`) : km par couleur, plus longs itinéraires, enneigement / météo / webcams (`fsS(f)` = fausse station pour `fillMeteo`/`fillWebcams`), site du domaine, station alpine voisine. Boutons « Voir les pistes » (2D de la zone) et « En 3D ». Fiche station alpine : bloc « Ski de fond à proximité » (`fondNear`, domaines dont `st` = la station).
+- Pas d'état d'ouverture des pistes de fond (pas de données ouvertes). En mode plan (`plan-<id>.html`), le calque fond est masqué.
+
+## Appli installable (PWA, déc. 2026)
+
+- Fi veut installer l'appli sur son téléphone avec une icône. `manifest.webmanifest` (nom « Montain.map », plein écran, nuit #171d33) + `icones/` (icône dessinée par script : nuit, soleil or, crêtes mauve et nuit, piste or ; versions « masquées » avec marge pour Android, `apple-touch-icon.png` 180 px, `favicon-32.png`).
+- Carte « Installer Montain.map » sur l'accueil (`#inst`) : Android / ordinateur = fenêtre d'installation du navigateur (`beforeinstallprompt`) ; iPhone = marche à suivre Safari (Partager → Sur l'écran d'accueil). Masquée si déjà installée, hors https ou « plus tard » (7 jours, `montain-install-plus-tard`).
+- `sw.js` (cache `montain-map-v1.1b`) garde dès l'installation les fichiers de base (`BASE`) : l'appli s'ouvre sans réseau.
+- APK : sur Android, Chrome fabrique lui-même une vraie appli (WebAPK) quand on installe. Un fichier .apk à part se fait avec PWABuilder (pwabuilder.com, à partir de l'adresse du site) ; non faisable depuis l'environnement cloud (outils Android non accessibles).
+- `outils/plan.py` retire le manifeste et l'icône de l'appli dans les plans seuls (ils ont les leurs).
+- Captures d'écran du manifeste (`icones/captures/`, 780×1688) : accueil, plan illustré, fiche fond. PWABuilder : 0 erreur.
+
+## Fluidité de la carte 2D (déc. 2026, priorité de Fi)
+
+- Mesure de départ (téléphone simulé, processeur ×4) : 37 000 éléments dans la page, gestes à ~9 images/s, blocages jusqu'à 1,3 s, bascule d'un calque 0,4–0,5 s.
+- Gestes : pendant un glisser, un pincement, la molette ou une animation (`flyTo`), on déplace l'image déjà dessinée (`fast()` : transformation CSS sur `#map`) ; le vrai dessin (`set()`) se fait une fois à la fin. `rect()` est mis en cache (ResizeObserver) : plus de recalcul de mise en page à chaque mouvement.
+- Un calque masqué ou hors écran ne doit PAS rester dans la page (même en `display:none` il coûte) : `cullKids(L,test)` garde tous les éléments en mémoire (`L._all`) et n'attache que ceux qui passent le test (à l'écran + zoom). Utilisé pour pistes (par domaine), ski de fond (par domaine nordique, `.fsite` + `data-bb`), sommets, points utiles, noms de pistes, cols, refuges. Un calque coupé dans « Calques » sort de la page (`L._off`). Tout constructeur qui refait `innerHTML` doit remettre `L._all=null`.
+- Routes : un seul tracé par catégorie (au, rn, ro) au lieu d'un tracé par tronçon.
+- Relief : masque des départements appliqué dans l'image (`bakeMask`) au lieu d'un masque SVG ; calcul des couleurs (`hdCanvasA`) et lecture des images (`prepHD`) découpés en petits morceaux avec des pauses.
+- Résultat : ~3 500 éléments en vue d'ensemble, gestes à 60 images/s, redessin 50 ms, bascule de calque < 120 ms, plus long blocage au chargement ~0,37 s.
