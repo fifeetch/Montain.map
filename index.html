@@ -575,6 +575,7 @@ body:not(.athome) .hbar{max-width:none;justify-content:center}body:not(.athome) 
 <script src="pistes-7laux.js"></script>
 <script src="pistes-sybelles.js"></script>
 <script src="pistes-paradiski.js"></script>
+<script src="pistes-tignes.js"></script>
 <script src="fond-sites.js"></script>
 <script>
 {
@@ -1356,7 +1357,7 @@ function drawFondV(id){const f=FSI[id];if(!f)return nav({v:"home"},false);const[
  ${st>=0&&st!==false?`<div class="acts"><button data-i="${st}">Station de ski alpin voisine : ${esc(f.st)}</button></div>`:""}
  <p class="srnote">≈ chiffres approximatifs.</p></div>`}
 /* plan illustré (vue de face, façon plan papier) : illustre.js + plans/<id>-illustre.* */
-const ILLU=["7laux","paradiski"];
+const ILLU=["7laux","paradiski","tignes"];
 /* plans officiels : on n'en copie aucun (ils appartiennent aux stations), on ouvre leur page sur le site de la station */
 const PLAN_OFF={
  "7laux":{site:"les7laux.com",l:[["Plan des pistes","https://www.les7laux.com/winter/downhill-skiing-nordic-skiing-other-winter-sports/ski/trail-map/"]]},

@@ -1,0 +1,16 @@
+{
+ "name": "Plan des pistes – Tignes – Val d'Isère",
+ "short_name": "Tignes – Val d'Isère",
+ "start_url": "plan-tignes.html",
+ "display": "standalone",
+ "background_color": "#102a43",
+ "theme_color": "#102a43",
+ "icons": [
+  {
+   "src": "icone-plan.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any maskable"
+  }
+ ]
+}

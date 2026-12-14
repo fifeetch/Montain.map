@@ -3,9 +3,9 @@
    - gros fichiers de données versionnés (relief.js?v=…, routes, sentiers…) et three.js : copie gardée servie tout de suite,
      mise à jour en arrière-plan ;
    - le reste (pages, data.js, pistes) : réseau d'abord (2,5 s au plus si une copie existe), sinon copie gardée. */
-const C="montain-map-v1.1f";
+const C="montain-map-v1.1g";
 /* appli installée : les fichiers de base sont gardés dès l'installation, pour s'ouvrir même sans réseau */
-const BASE=["./","index.html","data.js","pistes-3vallees.js","pistes-7laux.js","pistes-sybelles.js","pistes-paradiski.js","fond-sites.js","manifest.webmanifest",
+const BASE=["./","index.html","data.js","pistes-3vallees.js","pistes-7laux.js","pistes-sybelles.js","pistes-paradiski.js","pistes-tignes.js","fond-sites.js","manifest.webmanifest",
  "icones/icone-192.png","icones/icone-512.png","icones/apple-touch-icon.png","icones/favicon-32.png",
  "accueil/savoie-aube.svg","accueil/3vallees-aube.svg","accueil/7laux-aube.svg","accueil/sybelles-aube.svg","accueil/carte-nuit.jpg"];
 self.addEventListener("install",e=>e.waitUntil(caches.open(C).then(c=>Promise.all(BASE.map(u=>c.add(u).catch(()=>{})))).then(()=>self.skipWaiting())));

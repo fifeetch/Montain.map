@@ -18,6 +18,10 @@ import relief_hd as R
 VUES = {
  '7laux': dict(cible=(6.03, 45.262), cap=170, dist=8800, cible_y=0.55, plongee=33, fov=44, vex=1.35,
                coeur=(5.96, 6.10, 45.30, 45.215), proche=(5.86, 6.20, 45.36, 45.13), loin=(5.70, 6.60, 45.50, 44.95), soleil=(80, 30)),
+ 'tignes': dict(cible=(6.955, 45.455), cap=220, dist=20000, cible_y=0.55, plongee=45, fov=50, vex=1.3, brume=15000, flou_foret=1.0, pas=0.4,
+               coeur=(6.85, 7.08, 45.52, 45.40), proche=(6.70, 7.20, 45.60, 45.32), loin=(6.40, 7.50, 45.85, 45.05), soleil=(80, 30),
+               lieux=['Tignes le Lac', 'le Lavachet', 'Val Claret', 'Tignes 1800', 'les Boisses', 'Tignes les Brevières', 'La Daille', "Val-d'Isère", 'Le Fornet'],
+               lieux_plus=[('Tignes le Lac', 'village', 6.90759, 45.46973), ('le Lavachet', 'hamlet', 6.91342, 45.47084), ('Val Claret', 'hamlet', 6.9015, 45.4555)]),
  'paradiski': dict(cible=(6.75, 45.548), cap=155, dist=24000, cible_y=0.55, plongee=38, fov=52, vex=1.3, brume=21000, flou_foret=1.0, pas=0.3,
                lieux=['Arc 1600', 'Arc 1800', 'Arc 1950', 'Arc 2000', 'Bourg-Saint-Maurice', 'Villaroger', 'Peisey-Nancroix', 'Plan Peisey', 'Vallandry',
                       'Montchavin', 'Les Coches', 'Plagne Montalbert', 'Plagne 1800', 'Plagne Centre', 'Aime 2000', 'Plagne Villages', 'Plagne Soleil',
@@ -145,6 +149,7 @@ def main():
     SS = float(os.environ.get('SS', '1.5')); W = int(W0 * SS)   # calcul en plus grand puis réduction (lissage des crêtes)
     v = dict(VUES[did], **json.loads(os.environ.get('VUE', '{}'))); Hh = int(W * 2 / 3)   # VUE='{"cap":170}' pour essayer
     nom, PIST, LIFT = lire_domaine(did)
+    osm['place'] = osm['place'] + [list(p) for p in v.get('lieux_plus', [])]   # lieux absents d'OSM en tant que « place » (ex. Val Claret)
     global FLOU_FORET; FLOU_FORET = v.get('flou_foret', 0.6)
     global DOM_BBOX; DOM_BBOX = json.loads(re.search(r'bbox:(\[[^\]]*\])', open(f'pistes-{did}.js', encoding='utf-8').read()).group(1))
     core = Mosaique(14, v['coeur'], 2.2); near = Mosaique(13, v['proche'], 2.0); far = Mosaique(11, v['loin'], 0.9)
