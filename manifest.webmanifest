@@ -63,5 +63,27 @@
    "form_factor": "narrow",
    "label": "Fiche d'un domaine de ski de fond"
   }
- ]
+ ],
+ "share_target": {
+  "action": "./partage-plan",
+  "method": "POST",
+  "enctype": "multipart/form-data",
+  "params": {
+   "title": "title",
+   "text": "text",
+   "url": "url",
+   "files": [
+    {
+     "name": "plan",
+     "accept": [
+      "application/pdf",
+      ".pdf",
+      "image/jpeg",
+      "image/png",
+      "image/webp"
+     ]
+    }
+   ]
+  }
+ }
 }

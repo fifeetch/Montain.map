@@ -3,7 +3,7 @@
    - gros fichiers de données versionnés (relief.js?v=…, routes, sentiers…) et three.js : copie gardée servie tout de suite,
      mise à jour en arrière-plan ;
    - le reste (pages, data.js, pistes) : réseau d'abord (2,5 s au plus si une copie existe), sinon copie gardée. */
-const C="montain-map-v1.1g";
+const C="montain-map-v1.1h";
 /* appli installée : les fichiers de base sont gardés dès l'installation, pour s'ouvrir même sans réseau */
 const BASE=["./","index.html","data.js","pistes-3vallees.js","pistes-7laux.js","pistes-sybelles.js","pistes-paradiski.js","pistes-tignes.js","fond-sites.js","manifest.webmanifest",
  "icones/icone-192.png","icones/icone-512.png","icones/apple-touch-icon.png","icones/favicon-32.png",
@@ -14,7 +14,12 @@ const put=(req,r)=>{if(r&&r.ok){const c=r.clone();caches.open(C).then(k=>k.put(r
 /* plans officiels gardés sur le téléphone par l'utilisateur (cache « montain-plans », rempli par index.html) :
    une image de plan venant du site d'une station est servie depuis cette copie quand elle existe (lecture sans réseau) */
 const PL="montain-plans";
-self.addEventListener("fetch",e=>{const req=e.request,u=new URL(req.url);if(req.method!=="GET")return;
+/* « Partager → Montain.map » (share_target du manifeste) : le plan reçu est rangé, puis l'appli s'ouvre et le garde hors ligne */
+self.addEventListener("fetch",e=>{const req=e.request,u=new URL(req.url);
+ if(req.method==="POST"&&u.origin===location.origin&&u.pathname.endsWith("/partage-plan")){e.respondWith((async()=>{
+  try{const fd=await req.formData(),f=fd.getAll("plan").find(x=>x&&x.size);if(f){const c=await caches.open("montain-partage");await c.put("partage-plan",new Response(f,{headers:{"content-type":f.type||"application/octet-stream","x-nom":encodeURIComponent(f.name||"plan")}}))}}catch(_){}
+  return Response.redirect("./?partage=plan",303)})());return}
+ if(req.method!=="GET")return;
  if(u.origin!==location.origin){if(req.destination==="image")e.respondWith(caches.open(PL).then(c=>c.match(req.url)).then(hit=>hit||fetch(req)).catch(()=>fetch(req)));return}
  if(u.searchParams.has("v")||u.pathname.includes("/lib/")){
   e.respondWith(caches.match(req).then(hit=>{const net=fetch(req).then(r=>put(req,r));if(hit){e.waitUntil(net.catch(()=>{}));return hit}return net}));return}

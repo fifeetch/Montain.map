@@ -36,7 +36,7 @@ const CSS=`
 #illu .som{font-stretch:75%;font-weight:700;font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:#1b2440;text-align:center;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 6px rgba(255,255,255,.9)}
 #illu .som i{display:block;font-style:normal;font-weight:500;letter-spacing:0;text-transform:none;font-size:11px;color:#3a4566}
 #illu .som::after{content:"";display:block;margin:2px auto 0;width:1px;height:9px;background:#1b2440;opacity:.7}
-#illu .vil{font-weight:800;font-stretch:108%;font-size:12.5px;background:var(--or);color:var(--nuit);border-radius:8px;padding:3px 8px;box-shadow:0 2px 6px rgba(10,15,30,.35);letter-spacing:.02em;text-transform:uppercase}
+#illu .vil{font-weight:800;font-size:10.5px;background:var(--or);color:var(--nuit);border-radius:6px;padding:2px 6px;box-shadow:0 1px 4px rgba(10,15,30,.35);letter-spacing:.02em;text-transform:uppercase;line-height:1.25}.vil::after{content:"";position:absolute;left:50%;bottom:-5px;margin-left:-5px;border:5px solid transparent;border-bottom:0;border-top-color:var(--or)}
 #illu .vil i{font-style:normal;font-weight:600;opacity:.75;text-transform:none;margin-left:4px}
 #illu .vil.cache{background:rgba(23,29,51,.88);color:var(--or);border:1px dashed var(--or)}
 #illu .lac{font-style:italic;font-weight:600;font-size:11.5px;color:#1f4f8f;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 5px #fff}
@@ -117,7 +117,7 @@ function dessine(){
  K.lab.innerHTML="";L=[];
  const add=(cls,html,x,y,pri,ax,ay,mn)=>{const e=document.createElement("div");e.className="lb "+cls;e.innerHTML=html;K.lab.appendChild(e);L.push({e,x,y,pri,ax,ay,minS:mn||0})};
  const dot=(x,y)=>{const e=document.createElement("div");e.className="tm";K.lab.appendChild(e);L.push({e,x,y,pri:900,dot:1})};
- J.lieux.filter(l=>l.station).forEach(l=>add("vil"+(l.cache?" cache":""),(l.cache?"↓ ":"")+esc(l.n)+`<i>${l.alt} m</i>`,l.x,l.y,1000,.5,1.25));
+ J.lieux.filter(l=>l.station&&!l.cache).forEach(l=>add("vil",esc(l.n),l.x,l.y,1000,.5,1.45));   /* villages et stations : petite étiquette posée au-dessus du lieu (Fi : plus de grosses étiquettes épinglées au bord) */
  J.remontees.forEach(l=>{dot(l.p[0][0],l.p[0][1]);dot(l.p[1][0],l.p[1][1])});
  J.sommets.forEach(t=>{const near=t.d<12500;if(!near&&t.alt<2700)return;add("som",`${esc(t.n)}<i>${t.alt.toLocaleString("fr-FR")} m</i>`,t.x,t.y,(near?600:300)+t.alt/10,.5,1)});
  J.lacs.forEach(l=>add("lac",esc(l.n),l.x,l.y,250,.5,.5,.55));
@@ -132,13 +132,10 @@ function borne(){const w=J.w*s,h=J.h*s;tx=w<=VW()?(VW()-w)/2:Math.min(0,Math.max
 function maj(placer){borne();K.monde.style.transform=`translate(${tx}px,${ty}px) scale(${s})`;if(placer)place();else pos()}
 function pos(){for(const o of L){if(o.e.classList.contains("off")&&!o.dot)continue;const X=tx+o.x*s,Y=ty+o.y*s;o.e.style.transform=o.dot?`translate(${X}px,${Y}px)`:`translate(${X-o.w*o.ax}px,${Y-o.h*o.ay}px)`}clearTimeout(tri);tri=setTimeout(place,120)}
 function place(){const vw=VW(),vh=VH(),boxes=[[0,0,1e5,54]],hit=a=>boxes.some(b=>a[0]<b[2]&&a[2]>b[0]&&a[1]<b[3]&&a[3]>b[1]);
- const hors=o=>{const X=tx+o.x*s;return o.pri>=1000&&(X<0||X>vw)};
- for(const o of [...L.filter(o=>!hors(o)),...L.filter(hors)]){const X=tx+o.x*s,Y=ty+o.y*s;
+ for(const o of L){const X=tx+o.x*s,Y=ty+o.y*s;
   if(o.dot){o.e.style.transform=`translate(${X}px,${Y}px)`;o.e.classList.toggle("off",s<.5);continue}
   let x0=X-o.w*o.ax,y0=Y-o.h*o.ay,w=o.w,bas=60;
-  if(o.pri>=1000){const g=X<0,dr=X>vw;o.e.classList.toggle("pin",g||dr);o.e.classList.toggle("g",g);o.e.classList.toggle("d",dr);if(g||dr)w=o.w+16;if(dr)bas=190;x0=Math.max(6,Math.min(vw-w-6,x0));y0=Math.max(56,Math.min(vh-o.h-bas,y0))}
   let bx=[x0-3,y0-2,x0+w+3,y0+o.h+2];
-  if(o.e.classList.contains("pin"))for(const dy of [o.h+8,-(o.h+8),2*(o.h+8),-2*(o.h+8)]){if(!hit(bx))break;const y=Math.max(56,Math.min(vh-o.h-bas,y0+dy));bx=[x0-3,y-2,x0+w+3,y+o.h+2]}
   y0=bx[1]+2;
   const ok=s>=o.minS&&bx[0]>=2&&bx[2]<=vw-2&&bx[1]>=2&&bx[3]<=vh-2&&!hit(bx);
   o.e.classList.toggle("off",!ok);if(ok){boxes.push(bx);o.e.style.transform=`translate(${x0}px,${y0}px)`}}}
