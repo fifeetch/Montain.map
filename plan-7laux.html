@@ -1508,7 +1508,7 @@ const SVG=(d,c="")=>`<svg${c?` class="${c}"`:""} viewBox="0 0 24 24" fill="none"
 const IC={sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/>',cam:'<rect x="3" y="6.5" width="13" height="11" rx="2.5"/><path d="m16 10.5 5-3v9l-5-3"/>',chev:'<path d="m9 5 7 7-7 7"/>',back:'<path d="M15 5 8 12l7 7"/>',star:'<path d="m12 3.5 2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.8z"/>',map:'<path d="M3 6.5 9 4l6 2.5L21 4v13.5L15 20l-6-2.5L3 20z"/><path d="M9 4v13.5M15 6.5V20"/>',cube:'<path d="M12 3 20 7.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5 12 12l8-4.5M12 12v9"/>',brush:'<path d="M14.5 4.5 19.5 9.5 11 18l-5 1 1-5z"/><path d="M13 6l5 5"/>',search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>',snow:'<path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9"/>'};
 
 /* état des pistes en direct : SkiRadar (données ouvertes, attribution « skiradar.fr »), gardé 15 min */
-const SR_URL="https://api.skiradar.fr/api/v1/geo-feed?niche=montagne",SR_ALIAS={"les 7 laux":"prapoutel"};
+const SR_URL="https://api.skiradar.fr/api/v1/geo-feed?niche=montagne",SR_ALIAS={"les 7 laux":"prapoutel","autrans meaudre":"autrans meaudre en vercors","chamonix":"chamonix mont blanc","crest voland":"crest voland cohennoz","la sambuy":"la sambuy seythenex","les contamines montjoie":"les contamines","saint gervais":"saint gervais les bains","samoens":"samoens 1600","savoie grand revard":"le revard","villard de lans / correncon":"villard de lans"};
 let SR=store.get("montain-etat",null),srP=null,srKo=false;if(SR&&(!SR.d||SR.v!==2))SR=null;
 function srLoad(){if(SR&&Date.now()-SR.t<15*60e3)return Promise.resolve(SR);if(srP)return srP;
  return srP=fetch(SR_URL+"&limit=1000").then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(j=>{const d={},dp={};(j.stations||[]).forEach(s=>{const n=s.neige||{},f=s.forfaits||{};
@@ -1516,7 +1516,8 @@ function srLoad(){if(SR&&Date.now()-SR.t<15*60e3)return Promise.resolve(SR);if(s
   if(pl&&s.domaine&&!dp[norm(s.domaine)])dp[norm(s.domaine)]=pl;
   d[norm(s.name)]={pl,dm:s.domaine||"",so:s.siteOfficiel||"",u:s.url,p:[n.pistesOuvertes,n.pistesTotal],r:[n.remonteesOuvertes,n.remonteesTotal],v:n.pistesParNiveau||null,b:n.basCm,h:n.hautCm,c:n.derniereChute,t:n.releveLe,fj:f.jourAdulte,fn:f.nomForfait,fs:f.saison}});
   SR={v:2,t:Date.now(),d,dp};srKo=false;store.set("montain-etat",SR);setTimeout(poAuto,4000);return SR}).catch(()=>{srKo=true;return SR}).finally(()=>{srP=null})}
-const srOf=n=>{if(!SR)return null;const k=norm(n);return SR.d[SR_ALIAS[k]||k]||null};
+/* noms de stations : « L'Alpe d'Huez » ici, « Alpe d'Huez » chez skiradar.fr → l'article ne compte pas */
+const srOf=n=>{if(!SR)return null;const k=norm(n),d=SR.d,g=x=>d[SR_ALIAS[x]||x];let e=g(k);if(e)return e;const k2=k.replace(/^(l|le|la|les) /,"");return g(k2)||d["l "+k2]||d["le "+k2]||d["la "+k2]||d["les "+k2]||null};
 const hasP=e=>e&&e.p&&e.p[1];
 function quand(t){if(!t)return"";const d=new Date(t);if(isNaN(d))return"";const hm=d.toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"}).replace(":"," h "),day=Math.round((new Date(new Date().toDateString())-new Date(d.toDateString()))/864e5);
  return day<=0?"relevé à "+hm:day===1?"relevé hier à "+hm:"relevé le "+d.toLocaleDateString("fr-FR",{day:"numeric",month:"short"})}
@@ -1567,9 +1568,15 @@ const moS=o=>o?(o/1048576).toLocaleString("fr-FR",{maximumFractionDigits:1})+" M
 const dFr=(d,o)=>{try{const x=new Date(d);return isNaN(x)?"":x.toLocaleDateString("fr-FR",o||{day:"numeric",month:"short"})}catch(_){return""}};
 const hashS=s=>{let h=5381;for(let k=0;k<s.length;k++)h=(h*33^s.charCodeAt(k))>>>0;return h.toString(36)};
 const poFor=n=>Object.keys(PO).find(u=>(PO[u].ns||[]).includes(n));
-function planOf(n){const e=srOf(n),dp=e&&SR&&SR.dp&&e.dm?SR.dp[norm(e.dm)]:null,pk=(p,dom)=>({u:p.pdf||null,pg:p.pg||null,f:p.pdf?fmt(p)||"pdf":"",o:p.o||0,ed:p.ed||"",m:p.m||"",dom:dom||""});
+/* plan sans fichier connu (ex. Sybelles : SkiRadar ne donne que le site) : l'utilisateur le télécharge sur le site puis le choisit ; gardé pour tout le domaine sous « local:<domaine> » */
+const locKey=n=>{const d=domOf(n);return"local:"+(d?d.id:slug(n))};
+const pageOf=n=>{const d=domOf(n),o=d&&PLAN_OFF[d.id],e=srOf(n);return o&&o.l[0]&&o.l[0][1]||e&&e.pl&&e.pl.pg||e&&e.so||null};
+function planOf(n){const r=planOf0(n);if(r&&r.u)return r;const lk=locKey(n),m=PO[lk],d=domOf(n),dom=d&&d.stations.length>1?d.nom:"";
+ if(m)return{u:lk,pg:r&&r.pg||pageOf(n),f:"image",o:m.o,ed:"ton téléchargement",m:"",dom,loc:1};
+ const pg=r&&r.pg||pageOf(n);return pg?{u:null,pg,f:"",o:0,ed:"",m:"",dom,loc:1}:null}
+function planOf0(n){const e=srOf(n),dp=e&&SR&&SR.dp&&e.dm?SR.dp[norm(e.dm)]:null,pk=(p,dom)=>({u:p.pdf||null,pg:p.pg||null,f:p.pdf?fmt(p)||"pdf":"",o:p.o||0,ed:p.ed||"",m:p.m||"",dom:dom||""});
  if(e&&e.pl&&e.pl.pdf)return pk(e.pl);if(dp&&dp.pdf)return pk(dp,e.dm);
- const u=poFor(n);if(u){const m=PO[u];return{u,pg:m.pg,f:m.f,o:m.o,ed:m.ed,m:m.m,dom:m.dom||""}}
+ const u=poFor(n);if(u){const m=PO[u];return{u,pg:m.pg||(/^local:/.test(u)?pageOf(n):null),f:m.f,o:m.o,ed:m.ed,m:m.m,dom:m.dom||"",loc:/^local:/.test(u)?1:0}}
  if(e&&e.pl)return pk(e.pl);if(dp)return pk(dp,e.dm);return null}
 let pdfjs=null;
 async function pdfToJpeg(blob){pdfjs=pdfjs||import("./lib/pdfjs/pdf.min.mjs").then(m=>{m.GlobalWorkerOptions.workerSrc=new URL("lib/pdfjs/pdf.worker.min.mjs",location.href).href;return m});const L=await pdfjs;
@@ -1577,16 +1584,18 @@ async function pdfToJpeg(blob){pdfjs=pdfjs||import("./lib/pdfjs/pdf.min.mjs").th
  try{const pg=await doc.getPage(1),v1=pg.getViewport({scale:1}),sc=Math.min((COARSE?3400:4400)/Math.max(v1.width,v1.height),Math.sqrt(15e6/(v1.width*v1.height)),8),vp=pg.getViewport({scale:sc}),cv=document.createElement("canvas");
   cv.width=Math.round(vp.width);cv.height=Math.round(vp.height);await pg.render({canvasContext:cv.getContext("2d"),viewport:vp}).promise;
   return await new Promise((ok,ko)=>cv.toBlob(b=>b?ok(b):ko(new Error("jpeg")),"image/jpeg",.86))}finally{doc.destroy()}}
+/* une image d'un autre site ne dit pas si elle existe : on la charge pour vérifier avant de la garder */
+const imgOk=u=>new Promise(ok=>{const im=new Image(),t=setTimeout(()=>ok(false),25000);im.onload=()=>{clearTimeout(t);ok(im.naturalWidth>50)};im.onerror=()=>{clearTimeout(t);ok(false)};im.src=u});
 async function poKeep(n,p){if(!poOK||!p||!p.u||poBusy.has(p.u))return false;poBusy.add(p.u);delete poErr[p.u];poRefresh();
  try{const c=await caches.open(PO_C),key=new URL("plan-off/"+hashS(p.u)+".jpg",location.href).href;let k,o,r=null;
   try{r=await fetch(p.u,{mode:"cors"})}catch(_){}
   if(r&&r.ok){let b=await r.blob();const pdf=/pdf/i.test(b.type)||!/^image\//.test(b.type)&&p.f!=="image";
    if(pdf)b=await pdfToJpeg(b);else if(!/^image\//.test(b.type)&&p.f!=="image")throw new Error("type");
    await c.put(key,new Response(b,{headers:{"content-type":b.type||"image/jpeg"}}));k="img";o=b.size}
-  else if(p.f==="image"){const r2=await fetch(p.u,{mode:"no-cors"});await c.put(p.u,r2);k="opq";o=p.o}
-  else throw new Error(r?"http":navigator.onLine===false?"net":"pdf-cors");
+  else if(p.f==="image"){if(!await imgOk(p.u))throw new Error(navigator.onLine===false?"net":"dead");const r2=await fetch(p.u,{mode:"no-cors"});await c.put(p.u,r2);k="opq";o=p.o}
+  else throw new Error(r?"dead":navigator.onLine===false?"net":"pdf-cors");
   const old=PO[p.u];PO[p.u]={ns:[...new Set([...(old&&old.ns||[]),n])],f:p.f,k,key,o,t:Date.now(),m:p.m,ed:p.ed,pg:p.pg,dom:p.dom};poSv();return true}
- catch(err){const m=String(err&&err.message||err);if(m==="pdf-cors")poNCadd(p.u);poErr[p.u]=m==="pdf-cors"?"pdf":/jpeg|type|PDF|Invalid/i.test(m)?"conv":"net";return false}
+ catch(err){const m=String(err&&err.message||err);if(m==="pdf-cors"||m==="dead")poNCadd(p.u);poErr[p.u]=m==="pdf-cors"?"pdf":m==="dead"?"dead":/jpeg|type|PDF|Invalid/i.test(m)?"conv":"net";return false}
  finally{poBusy.delete(p.u);poRefresh()}}
 /* plan téléchargé par l'utilisateur dans les fichiers du téléphone : lu ici (pdf.js), gardé hors ligne, ouvert dans la visionneuse */
 async function poImport(n,p,file){if(!poOK||!p||!p.u||!file)return false;poBusy.add(p.u);delete poErr[p.u];poRefresh();
@@ -1595,7 +1604,7 @@ async function poImport(n,p,file){if(!poOK||!p||!p.u||!file)return false;poBusy.
   const old=PO[p.u];PO[p.u]={ns:[...new Set([...(old&&old.ns||[]),n])],f:p.f,k:"img",key,o:b.size,t:Date.now(),m:p.m,ed:p.ed,pg:p.pg,dom:p.dom,fic:1};poSv();return true}
  catch(err){console.error(err);poErr[p.u]="fic";return false}
  finally{poBusy.delete(p.u);poRefresh()}}
-function poPick(i){const n=S[i]&&S[i][0],p=n&&planOf(n);if(!p||!p.u)return;const inp=document.createElement("input");inp.type="file";inp.accept="application/pdf,.pdf,image/*";inp.style.display="none";document.body.appendChild(inp);
+function poPick(i){const n=S[i]&&S[i][0],p0=n&&planOf(n);if(!p0)return;const p=p0.u?p0:Object.assign({},p0,{u:locKey(n),f:"image",ed:"ton téléchargement"});const inp=document.createElement("input");inp.type="file";inp.accept="application/pdf,.pdf,image/*";inp.style.display="none";document.body.appendChild(inp);
  inp.onchange=()=>{const f=inp.files&&inp.files[0];inp.remove();if(!f)return;toast("Préparation du plan sur le téléphone…",4000);poImport(n,p,f).then(ok=>{if(ok){toast("Plan gardé sur le téléphone : lisible sans réseau.",5000);pvOpen(n,i,p)}})};inp.click()}
 async function poDrop(u){const m=PO[u];delete PO[u];delete poErr[u];poSv();try{const c=await caches.open(PO_C);if(m&&m.key)await c.delete(m.key);await c.delete(u)}catch(_){}poRefresh()}
 async function poSrc(u){const m=PO[u];if(m&&poOK)try{const c=await caches.open(PO_C);if(m.k==="img"){const r=await c.match(m.key);if(r)return{src:URL.createObjectURL(await r.blob()),off:true,blob:true}}else if(navigator.serviceWorker&&navigator.serviceWorker.controller&&await c.match(u))return{src:u,off:true}}catch(_){}
@@ -1610,13 +1619,38 @@ function pcard(n,i){const p=planOf(n);if(!p)return"";const sv=p.u&&PO[p.u],busy=
  <div class="ptop"><div class="pth" aria-hidden="true">${SVG(IC.map)}</div><div class="pinfo"><b>Plan des pistes officiel${p.dom?` <small>· domaine ${esc(p.dom)}</small>`:""}</b><small>${esc(meta)}</small></div></div>
  <button class="popen" data-act="plopen" data-i="${i}">${SVG(IC.map)}${p.u?"Ouvrir le plan":"Voir le plan sur le site"}${!sv&&(!p.u||p.f!=="image")?'<em aria-hidden="true">↗</em>':""}</button>
  ${p.u&&poOK?`<button class="pswitch" role="switch" aria-checked="${!!sv}" data-act="plkeep" data-i="${i}"${busy?" disabled":""}><span><b>Garder hors ligne</b><small>${st}</small></span><i aria-hidden="true"></i></button>`:""}
- ${(er==="pdf"||er==="fic"||!sv&&!er&&p.u&&poNC.includes(p.u))&&poOK?`<div class="pfic"><p class="perr">${er==="fic"?"Ce fichier n'a pas pu être lu. Choisis bien le PDF du plan dans tes Téléchargements.":"Le site de la station ne laisse pas l'appli lire ce PDF directement. En deux gestes :"}</p><ol><li><a href="${esc(p.u)}" target="_blank" rel="noopener">Télécharger le plan ↗</a></li><li><button class="pfbtn" data-act="plfile" data-i="${i}">Choisir le plan téléchargé</button><small>dans « Téléchargements ». L'appli l'affiche et le garde hors ligne.</small></li></ol></div>`:er==="net"?`<p class="perr">Pas réussi à l'enregistrer : il faut du réseau. Réessaie.</p>`:er==="conv"?`<p class="perr">Ce fichier n'a pas pu être préparé pour une lecture hors ligne. <a href="${esc(p.u)}" target="_blank" rel="noopener">L'ouvrir sur le site ↗</a></p>`:""}
- ${p.u&&!poOK?`<p class="pnote">Pour le garder hors ligne, ouvre Montain.map depuis son adresse (ou l'appli installée).</p>`:""}
- <p class="pnote">Plan publié par la station${p.u||p.pg?", lien fourni par skiradar.fr":""}. Gardé seulement sur ton téléphone : rien n'est copié sur Montain.map.</p></section>`}
+ ${p.u&&poOK&&(er==="pdf"||er==="fic"||er==="dead"||er==="conv"||!sv&&!er&&poNC.includes(p.u))?`<div class="pfic"><p class="perr">${er==="fic"?"Ce fichier n'a pas pu être lu. Choisis bien le plan (PDF ou image) dans tes Téléchargements.":er==="dead"?"Le lien du plan ne fonctionne pas sur le site de la station. Pour l'avoir quand même, hors ligne :":er==="conv"?"Ce fichier n'a pas pu être préparé directement. Pour l'avoir quand même, hors ligne :":"Le site de la station ne laisse pas l'appli lire ce plan directement. Pour l'avoir hors ligne, en deux gestes :"}</p><ol><li>${er==="dead"&&p.pg?"":`<a href="${esc(p.u)}" target="_blank" rel="noopener">Télécharger le plan ↗</a>`}${p.pg&&p.pg!==p.u?`${er==="dead"?"":"<small>sinon : </small>"}<a href="${esc(p.pg)}" target="_blank" rel="noopener">${er==="dead"?"Ouvrir le site de la station ↗":"page du plan sur le site ↗"}</a>`:""}<small>${er==="dead"&&p.pg?"et y télécharger le plan des pistes (PDF ou image).":"Le plan arrive dans tes Téléchargements."}</small></li><li><button class="pfbtn" data-act="plfile" data-i="${i}">Choisir le plan téléchargé</button><small>dans « Téléchargements ». L'appli l'affiche et le garde hors ligne${p.dom?", pour toutes les stations du domaine "+esc(p.dom):""}.</small></li></ol></div>`:er==="net"&&poOK?`<p class="perr">Pas réussi à l'enregistrer : il faut du réseau. Réessaie.</p>`:""}
+ ${p.loc&&!p.u&&poOK?`<div class="pfic"><p class="perr">${poErr[locKey(n)]==="fic"?"Ce fichier n'a pas pu être lu. Choisis bien le plan (PDF ou image) dans tes Téléchargements.":"La station ne fournit pas directement le fichier du plan. Pour l'avoir hors ligne, en deux gestes :"}</p><ol><li><a href="${esc(p.pg)}" target="_blank" rel="noopener" data-act="web">Ouvrir le site de la station ↗</a><small>et y télécharger le plan des pistes (PDF ou image).</small></li><li><button class="pfbtn" data-act="plfile" data-i="${i}">Choisir le plan téléchargé</button><small>dans « Téléchargements ». L'appli l'affiche et le garde hors ligne${p.dom?`, pour toutes les stations du domaine ${esc(p.dom)}`:""}.</small></li></ol></div>`:""}
+ ${(p.u||p.loc)&&!poOK?`<p class="pnote">Pour le garder hors ligne, ouvre Montain.map depuis son adresse (ou l'appli installée).</p>`:""}
+ <p class="pnote">Plan publié par la station${p.loc?"":p.u||p.pg?", lien fourni par skiradar.fr":""}. Gardé seulement sur ton téléphone : rien n'est copié sur Montain.map.</p></section>`}
 function poRefresh(){if($("home").hidden)return;const c=$("pcard");if(c&&HV.v==="sta"){const x=document.createElement("div");x.innerHTML=pcard(c.dataset.n,+c.dataset.i);if(x.firstElementChild)c.replaceWith(x.firstElementChild)}if(HV.v==="fav")drawFav();if(!$("pmod").hidden&&pmMode==="gere")pmGere()}
 async function poOpen(i){const n=S[i]&&S[i][0],p=n&&planOf(n);if(!p)return;const sv=p.u&&PO[p.u];
  if(!p.u||(!sv&&p.f!=="image")){if(navigator.onLine===false)return toast("Pas de réseau, et ce plan n'est pas gardé sur le téléphone.",6000);window.open(p.u||p.pg,"_blank","noopener");return}
  pvOpen(n,i,p)}
+/* audit des plans officiels (adresse …/#audit-plans) : depuis le téléphone, teste pour chaque station si l'appli peut lire le plan (1 geste) ou s'il faut passer par « Télécharger puis Choisir » (2 gestes) */
+async function auditPlans(){let ov=$("audp");if(ov)ov.remove();ov=document.createElement("div");ov.id="audp";ov.setAttribute("role","dialog");ov.setAttribute("aria-label","Audit des plans officiels");
+ ov.style.cssText="position:fixed;inset:0;z-index:9999;background:var(--bg,#fff);color:var(--tx,#111);overflow:auto;padding:16px 14px 40px;font:14px/1.4 system-ui,sans-serif";
+ ov.innerHTML='<button id="audX" style="float:right;font-size:15px;padding:6px 12px">Fermer</button><h2 style="margin:0 0 6px">Audit des plans officiels</h2><p id="audS">Chargement des données skiradar.fr…</p><div id="audL"></div>';
+ document.body.appendChild(ov);$("audX").onclick=()=>{ov.remove();if(location.hash==="#audit-plans")history.replaceState(history.state,"",location.pathname+location.search)};
+ await srLoad();if(!SR){$("audS").textContent="Pas de données skiradar.fr : il faut du réseau.";return}
+ const ILL={"3vallees":1,"7laux":1,"sybelles":1},G=new Map();
+ S.forEach(st=>{const n=st[0],p=planOf0(n),d=domOf(n),pg=p&&p.pg||pageOf(n),k=p&&p.u||(pg?"page:"+pg:"rien:"+(d?d.id:n));
+  if(!G.has(k))G.set(k,{u:p&&p.u||"",f:p&&p.u?p.f:"",pg,o:p&&p.o||0,m:p&&p.m||"",ns:[],dom:d&&d.stations.length>1?d.nom:"",ill:d&&ILL[d.id]});G.get(k).ns.push(n)});
+ const L=[...G.values()],q=L.filter(g=>g.u);let done=0;$("audS").textContent=`${S.length} stations, ${q.length} fichiers de plan à tester…`;
+ const test=async g=>{const ac=new AbortController(),t=setTimeout(()=>ac.abort(),25000);
+  try{const r=await fetch(g.u,{mode:"cors",signal:ac.signal});try{r.body&&r.body.cancel()}catch(_){}g.r=r.ok?"ok":"dead";g.h=r.status}
+  catch(_){g.r=navigator.onLine===false?"net":g.f==="image"?(await imgOk(g.u)?"img":"dead"):"cors"}
+  finally{clearTimeout(t);done++;$("audS").textContent=`Test des plans : ${done} / ${q.length}…`}};
+ for(let i=0;i<q.length;i+=4)await Promise.all(q.slice(i,i+4).map(test));
+ const T={ok:["🟢","Lu directement : « Garder hors ligne » marche en 1 geste"],img:["🟢","Image lue directement : « Garder hors ligne » marche en 1 geste"],cors:["🟠","Le site bloque la lecture : 2 gestes (Télécharger puis Choisir le plan)"],dead:["🔴","Lien cassé chez la station : passer par son site, puis Choisir le plan"],net:["⚪","Pas testé (pas de réseau)"],page:["🟠","Pas de fichier, seulement la page du site : 2 gestes"],rien:["⚫","Aucun plan connu"]};
+ L.forEach(g=>{if(!g.u)g.r=g.pg?"page":"rien"});const ord=["ok","img","cors","page","dead","rien","net"];L.sort((a,b)=>ord.indexOf(a.r)-ord.indexOf(b.r)||(a.dom||a.ns[0]).localeCompare(b.dom||b.ns[0],"fr"));
+ const cnt=k=>L.filter(g=>g.r===k).reduce((a,g)=>a+g.ns.length,0);
+ $("audS").innerHTML=ord.filter(k=>cnt(k)).map(k=>`${T[k][0]} ${cnt(k)} stations : ${esc(T[k][1])}`).join("<br>")+'<br><button id="audC" style="margin-top:10px;padding:8px 14px;font-size:15px">Copier le résultat</button>';
+ $("audL").innerHTML=L.map(g=>`<div style="border-top:1px solid #8884;padding:8px 0"><b>${T[g.r][0]} ${esc(g.dom?g.dom+" — ":"")}${esc(g.ns.join(", "))}</b><br><small>${esc(T[g.r][1])}${g.u?` · ${g.f==="image"?"image":"PDF"}${mo(g.o)} · ${esc(hostOf(g.u))}${g.m?" · "+esc(g.m):""}`:g.pg?" · "+esc(hostOf(g.pg)):""}${g.ill?" · plan illustré Montain.map ✔":""}</small></div>`).join("");
+ const txt="Audit plans Montain.map "+new Date().toLocaleString("fr-FR")+"\n"+L.map(g=>`${T[g.r][0]} ${g.r} | ${g.dom||"-"} | ${g.ns.join(", ")} | ${g.u||g.pg||""}${g.h&&g.h!==200?" | http "+g.h:""}`).join("\n");
+ $("audC").onclick=()=>{(navigator.clipboard?navigator.clipboard.writeText(txt):Promise.reject()).then(()=>toast("Résultat copié : colle-le dans ta conversation avec Claude."),()=>{const ta=document.createElement("textarea");ta.value=txt;ta.style.cssText="width:100%;height:200px";$("audL").prepend(ta);ta.select()})};
+ window.__audit=txt}
+addEventListener("hashchange",()=>{if(location.hash==="#audit-plans")auditPlans()});if(location.hash==="#audit-plans")setTimeout(auditPlans,600);
 /* visionneuse plein écran : glisser, pincer, double-toucher, molette */
 const PVT={s:1,x:0,y:0,min:1};let pvURL=null,pvPushed=false,pvSkip=false;
 function pvApply(){const b=$("pvBox").getBoundingClientRect(),im=$("pvImg"),w=im.naturalWidth*PVT.s,h=im.naturalHeight*PVT.s;
@@ -1625,9 +1659,9 @@ function pvFit(){const b=$("pvBox").getBoundingClientRect(),im=$("pvImg");if(!im
 function pvZoom(f,cx,cy){const b=$("pvBox").getBoundingClientRect();if(cx==null){cx=b.width/2;cy=b.height/2}const ns=Math.max(PVT.min,Math.min(Math.max(PVT.min*10,2.5),PVT.s*f));PVT.x=cx-(cx-PVT.x)*ns/PVT.s;PVT.y=cy-(cy-PVT.y)*ns/PVT.s;PVT.s=ns;pvApply()}
 async function pvOpen(n,i,p){const pv=$("pv"),im=$("pvImg"),msg=$("pvMsg"),s=await poSrc(p.u),m=PO[p.u];
  $("pvN").textContent=n;$("pvChip").hidden=!s.off;pv.dataset.i=i;msg.hidden=true;
- $("pvCred").textContent=`Plan © ${p.ed||hostOf(p.u)}${p.m?", "+dFr(p.m,{month:"short",year:"numeric"}):""} · ${hostOf(p.u)}${m?" · gardé sur le téléphone le "+dFr(m.t):""}`;
+ $("pvCred").textContent=`Plan © ${p.ed||hostOf(p.u)}${p.m?", "+dFr(p.m,{month:"short",year:"numeric"}):""} · ${hostOf(p.u)||hostOf(p.pg)||"station"}${m?" · gardé sur le téléphone le "+dFr(m.t):""}`;
  if(pvURL)URL.revokeObjectURL(pvURL);pvURL=s.blob?s.src:null;im.style.transform="";
- im.onload=()=>pvFit();im.onerror=()=>{msg.hidden=false;msg.textContent=navigator.onLine===false?"Pas de réseau, et ce plan n'est pas gardé sur le téléphone.":"Le plan n'a pas pu s'afficher."};im.src=s.src;
+ im.onload=()=>pvFit();im.onerror=()=>{msg.hidden=false;const off=navigator.onLine===false;if(s.off&&PO[p.u]&&PO[p.u].k==="opq")poDrop(p.u);if(!off&&p.u&&!/^local:/.test(p.u)){poErr[p.u]="dead";poNCadd(p.u);poRefresh()}msg.textContent=off?"Pas de réseau, et ce plan n'est pas gardé sur le téléphone.":"Le site de la station n'a pas fourni ce plan (lien cassé de son côté). Ferme cette fenêtre : la fiche propose de l'ouvrir sur le site de la station puis de choisir le plan téléchargé."};im.src=s.src;
  pv.hidden=false;if(!pvPushed){try{history.pushState(Object.assign({},history.state||{},{pv:1}),"");pvPushed=true}catch(_){}}$("pv").querySelector("[data-pv=close]").focus()}
 function pvClose(fromPop){const pv=$("pv");if(pv.hidden)return;pv.hidden=true;const im=$("pvImg");im.onload=im.onerror=null;im.removeAttribute("src");if(pvURL){URL.revokeObjectURL(pvURL);pvURL=null}
  if(!fromPop&&pvPushed){pvSkip=true;history.back()}pvPushed=false}
