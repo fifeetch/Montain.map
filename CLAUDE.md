@@ -141,5 +141,5 @@
   - **Enneigement** : hauteurs bas / haut déclarées par la station (SkiRadar `neige.basCm/hautCm`, source ANMSM). Sinon, estimation Open-Meteo (`snow_depth`) marquée « ≈ » et « estimation, pas une mesure ».
   - **Météo** : API Open-Meteo (gratuite, sans clé, CORS), deux points (altitude basse et haute de la station, `altsOf`), conditions actuelles + 4 jours (temps, min/max, neige fraîche). Cache `montain-meteo` 30 min. Inaccessible depuis l'environnement cloud : testée avec une réponse simulée.
   - **Bulletin d'avalanche** : lien Météo-France. L'API officielle (DonneesPubliquesBRA, portail-api.meteofrance.fr) demande une clé.
-  - **Webcams** : liens vers les pages officielles (`WEBCAMS`). Images intégrées possibles avec l'API Windy Webcams (clé gratuite, images valables 10 min, lien vers windy.com obligatoire) : en attente de la clé de Fi.
+  - **Webcams** : images en direct via l'API Windy Webcams v3 (`WINDY_KEY`, clé gratuite de Fi limitée au domaine github.io ; `fillWebcams(i)` : webcams à moins de 8 km, 6 max ; liens d'image valables 10 min, cache 8 min ; chaque image renvoie vers windy.com, obligatoire). Hors github.io (page d'essai Claude, double-clic), seulement le lien vers la page webcams officielle (`WEBCAMS`). Test : `window.WC_FORCE=1`.
 - data.gouv.fr était inaccessible depuis l'environnement (tunnel coupé) le 14/12.
