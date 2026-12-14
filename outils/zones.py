@@ -4,7 +4,8 @@ Chaque fichier ajoute à window.ZONES une grille d'altitudes (~80 m, maillage 3D
 au lieu du relief de toutes les Alpes (≈ 3,7 Mo).
 - Domaines avec plan des pistes (pistes-<id>.js) : on reprend leurs grilles fines de relief.js et relief-hd.js.
 - Autres stations : carré autour de la station (rayon 4 à 9 km selon la taille du domaine), tuiles AWS zoom 12 et 13.
-Usage : TUILES=<dossier cache tuiles> python3 outils/zones.py [nom de station …]   (sans argument : toutes)"""
+Usage : TUILES=<dossier cache tuiles> python3 outils/zones.py [nom de station …]   (sans argument : toutes)
+        TUILES=… python3 outils/zones.py --fond [id …]   (domaines de ski de fond de fond-sites.js)"""
 import sys,os,re,math,json,base64,unicodedata,numpy as np
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)),'..'))
@@ -53,7 +54,26 @@ def zone_station(s):
     hd=R.pack(R.sample(13,lon0,lon1,lat0,lat1,f,f),lon0,lon1,lat0,lat1,f,f,q=80)
     return grid,hd
 
+def zone_fond(f):
+    """Domaine nordique (fond-sites.js) : carré qui couvre ses tracés + 1,5 km, rayon 3 à 9 km."""
+    lo0,la0,lo1,la1=f['bb'];la=(la0+la1)/2;lo=(lo0+lo1)/2;K=math.cos(math.radians(la))
+    r=min(9000,max(3000,max((lo1-lo0)*111320*K,(la1-la0)*111320)/2+1500))
+    dlo=r/(111320*K);dla=r/111320
+    lon0,lon1,lat0,lat1=round(lo-dlo,4),round(lo+dlo,4),round(la+dla,4),round(la-dla,4)
+    W=2*r;nx=round(W/80)+1;ny=nx
+    h=R.sample(12,lon0,lon1,lat0,lat1,nx,ny)
+    g=base64.b64encode(np.clip(np.round(h),0,65535).astype('<u2').tobytes()).decode()
+    grid=f'{{nom:{json.dumps(f["nom"],ensure_ascii=False)},lon0:{lon0},lon1:{lon1},lat0:{lat0},lat1:{lat1},nx:{nx},ny:{ny},data:"{g}"}}'
+    n=round(W/30)//2*2
+    return grid,R.pack(R.sample(13,lon0,lon1,lat0,lat1,n,n),lon0,lon1,lat0,lat1,n,n,q=80)
+
 if __name__=='__main__':
+    if sys.argv[1:2]==['--fond']:          # zones des domaines de fond : zones/fond-<id>.js
+        t=open('fond-sites.js',encoding='utf-8').read();F=json.loads(t[t.index('=[')+1:t.rindex(';')])
+        for f in F:
+            if sys.argv[2:] and f['id'] not in sys.argv[2:]:continue
+            ecrire('fond-'+f['id'],f['nom'],*zone_fond(f))
+        sys.exit()
     S=stations();D=domaines();veut=set(sys.argv[1:])
     dans={n:d for d in D for n in d['stations']}
     for d in D:

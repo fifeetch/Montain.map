@@ -143,3 +143,11 @@
   - **Bulletin d'avalanche** : lien Météo-France. L'API officielle (DonneesPubliquesBRA, portail-api.meteofrance.fr) demande une clé.
   - **Webcams** : images en direct via l'API Windy Webcams v3 (`WINDY_KEY`, clé gratuite de Fi limitée au domaine github.io ; `fillWebcams(i)` : webcams à moins de 8 km, 6 max ; liens d'image valables 10 min, cache 8 min ; chaque image renvoie vers windy.com, obligatoire). Hors github.io (page d'essai Claude, double-clic), seulement le lien vers la page webcams officielle (`WEBCAMS`). Test : `window.WC_FORCE=1`.
 - data.gouv.fr était inaccessible depuis l'environnement (tunnel coupé) le 14/12.
+
+## Ski de fond (V1.1, déc. 2026)
+
+- Fi a demandé les domaines de ski de fond, séparés de l'alpin dans le menu : Explorer a un sélecteur **Ski alpin | Ski de fond** (`expK`), la liste fond est classée par département puis par km.
+- `outils/fond.py <ski_areas.geojson> <extraits .osm.pbf 73, 74, 38>` : domaines OpenSkiMap avec l'activité « nordic » (lieux FR-73/74/38), tracés OSM `piste:type=nordic` (noms des relations `route=piste`), rattachés au domaine qui les contient ou au plus proche (< 7 km). Couleurs comme pistes.py (novice verte, easy bleue, intermediate rouge, advanced noire). Écrit `fond-sites.js` (`FOND_SITES`, 59 domaines ≥ 3 km, chargé au démarrage, 20 Ko) et `fond.js` (`FOND_RUNS`, 2 557 tracés, 290 Ko, `LAZY.fond`, chargé en hiver avec la carte). Domaines sans nom : « Ski de fond de <commune> ».
+- `zones/fond-<id>.js` : relief 2D/3D de chaque domaine (`TUILES=… python3 outils/zones.py --fond`).
+- Appli : calque `fd` « Ski de fond » (hiver) : tracés en tirets couleur de difficulté (bleu-vert #0e7490 si inconnue), pastilles « F » des domaines ; toucher un tracé = fiche (couleur, longueur, technique) ; en 3D, traits en tirets et noms des domaines. Écran `hvFond` (`nav({v:"fond",f:id})`) : km par couleur, plus longs itinéraires, enneigement / météo / webcams (`fsS(f)` = fausse station pour `fillMeteo`/`fillWebcams`), site du domaine, station alpine voisine. Boutons « Voir les pistes » (2D de la zone) et « En 3D ». Fiche station alpine : bloc « Ski de fond à proximité » (`fondNear`, domaines dont `st` = la station).
+- Pas d'état d'ouverture des pistes de fond (pas de données ouvertes). En mode plan (`plan-<id>.html`), le calque fond est masqué.
