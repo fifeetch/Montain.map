@@ -1,8 +1,9 @@
-"""Transforme les exports OpenStreetMap de Savoie (randonnée, sommets, refuges) en fichier rando-savoie.js.
+"""Transforme les exports OpenStreetMap de Savoie (randonnée, sommets, refuges) en fichiers rando-savoie.js (sentiers, refuges)
+et sommets-savoie.js (sommets, à côté du premier : petit fichier chargé dès le démarrage de la carte).
 Exemple : python3 outils/rando.py savoie-rando.geojson sommets.geojson refuges.geojson rando-savoie.js
 Les GeoJSON viennent d'un extrait OSM (Geofabrik) : relations route=hiking/foot/mtb (kind=route),
 chemins path/footway/track avec sac_scale (kind=path), natural=peak, tourism=alpine_hut/wilderness_hut."""
-import json,sys,math,re
+import json,sys,math,re,os
 rando,som,ref,out=sys.argv[1:5]
 K=math.cos(math.radians(45.4))
 def dp(pts,tol):
@@ -53,8 +54,12 @@ with open(out,'w') as o:
     o.write("/* Randonnée, sommets et refuges – Savoie (73).\n   Données : © contributeurs OpenStreetMap (licence ODbL), extrait du 13/12/2026, simplifiées.\n"
             "   it  : itinéraires balisés [nom, numéro, type (r rando, v VTT), réseau (GR, GRP, PR), km, [tracés]]\n"
             "   ch  : sentiers [nom, difficulté (0 inconnue, 1 rando, 2 montagne, 3 montagne exigeante, 4-6 alpin), tracé]\n"
-            "   som : sommets [nom, altitude m, lon, lat] ; ref : refuges [nom, altitude m, g gardé / c cabane, lon, lat]\n"
+            "   (sommets : voir sommets-savoie.js) ; ref : refuges [nom, altitude m, g gardé / c cabane, lon, lat]\n"
             "   tracé : [lon×1e5, lat×1e5, puis écarts successifs] */\n")
-    o.write("window.RANDO={source:\"© contributeurs OpenStreetMap\",\nit:[\n"+",\n".join(js(x) for x in it)+"],\nch:[\n"+",\n".join(js(x) for x in ch)+"],\nsom:"+js(pk)+",\nref:"+js(rf)+"};\n")
+    o.write("window.RANDO={source:\"© contributeurs OpenStreetMap\",\nit:[\n"+",\n".join(js(x) for x in it)+"],\nch:[\n"+",\n".join(js(x) for x in ch)+"],\nref:"+js(rf)+"};\n")
+with open(os.path.join(os.path.dirname(os.path.abspath(out)),'sommets-savoie.js'),'w') as o:
+    o.write("/* Sommets de Savoie (73) [nom, altitude m, lon, lat].\n   Données : © contributeurs OpenStreetMap (licence ODbL), extrait du 13/12/2026.\n"
+            "   Fichier léger, chargé juste après la carte (les sentiers de rando-savoie.js ne le sont qu'en été). */\n")
+    o.write("window.SOMMETS_OSM="+js(pk)+";\n")
 import collections
 print(len(it),len(ch),len(pk),len(rf),collections.Counter(x[1] for x in ch),collections.Counter(x[3] for x in it))

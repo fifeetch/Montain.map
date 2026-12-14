@@ -85,3 +85,13 @@
   - Palette accueil : nuit #171d33, nuit 2 #222a48, mauve texte #c9b3c4, rose #f0c9c0, neige #fbf7f4, or #ffc46b (texte #171d33 dessus). Police Archivo (axe largeur : 112–115 % titres, 75 % étiquettes de sommets).
 - Panoramas : `outils/panorama.py` (tuiles terrarium z11, rendu « voxel », lignes de crête par tranche de distance) puis `outils/panorama_affiche.py` (SVG en couches, palettes `aube` et `jour`, ~20 Ko). Vues : savoie, 3vallees, 7laux, sybelles.
 - État des pistes : API SkiRadar (https://api.skiradar.fr/api/v1/geo-feed?niche=montagne, gratuite, CORS ouvert, 30 req/min, attribution « skiradar.fr »). Donne des COMPTEURS par station (`neige.pistesOuvertes/pistesTotal`, `remonteesOuvertes/Total`, par couleur, `releveLe`), pas l'état piste par piste. Le détail par piste vient des bulletins Lumiplan (non ouverts).
+
+## Chargement progressif (V1.1, chantier 1 fait)
+
+- Au démarrage, seuls `data.js` et les `pistes-*.js` (≈ 230 Ko) sont chargés : la carte s'affiche tout de suite. Ensuite, un par un : `relief.js`, `sommets-savoie.js`, `routes-osm.js`, `relief-hd.js` ; `rando-savoie.js` seulement en été (`setSaison`).
+- Code : `LAZY` (fichier, variable globale, nom affiché), `need(k)` (promesse, une seule fois), `lazyDone[k]` (redessine les calques concernés). Pastille `#prog` en bas à gauche pendant le chargement ; interrupteurs de calques « chargement… » (`swState`). La 3D attend `relief` + `hd`.
+- `DV` (version des données) est ajouté aux adresses (`relief.js?v=1.1`) : **l'augmenter quand un gros fichier de données change**.
+- `sommets-savoie.js` (`window.SOMMETS_OSM`) : sommets OSM sortis de rando-savoie.js (écrit par `outils/rando.py`).
+- `sw.js` (site en https) : gros fichiers versionnés et `lib/` servis depuis la copie gardée puis mis à jour en arrière-plan ; le reste réseau d'abord. Changer `C` pour vider les anciennes copies.
+- `outils/plan.py` embarque les fichiers de `LAZY` juste après data.js dans `plan-<id>.html`.
+- Mesure (téléphone simulé, 4G 10 Mb/s, processeur ×4) : carte visible en 1,8 s (V1 : 12 s), relief 3,8 s, relief détaillé 10 s (surtout du calcul : piste d'amélioration).
