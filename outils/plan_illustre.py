@@ -16,7 +16,7 @@ import relief_hd as R
 
 # ---------- réglages par domaine ----------
 VUES = {
- '7laux': dict(cible=(6.03, 45.262), cap=160, dist=8800, cible_y=0.58, plongee=20, fov=44, vex=1.35,
+ '7laux': dict(cible=(6.03, 45.262), cap=170, dist=8800, cible_y=0.55, plongee=33, fov=44, vex=1.35,
                coeur=(5.96, 6.10, 45.30, 45.215), proche=(5.86, 6.20, 45.36, 45.13), loin=(5.70, 6.60, 45.50, 44.95), soleil=(80, 30)),
 }
 
@@ -255,6 +255,7 @@ def main():
     out = os.environ.get('SORTIE', f'plans/{did}-illustre')
     im.save(out + '.jpg', 'JPEG', quality=86, optimize=True, progressive=True)
     # ---------- pistes, remontées et noms projetés ----------
+    STAT = [0, 0]
     def ligne(tr, pas=12, offset=0):
         out = []
         for (a, b) in zip(tr[:-1], tr[1:]):
@@ -262,7 +263,7 @@ def main():
             for i in range(n): t = i / n; out.append((a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t))
         out.append(tr[-1]); A = np.array(out)
         h = alt_sol(A[:, 0], A[:, 1]) + offset; sx, sy, dp = proj(A[:, 0], A[:, 1], h)
-        vis = visible(sx, sy, dp, marge=30)
+        vis = visible(sx, sy, dp, marge=30); STAT[0] += len(vis); STAT[1] += int(vis.sum())
         segs = []; cur = []
         for x, y, ok in zip(sx, sy, vis):
             if ok: cur.append((round(float(x), 1), round(float(y), 1)))
@@ -275,6 +276,7 @@ def main():
     for i, p in enumerate(PIST):
         s = ligne(p['tr'])
         if s: J['pistes'].append(dict(i=i, n=p['n'], num=p['num'], c=p['c'], len=p['len'], den=p['den'], s=s))
+    print(f'pistes visibles : {100 * STAT[1] / max(1, STAT[0]):.0f} % de la longueur')
     for i, l in enumerate(LIFT):
         a, b = l['tr'][0], l['tr'][-1]; A = np.array([a, b])
         h = alt_sol(A[:, 0], A[:, 1]) + 8; sx, sy, dp = proj(A[:, 0], A[:, 1], h); vis = visible(sx, sy, dp, marge=80)
