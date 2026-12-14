@@ -1897,7 +1897,9 @@ if(!THREE.OrbitControls)await loadJs("lib/OrbitControls.js").catch(()=>loadJs("h
 async function go3d(on){is3d=on;$("b3d").setAttribute("aria-pressed",on);$("b3t").textContent=on?"2D":"3D";$("b3d").setAttribute("aria-label",on?"Revenir à la carte 2D":"Passer en vue 3D");$("box").classList.toggle("is3d",on);if(adding)setAdding(true);
 if(on&&!three){$("load").hidden=false;await new Promise(r=>setTimeout(r,30));try{await Promise.all([need3d(),need("relief"),need("hd")]);await hdLoad();init3d()}catch(err){console.error(err);$("load").textContent="La vue 3D n'a pas pu se charger."}$("load").hidden=!!three}
 set();$("h3d").hidden=!on||store.get("savoie-aide-3d",0)>=3;if(on){$("h3t").textContent=COARSE?"Glisse un doigt pour te déplacer, deux doigts pour tourner et zoomer.":"Glisse pour te déplacer, clic droit pour tourner, molette pour zoomer.";if(!$("h3d").hidden)store.set("savoie-aide-3d",store.get("savoie-aide-3d",0)+1)}
-if(on&&three){three.resize();three.dirty=1;if(cur){const[lo,la]=where(cur.k,cur.i);focus3d(...P(lo,la))}}}
+if(on&&three){three.resize();three.dirty=1;if(cur){const[lo,la]=where(cur.k,cur.i);focus3d(...P(lo,la))}else view2dTo3d()}}
+/* passage en 3D : garder l'endroit regardé en 2D (station, domaine…) au lieu de montrer toutes les Alpes */
+function view2dTo3d(){if(!three||vb.w>650)return;focus3d(vb.x+vb.w/2,vb.y+vb.h/2);const tw=three.tw,dir=tw.pb.clone().sub(tw.b).setLength(Math.max(25,Math.min(vb.w,vb.h*1.4)*1.05));tw.pb=tw.b.clone().add(dir)}
 $("b3d").onclick=()=>go3d(!is3d);$("h3x").onclick=()=>{$("h3d").hidden=true;store.set("savoie-aide-3d",3)};
 
 const ring=d=>d.split("M").filter(Boolean).map(p=>p.replace("Z","").split("L").map(q=>q.split(",").map(Number)));
