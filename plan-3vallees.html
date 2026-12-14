@@ -2621,7 +2621,11 @@ const v=j*nx+i;idx.push(v,v+nx,v+1,v+1,v+nx,v+nx+1)}
 const geo=new THREE.BufferGeometry();geo.setAttribute("position",new THREE.BufferAttribute(pos,3));geo.setAttribute("color",new THREE.BufferAttribute(col,3));if(uv)geo.setAttribute("uv",new THREE.BufferAttribute(uv,2));geo.setIndex(idx);geo.computeVertexNormals();return geo}
 
 /* étiquettes (pastilles + noms) dessinées sur un petit canevas */
-function mkSprite(o){const f=o.size||26,font=`${o.bold?700:600} ${f}px Barlow,system-ui,sans-serif`,c=document.createElement("canvas"),x=c.getContext("2d");x.font=font;
+/* étiquettes 3D : le dessin (canevas + texture) est gardé et réutilisé ; refaire des centaines de canevas à chaque reconstruction bloquait le téléphone plusieurs secondes */
+const SPC=new Map();
+function mkSprite(o){const k=JSON.stringify(o);let e=SPC.get(k);if(!e){if(SPC.size>4000)SPC.clear();e=mkSpriteTex(o);e.t._keep=1;SPC.set(k,e)}
+ const s=new THREE.Sprite(new THREE.SpriteMaterial({map:e.t,depthTest:false,depthWrite:false,transparent:true,sizeAttenuation:false}));s.center.set(e.cx/e.W,.5);s.userData.px=[e.W/2,e.Hh/2];s.renderOrder=10;return s}
+function mkSpriteTex(o){const f=o.size||26,font=`${o.bold?700:600} ${f}px Barlow,system-ui,sans-serif`,c=document.createElement("canvas"),x=c.getContext("2d");x.font=font;
 const mk=o.mk||40,tw=o.text?Math.ceil(x.measureText(o.text).width)+18:0,W=mk+tw,Hh=Math.max(mk,f+16);c.width=W;c.height=Hh;x.font=font;const cy=Hh/2,cx=mk/2;
 if(o.dot){x.beginPath();x.arc(cx,cy,o.r||11,0,7);x.fillStyle=o.dot;x.fill();x.lineWidth=4;x.strokeStyle=o.ring||"#fff";x.stroke()}
 if(o.square){x.fillStyle=o.square;x.strokeStyle="#fff";x.lineWidth=3;x.strokeRect(cx-7,cy-7,14,14);x.fillRect(cx-7,cy-7,14,14)}
@@ -2629,8 +2633,7 @@ if(o.icon||o.glyph){const b=o.ib||30;x.fillStyle=o.box||"#10202f";x.strokeStyle=
  x.save();x.translate(cx-b*.38,cy-b*.38);x.scale(b*.76/24,b*.76/24);x.strokeStyle="#fff";x.lineWidth=2.3;x.lineCap=x.lineJoin="round";if(o.glyph){x.fillStyle="#fff";x.font=`800 ${o.glyph.length>1?13:17}px Barlow,system-ui,sans-serif`;x.textAlign="center";x.textBaseline="middle";x.fillText(o.glyph,12,13);x.textAlign="start"}else x.stroke(new Path2D(o.icon));x.restore()}
 if(o.tri){x.beginPath();x.moveTo(cx,cy-12);x.lineTo(cx+11,cy+8);x.lineTo(cx-11,cy+8);x.closePath();x.fillStyle=o.tri;x.fill();x.lineWidth=3;x.strokeStyle="#fff";x.stroke()}
 if(o.text){x.lineJoin="round";x.lineWidth=7;x.strokeStyle=o.halo||"rgba(255,255,255,.92)";x.fillStyle=o.ink||"#10202f";x.textBaseline="middle";x.strokeText(o.text,mk,cy+1);x.fillText(o.text,mk,cy+1)}
-const t=new THREE.CanvasTexture(c);t.minFilter=THREE.LinearFilter;t.generateMipmaps=false;
-const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,depthTest:false,depthWrite:false,transparent:true,sizeAttenuation:false}));s.center.set(cx/W,.5);s.userData.px=[W/2,Hh/2];s.renderOrder=10;return s}
+const t=new THREE.CanvasTexture(c);t.minFilter=THREE.LinearFilter;t.generateMipmaps=false;return{t,cx,W,Hh}}
 /* ruban posé sur le relief (routes, pistes) */
 function drapePts(coords,step){const out=[];for(let i=0;i<coords.length-1;i++){const[a0,b0]=coords[i],[a1,b1]=coords[i+1],[x0,z0]=P(a0,b0),[x1,z1]=P(a1,b1),n=Math.max(1,Math.ceil(Math.hypot(x1-x0,z1-z0)/step));
 for(let k=0;k<n;k++){const t=k/n,lo=a0+(a1-a0)*t,la=b0+(b1-b0)*t;out.push([x0+(x1-x0)*t,yAt(lo,la),z0+(z1-z0)*t])}}const l=coords[coords.length-1],[x,z]=P(l[0],l[1]);out.push([x,yAt(l[0],l[1]),z]);return out}
@@ -2679,7 +2682,7 @@ cv.addEventListener("pointerup",e=>{if(!down||Math.hypot(e.clientX-down[0],e.cli
 if(adding){const h=ray.intersectObjects(terr)[0];if(h){const l=g.worldToLocal(h.point.clone());startAdd(...UNP(l.x,l.z))}return}
 ray.params.Line.threshold=Math.max(.15,cam.position.distanceTo(ctl.target)*.006);const hs=ray.intersectObjects(three.pick.filter(o=>o.visible));const h=hs.sort((a,b)=>(b.object.userData.pr||0)-(a.object.userData.pr||0)||a.distance-b.distance)[0];
 if(!h){if(sheetOpen())closeSheet();return}const u=h.object.userData;u.k==="s"?show(u.i):u.k==="m"?showM(u.i):u.k==="v"?showV(u.i):u.fn&&u.fn(h)});
-new ResizeObserver(()=>{if(three&&three.rd===rd)three.resize()}).observe(cv);three.resize();build3d();const me=three;
+new ResizeObserver(()=>{if(three&&three.rd===rd)three.resize()}).observe(cv);three.resize();build3dNow();const me=three;
 const wp=new THREE.Vector3();
 (function loop(now){if(me.dead)return;requestAnimationFrame(loop);
  if(tw.a){const k=Math.min(1,(now-tw.t0)/700),e=1-Math.pow(1-k,3);ctl.target.lerpVectors(tw.a,tw.b,e);cam.position.lerpVectors(tw.pa,tw.pb,e);if(k>=1)tw.a=null;three.dirty=1}
@@ -2695,8 +2698,11 @@ const wp=new THREE.Vector3();
 function focus3d(x,z){if(!three)return;const{ctl,cam,tw}=three,t=new THREE.Vector3(x-500,yXY(x,z),z-H/2),dir=cam.position.clone().sub(ctl.target);const d=Math.min(dir.length(),160);dir.setLength(d);if(dir.y<d*.45){dir.y=d*.55;dir.setLength(d)}
 tw.a=ctl.target.clone();tw.b=t;tw.pa=cam.position.clone();tw.pb=t.clone().add(dir);tw.t0=performance.now();three.dirty=1}
 const hooks3d=[];
-function build3d(){if(!three)return;const{dyn}=three;
-dyn.traverse(o=>{o.geometry&&o.geometry.dispose();if(o.material){o.material.map&&o.material.map.dispose();o.material.dispose()}});while(dyn.children.length)dyn.remove(dyn.children[0]);three.pick=[];three.spr=[];
+const out3=(x,z)=>!!PLAN3&&(x<PLAN3.x0||x>PLAN3.x1||z<PLAN3.z0||z>PLAN3.z1); /* hors de la zone 3D : rien à fabriquer */
+/* reconstructions regroupées : plusieurs données qui arrivent coup sur coup = un seul redessin */
+let b3T=0;function build3d(){if(!three||b3T)return;b3T=setTimeout(()=>{b3T=0;build3dNow()},80)}
+function build3dNow(){if(!three)return;clearTimeout(b3T);b3T=0;const{dyn}=three;
+dyn.traverse(o=>{o.geometry&&o.geometry.dispose();if(o.material){o.material.map&&!o.material.map._keep&&o.material.map.dispose();o.material.dispose()}});while(dyn.children.length)dyn.remove(dyn.children[0]);three.pick=[];three.spr=[];
 three.tg.scale.y=lays.re?1:.04;ZS=EXA/UM*(lays.re?1:.04);
 const add=(s,y,x,z,ud,lod,alt)=>{if(PLAN3&&(x<PLAN3.x0||x>PLAN3.x1||z<PLAN3.z0||z>PLAN3.z1))return;s.position.set(x,y,z);Object.assign(s.userData,ud,{lod});dyn.add(s);three.pick.push(s);three.spr.push(s);if(alt){alt.position.copy(s.position);Object.assign(alt.userData,ud);s.userData.alt=alt;dyn.add(alt);three.pick.push(alt)}};
 if(lays.la&&!PLAN3)LK.forEach(l=>{const s=new THREE.Shape();l.forEach(([lo,la],i)=>{const[x,y]=P(lo,la);i?s.lineTo(x,y):s.moveTo(x,y)});const c=l.reduce((a,p)=>[a[0]+p[0]/l.length,a[1]+p[1]/l.length],[0,0]);
@@ -2705,14 +2711,14 @@ const road=(arr,col,w)=>{const mt=flatMat(col);arr.forEach(([,c])=>{const r=ribb
 if(PLAN3){}else if(RT){const fl=k=>RT[k].flatMap(r=>r.c.map(c=>[0,c]));
  if(lays.ro){const o=[];fl("ro").forEach(([,c])=>{const d=drapePts(c,1);for(let k=0;k<d.length-1;k++)o.push(d[k][0],d[k][1]+.25,d[k][2],d[k+1][0],d[k+1][1]+.25,d[k+1][2])});const gm=new THREE.BufferGeometry();gm.setAttribute("position",new THREE.Float32BufferAttribute(o,3));dyn.add(new THREE.LineSegments(gm,new THREE.LineBasicMaterial({color:0x9c8452})))}
  if(lays.rn)road(fl("rn"),0xd9a400,.8);if(lays.au)road(fl("au"),0xe8590c,1.4);
- if(lays.co)RT.cols.forEach(([n,e],i)=>{const[,,lo,la]=RT.cols[i],[x,z]=P(lo,la),s=mkSprite({dot:"#3b5b7a",r:8,text:n+(e?` ${e.toLocaleString("fr-FR")} m`:""),size:20,ink:"#23384d"});add(s,yAt(lo,la)+.8,x,z,{fn:()=>tapHandlers.co({dataset:{i}})},260)})}
+ if(lays.co)RT.cols.forEach(([n,e],i)=>{const[,,lo,la]=RT.cols[i],[x,z]=P(lo,la);if(out3(x,z))return;const s=mkSprite({dot:"#3b5b7a",r:8,text:n+(e?` ${e.toLocaleString("fr-FR")} m`:""),size:20,ink:"#23384d"});add(s,yAt(lo,la)+.8,x,z,{fn:()=>tapHandlers.co({dataset:{i}})},260)})}
 else{if(lays.ro)road(RO,0xd9a400,.9);if(lays.au)road(AU,0xe8590c,1.5)}
 hooks3d.forEach(f=>f(dyn,add));
-if(lays.vi)V.forEach(([n,la,lo,p],i)=>{const[x,z]=P(lo,la),big=p>100000,s=mkSprite({square:"#10202f",text:n,size:big?26:22,bold:big}),a=mkSprite({square:"#10202f",mk:24});a.userData.px=[12,12];a.center.set(.5,.5);
+if(lays.vi)V.forEach(([n,la,lo,p],i)=>{const[x,z]=P(lo,la);if(out3(x,z))return;const big=p>100000,s=mkSprite({square:"#10202f",text:n,size:big?26:22,bold:big}),a=mkSprite({square:"#10202f",mk:24});a.userData.px=[12,12];a.center.set(.5,.5);
  add(s,yAt(lo,la)+.8,x,z,{k:"v",i,pr:1},big?5000:p>25000?520:240,a)});
-if(LV("so"))PEAKS.forEach(([n,al,lo,la,maj])=>{if(!maj&&al<2800)return;const[x,z]=P(lo,la),s=mkSprite({tri:"#5b4a3a",text:`${n} ${al.toLocaleString("fr-FR")} m`,size:22,ink:"#3b2f25"}),a=mkSprite({tri:"#5b4a3a",mk:30});a.userData.px=[15,15];a.center.set(.5,.5);
+if(LV("so"))PEAKS.forEach(([n,al,lo,la,maj])=>{if(!maj&&al<2800)return;const[x,z]=P(lo,la);if(out3(x,z))return;const s=mkSprite({tri:"#5b4a3a",text:`${n} ${al.toLocaleString("fr-FR")} m`,size:22,ink:"#3b2f25"}),a=mkSprite({tri:"#5b4a3a",mk:30});a.userData.px=[15,15];a.center.set(.5,.5);
  add(s,yAt(lo,la)+1,x,z,{k:"pk"},maj?(al>3900?5000:al>3000?900:600):(al>3500?160:al>3200?90:50),maj?a:null)});
-if(lays.st)S.forEach((s,i)=>{if(!vis(s))return;const[x,z]=P(s[2],s[1]),c=C[s[4]],sp=mkSprite({dot:c,text:s[0],size:s[4]==="g"?27:24,bold:s[4]==="g",r:s[4]==="g"?12:10}),a=mkSprite({dot:c,r:s[4]==="g"?12:10});a.center.set(.5,.5);
+if(lays.st)S.forEach((s,i)=>{if(!vis(s))return;const[x,z]=P(s[2],s[1]);if(out3(x,z))return;const c=C[s[4]],sp=mkSprite({dot:c,text:s[0],size:s[4]==="g"?27:24,bold:s[4]==="g",r:s[4]==="g"?12:10}),a=mkSprite({dot:c,r:s[4]==="g"?12:10});a.center.set(.5,.5);
  add(sp,yAt(s[2],s[1])+1.2,x,z,{k:"s",i,pr:3},s[4]==="g"?1250:s[4]==="m"?650:420,a)});
 if(lays.mi)mine.forEach((m,i)=>{const[x,z]=P(m.lo,m.la),s=mkSprite({dot:m.c,text:m.n,r:12});add(s,yAt(m.lo,m.la)+1.4,x,z,{k:"m",i,pr:4})});
 mark3d()}
@@ -2823,7 +2829,10 @@ function nav(st,push=true){if(PLAN)return;if(st.v!=="illu"&&window.Illu)Illu.clo
  barSel(st.v==="home"||st.v==="fav"?st.v:st.from||"exp");
  if(st.v!=="fav")hmEdit=false;render();$("home").scrollTop=0;if(push)hpush(st);
  const t0=SR&&SR.t;srLoad().then(r=>{if(HV===st&&!$("home").hidden&&((r&&r.t)!==t0||srKo))render()})}
-function render(){const v=HV.v;if(v==="home")drawHome();else if(v==="fav")drawFav();else if(v==="exp")drawExp();else if(v==="dom")drawDom(HV.d);else if(v==="sta"){const st=HV,on=()=>HV===st;drawSta(HV.i);if(S[HV.i]){fillMeteo(S[HV.i],on);fillWebcams(S[HV.i],on)}}else if(v==="fond"){const st=HV,on=()=>HV===st;drawFondV(HV.f);const f=FSI[HV.f];if(f){fillMeteo(fsS(f),on);fillWebcams(fsS(f),on)}}}
+/* préchargement discret (sans le démarrer) du moteur 3D et du relief de la station ouverte : « En 3D » s'ouvre plus vite */
+const prefDone=new Set();function pref3d(id){try{if(PLAN||navigator.connection&&navigator.connection.saveData)return;const L=[...(window.THREE?[]:["lib/three.min.js","lib/OrbitControls.js"]),...(id&&!(window.ZONES&&window.ZONES[id])?[`zones/${id}.js?v=${DV}`]:[])];
+ setTimeout(()=>L.forEach(u=>{if(prefDone.has(u))return;prefDone.add(u);const l=document.createElement("link");l.rel="prefetch";l.href=u;document.head.appendChild(l)}),1500)}catch(_){}}
+function render(){const v=HV.v;if(v==="home")drawHome();else if(v==="fav")drawFav();else if(v==="exp")drawExp();else if(v==="dom"){drawDom(HV.d);DOMS[HV.d]&&pref3d(DOMS[HV.d].id)}else if(v==="sta"){const st=HV,on=()=>HV===st;drawSta(HV.i);pref3d(zoneOfSta(HV.i));if(S[HV.i]){fillMeteo(S[HV.i],on);fillWebcams(S[HV.i],on)}}else if(v==="fond"){const st=HV,on=()=>HV===st;drawFondV(HV.f);const f=FSI[HV.f];if(f){fillMeteo(fsS(f),on);fillWebcams(fsS(f),on)}}}
 function closeHome(){if($("home").hidden)return;if(!zoneNext)startLazy();$("home").hidden=true;document.body.classList.remove("athome");hmEdit=false;requestAnimationFrame(()=>{fitAspect();if(three)three.resize();startHelp()})}
 const openHome=()=>nav({v:"home"});
 
@@ -3145,7 +3154,7 @@ function fillLeg(){$("legb").innerHTML=saison==="ete"?`<span><i style="backgroun
 $("leg").open=false;document.addEventListener("pointerdown",e=>{if($("leg").open&&!e.target.closest("#leg"))$("leg").open=false});
 /* pistes en 3D : traits posés sur le relief */
 hooks3d.push((dyn,add)=>{if(!LV("pi")||!LV("pn")||!vf.pi)return;const best=new Map();DOMS.forEach((d,di)=>d.pistes.forEach((p,i)=>{if(!p[0]||p[2]==="c")return;const k=p[0]+"|"+p[2];if(!best.has(k)||best.get(k)[0][3]<p[3])best.set(k,[p,di,i])}));
- best.forEach(([p,di,i])=>{const m=p.c[Math.floor(p.c.length/2)],[x,z]=P(...m),s=mkSprite({text:p[0],size:20,mk:4,ink:PC[p[2]]});s.center.set(.5,.5);add(s,yAt(...m)+.6,x,z,{fn:()=>selPiste(di,"p",i)},PLAN?20:30)})});
+ best.forEach(([p,di,i])=>{const m=p.c[Math.floor(p.c.length/2)],[x,z]=P(...m);if(out3(x,z))return;const s=mkSprite({text:p[0],size:20,mk:4,ink:PC[p[2]]});s.center.set(.5,.5);add(s,yAt(...m)+.6,x,z,{fn:()=>selPiste(di,"p",i)},PLAN?20:30)})});
 hooks3d.push((dyn,add)=>{if(!LV("pi"))return;const inZ=c=>{if(!PLAN3||PLAN3.x0==null)return true;const[x,z]=P(...c[Math.floor(c.length/2)]);return x>=Math.min(PLAN3.x0,PLAN3.x1)&&x<=Math.max(PLAN3.x0,PLAN3.x1)&&z>=Math.min(PLAN3.z0,PLAN3.z1)&&z<=Math.max(PLAN3.z0,PLAN3.z1)}; /* en 3D d'une zone : seulement les tracés posés sur son relief (sinon ils flottent dans le vide) */DOMS.forEach((d,di)=>{
  const mats={};const mat=k=>mats[k]||(mats[k]=(k==="h"||k==="c")?new THREE.LineDashedMaterial({color:PC[k],dashSize:.35,gapSize:.3}):new THREE.LineBasicMaterial({color:PC[k]}));
  if(vf.pi)d.pistes.forEach((p,i)=>{if(!inZ(p.c))return;const pts=drapePts(p.c,.15).map(q=>new THREE.Vector3(q[0],q[1]+.12,q[2])),l=new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),mat(p[2]));if(p[2]==="h"||p[2]==="c")l.computeLineDistances();l.userData={fn:()=>selPiste(di,"p",i),pl:1};dyn.add(l);three.pick.push(l)});
@@ -3184,7 +3193,7 @@ function poiInfo(j){const o=POIS[j],x=o.x,[nm,col]=PCAT[o.k];cur={k:"pt",i:[o.lo
   ...(x.phone?[["Téléphone",`<a href="tel:${esc(x.phone.replace(/\s/g,""))}">${esc(x.phone)}</a>`]]:[]),...(x.website?[["Site",`<a href="${esc(/^https?:\/\//i.test(x.website)?x.website:"https://"+x.website)}" target="_blank" rel="noopener">${esc(x.website.replace(/^https?:\/\//,"").replace(/\/$/,""))}</a>`]]:[])];
  openSheet(`${pic(o.k)}${esc(o.n||nm.replace(/s$/,""))}`,`${nm} · ${DOMS[o.di].nom}`,rows,[],false);$("capx").hidden=false;$("capx").textContent="Données OpenStreetMap : vérifie les horaires sur place.";set();if(three)mark3d()}
 tapHandlers.sv=g=>poiInfo(+g.dataset.j);
-hooks3d.push((dyn,add)=>{if(!LV("sv"))return;POIS.forEach((o,j)=>{if(!poiOn[o.k])return;const[x,z]=P(o.lo,o.la),opt={icon:PICO[o.k]||"M0 0",box:PCAT[o.k][1],mk:34,ib:26,glyph:PTXT[o.k]};const s=mkSprite({...opt,text:o.n||"",size:17}),a=mkSprite(opt);a.center.set(.5,.5);add(s,yAt(o.lo,o.la)+.5,x,z,{fn:()=>poiInfo(j)},PLAN?(PPRI[o.k]<3?14:7):6,PLAN&&PPRI[o.k]<3?a:null)})});
+hooks3d.push((dyn,add)=>{if(!LV("sv"))return;POIS.forEach((o,j)=>{if(!poiOn[o.k])return;const[x,z]=P(o.lo,o.la);if(out3(x,z))return;const opt={icon:PICO[o.k]||"M0 0",box:PCAT[o.k][1],mk:34,ib:26,glyph:PTXT[o.k]};const s=mkSprite({...opt,text:o.n||"",size:17}),a=mkSprite(opt);a.center.set(.5,.5);add(s,yAt(o.lo,o.la)+.5,x,z,{fn:()=>poiInfo(j)},PLAN?(PPRI[o.k]<3?14:7):6,PLAN&&PPRI[o.k]<3?a:null)})});
 /* ===== me localiser (GPS) ===== */
 let locW=null,me=null,meFirst=false;
 addEventListener("error",e=>{try{toast("Erreur : "+(e.message||"inconnue").slice(0,140),9000)}catch(_){}});addEventListener("unhandledrejection",e=>{try{const m=e.reason&&(e.reason.message||String(e.reason));if(m&&!/fetch|network|Load failed|NetworkError/i.test(m))toast("Erreur : "+m.slice(0,140),9000)}catch(_){}});
