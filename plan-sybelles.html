@@ -231,6 +231,11 @@ details.mas[open] .chev{transform:rotate(90deg)}details.mas .slist{padding:0 0 8
 .acts{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}.acts button{flex:1 1 140px;min-height:50px;border-radius:25px;border:1px solid rgba(251,247,244,.3);background:none;color:#fbf7f4;font:600 15px Archivo,Barlow,system-ui,sans-serif;display:flex;align-items:center;justify-content:center;gap:6px}
 .acts button.gold{background:#ffc46b;border-color:#ffc46b;color:#171d33;font-weight:700}.acts svg{width:20px;height:20px}
 .acts+.acts{margin-top:8px}
+.offp{margin-top:18px;border-radius:18px;border:1px dashed rgba(251,247,244,.28);padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+.hm .offp h2{margin:0;font-size:16px}.offp p{margin:0;font-size:13px;color:#c9b3c4}.offp .offn{font-size:11.5px}
+.offl{display:flex;flex-direction:column;gap:8px}.offl a{display:flex;align-items:center;gap:12px;min-height:52px;padding:6px 14px;border-radius:14px;background:#222a48;color:#fbf7f4;text-decoration:none;font-weight:600}
+.offl a svg{width:22px;height:22px;color:#ffc46b;flex:none}.offl a span{flex:1;display:flex;flex-direction:column}.offl a small{font-weight:500;font-size:12px;color:#c9b3c4}.offl a em{font-style:normal;color:#ffc46b;font-size:18px}
+.offl a:hover{outline:1px solid #ffc46b}
 #home button:focus-visible{outline:2px solid #ffc46b;outline-offset:2px}
 .ttl{display:flex;align-items:center;gap:6px;min-width:0}.hbtn{flex:none;width:40px;height:40px;margin-left:-8px;border:0;border-radius:50%;background:none;color:#fff;display:grid;place-items:center}.hbtn:hover{background:rgba(255,255,255,.1)}.hbtn svg{width:22px;height:22px}
 body.plan .hbtn{display:none}
@@ -1768,7 +1773,15 @@ function render(){const v=HV.v;if(v==="home")drawHome();else if(v==="fav")drawFa
 function closeHome(){if($("home").hidden)return;if(!zoneNext)startLazy();$("home").hidden=true;document.body.classList.remove("athome");hmEdit=false;requestAnimationFrame(()=>{fitAspect();if(three)three.resize();startHelp()})}
 const openHome=()=>nav({v:"home"});
 /* plan illustré (vue de face, façon plan papier) : illustre.js + plans/<id>-illustre.* */
-const ILLU=["7laux"];let illuJs=null;
+const ILLU=["7laux"];
+/* plans officiels : on n'en copie aucun (ils appartiennent aux stations), on ouvre leur page sur le site de la station */
+const PLAN_OFF={
+ "7laux":{site:"les7laux.com",l:[["Plan des pistes","https://www.les7laux.com/winter/downhill-skiing-nordic-skiing-other-winter-sports/ski/trail-map/"],["Plan interactif","https://skipass.les7laux.com/fr/plan-interactif"]]},
+ "sybelles":{site:"sybelles.ski",l:[["Plan des pistes","https://www.sybelles.ski/en/skiing-in-les-sybelles/ski-map/"]]},
+ "3vallees":{site:"les3vallees.com",l:[["Plan des pistes","https://www.les3vallees.com/en/guide/the-world-s-largest-ski-area/ski-area-map"]]}};
+const offBlock=d=>{const o=d&&PLAN_OFF[d.id];if(!o)return"";return`<section class="offp" aria-label="Plan officiel de la station"><h2>Plan officiel de la station</h2><p>Le plan dessiné par la station, à consulter sur son site.</p>
+ <div class="offl">${o.l.map(([n,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener">${SVG(IC.map)}<span>${esc(n)}<small>${esc(o.site)}</small></span><em aria-hidden="true">↗</em></a>`).join("")}</div>
+ <p class="offn">S'ouvre sur le site de la station : son contenu lui appartient et n'est pas copié dans Montain.map.</p></section>`};let illuJs=null;
 const etatTxt=d=>{const e=d.stations.map(srOf).find(hasP);return e?`${e.p[0]}/${e.p[1]} pistes · ${e.r[0]}/${e.r[1]} remontées`:""};
 function openIllu(di){const d=DOMS[di];if(!d||!ILLU.includes(d.id))return nav({v:"home"},false);
  illuJs=illuJs||loadJs(`illustre.js?v=${DV}`);
@@ -1812,7 +1825,7 @@ function drawDom(di){const d=DOMS[di];if(!d)return nav({v:"home"},false);const L
  $("hvDom").innerHTML=`<div class="dhero">${panoImg(d)}<div class="dtop"><button class="dback" data-act="back">${SVG(IC.back)}Retour</button></div></div>
  <div class="hv-pad dbody"><p class="kick">${many?"Domaine relié":"Domaine skiable"}${dep?" · "+DEPN[dep]:""}</p><h1>${esc(d.nom)}</h1><p class="hm-sub">${many?L.length+" stations · ":""}≈ ${domKm(d)} km de pistes · ${altRange(L.map(x=>x[0]))}</p>
  <h2>Voir le plan</h2><div class="mtypes">${ILLU.includes(d.id)?`<button class="gold" data-act="pil" data-d="${di}">${SVG(IC.brush)}Plan des pistes<small>Vue illustrée</small></button><button data-act="p2d" data-d="${di}">${SVG(IC.map)}Vue du dessus<small>Carte 2D</small></button>`:`<button data-act="p2d" data-d="${di}">${SVG(IC.map)}Plan 2D<small>Pistes et remontées</small></button>`}<button data-act="p3d" data-d="${di}">${SVG(IC.cube)}Relief 3D<small>Survol du domaine</small></button>${ILLU.includes(d.id)?"":`<button disabled>${SVG(IC.brush)}Plan illustré<small>Bientôt</small></button>`}</div>
- <h2>${many?"Les stations":"La station"}</h2><ul class="slist">${L.map(([,i])=>sRow(i)).join("")}</ul>${srNote()}</div>`}
+ <h2>${many?"Les stations":"La station"}</h2><ul class="slist">${L.map(([,i])=>sRow(i)).join("")}</ul>${offBlock(d)}${srNote()}</div>`}
 
 function drawSta(i){const s=S[i];if(!s)return nav({v:"home"},false);const d=domOf(s[0]),many=d&&d.stations.length>1,e=srOf(s[0]),f=isFav(s[0]),[src,pos]=panoSrc(d,s[2]);
  const NIV=[["vertes","Vertes","#4fbf6a"],["bleues","Bleues","#4f8fe6"],["rouges","Rouges","#e2554c"],["noires","Noires","#e9e4ee"]];
@@ -1828,6 +1841,7 @@ function drawSta(i){const s=S[i];if(!s)return nav({v:"home"},false);const d=domO
  ${d&&ILLU.includes(d.id)?`<div class="acts"><button class="gold" data-act="pil" data-d="${DOMS.indexOf(d)}">${SVG(IC.brush)}Plan des pistes</button></div><div class="acts"><button data-act="s2d" data-i="${i}">${SVG(IC.map)}Vue du dessus</button><button data-act="s3d" data-i="${i}">${SVG(IC.cube)}En 3D</button></div>`:`<div class="acts"><button class="gold" data-act="s2d" data-i="${i}">${SVG(IC.map)}${d?"Plan centré ici":"Voir sur la carte"}</button><button data-act="s3d" data-i="${i}">${SVG(IC.cube)}En 3D</button></div>`}
  ${etat}
  <div class="kv"><div><span>Altitude</span><b>${esc(s[5])} ≈</b></div><div><span>Pistes</span><b>≈ ${s[6]} km${s[6]>=100&&many?" (domaine relié)":""}</b></div><div><span>Domaine</span><b>${esc(s[7])}</b></div>${fj?`<div><span>Forfait jour adulte</span><b>${fj}</b></div>`:""}</div>
+ ${offBlock(d)}
  ${many?`<div class="acts"><button data-act="dom" data-d="${DOMS.indexOf(d)}">Voir le domaine ${esc(d.nom)}</button></div>`:""}
  <p class="srnote">≈ chiffres approximatifs, à vérifier sur le site officiel.</p></div>`}
 
