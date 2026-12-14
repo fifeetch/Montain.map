@@ -1,5 +1,5 @@
 """Panorama des crêtes depuis les tuiles d'altitude (terrarium z11).
-Usage : TUILES=<dossier des tuiles z11> python3 outils/panorama.py savoie 7laux (vues dans VIEWS). Écrit panoramas/<vue>.jpg et panoramas/<vue>.json (lignes de crête + sommets visibles).
+Usage : TUILES=<dossier des tuiles z11> python3 outils/panorama.py savoie 7laux (vues dans VIEWS). Écrit panoramas/<vue>.jpg et panoramas/<vue>.json (lignes de crête + sommets visibles)."""
 import math, json, os, re, sys, numpy as np
 from PIL import Image, ImageFilter
 
@@ -151,6 +151,8 @@ VIEWS = {
  'savoie': dict(w=780, h=1000, cam=(5.93, 45.62, 5200), heading=106, fov=46, horizon=0.30, near=3000, far=170000, min_peak=3300, haze_km=85, vex=1.6, bands=[6, 12, 20, 32, 50, 80, 160]),
  # Belledonne / 7 Laux vus de la Chartreuse
  '7laux': dict(w=780, h=1000, cam=(5.70, 45.31, 4800), heading=112, fov=44, horizon=0.30, near=3000, far=130000, min_peak=2400, vex=1.6, bands=[6, 12, 20, 32, 50, 80, 160]),
+ # Grand Massif vu du nord-ouest (au-dessus du Môle), Mont-Blanc derrière
+ 'grandmassif': dict(w=780, h=1000, cam=(6.45, 46.13, 4600), heading=128, fov=44, horizon=0.30, near=3000, far=130000, min_peak=2500, vex=1.6, bands=[6, 12, 20, 32, 50, 80, 160]),
  # Sybelles vues du nord-ouest
  'sybelles': dict(w=780, h=1000, cam=(6.03, 45.43, 5200), heading=138, fov=44, horizon=0.30, near=3000, far=130000, min_peak=2500, vex=1.6, bands=[6, 12, 20, 32, 50, 80, 160]),
 }
