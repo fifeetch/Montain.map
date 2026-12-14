@@ -2,8 +2,8 @@
    (site publié en https, par ex. GitHub Pages ; sans effet quand on ouvre index.html par double-clic).
    - gros fichiers de données versionnés (relief.js?v=…, routes, sentiers…) et three.js : copie gardée servie tout de suite,
      mise à jour en arrière-plan ;
-   - le reste (pages, data.js, pistes) : réseau d'abord, copie gardée si pas de réseau. */
-const C="montain-map-v1.1d";
+   - le reste (pages, data.js, pistes) : réseau d'abord (2,5 s au plus si une copie existe), sinon copie gardée. */
+const C="montain-map-v1.1e";
 /* appli installée : les fichiers de base sont gardés dès l'installation, pour s'ouvrir même sans réseau */
 const BASE=["./","index.html","data.js","pistes-3vallees.js","pistes-7laux.js","pistes-sybelles.js","fond-sites.js","manifest.webmanifest",
  "icones/icone-192.png","icones/icone-512.png","icones/apple-touch-icon.png","icones/favicon-32.png",
@@ -18,4 +18,8 @@ self.addEventListener("fetch",e=>{const req=e.request,u=new URL(req.url);if(req.
  if(u.origin!==location.origin){if(req.destination==="image")e.respondWith(caches.open(PL).then(c=>c.match(req.url)).then(hit=>hit||fetch(req)).catch(()=>fetch(req)));return}
  if(u.searchParams.has("v")||u.pathname.includes("/lib/")){
   e.respondWith(caches.match(req).then(hit=>{const net=fetch(req).then(r=>put(req,r));if(hit){e.waitUntil(net.catch(()=>{}));return hit}return net}));return}
- e.respondWith(fetch(req).then(r=>put(req,r)).catch(()=>caches.match(req)))});
+ /* réseau d'abord, mais pas plus de 2,5 s quand une copie existe : avec un réseau faible, l'appli s'ouvre avec la copie
+    (sinon l'écran de démarrage restait figé), et la nouvelle version se télécharge en arrière-plan pour la prochaine ouverture */
+ e.respondWith((async()=>{const net=fetch(req).then(r=>put(req,r)),hit=await caches.match(req);if(!hit)return net;
+  const r=await Promise.race([net.catch(()=>null),new Promise(ok=>setTimeout(()=>ok(null),2500))]);
+  if(r&&r.ok)return r;e.waitUntil(net.catch(()=>{}));return hit})())});
