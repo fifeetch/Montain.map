@@ -186,3 +186,4 @@
 - Filet : `fast()` programme un `set()` 400 ms après le dernier mouvement (l'image agrandie ne peut plus rester bloquée).
 - 3D d'une zone : seules les pistes et remontées dont le milieu est dans la zone sont dessinées (avant, celles des Sybelles flottaient dans le vide au-dessus de Valloire).
 - Test : simuler la réponse Open-Meteo (`context.route(/open-meteo/…)`), sinon le bug n'apparaît pas depuis l'environnement cloud.
+- 3D d'une zone : seules les pistes / remontées dont le milieu est dans la zone sont dessinées ; le ski de fond est filtré avec `ZONE` (au premier dessin `three.zone` n'est pas encore posé : tous les tracés de fond des Alpes flottaient dans le vide).

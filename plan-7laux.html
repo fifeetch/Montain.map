@@ -1701,7 +1701,7 @@ tapHandlers.fk=g=>{const r=FOND_RUNS[+g.dataset.r],f=FSI[r[0]];document.querySel
  openSheet(`<span class="dot" style="background:${FC[r[2]]||FC["?"]};border-style:dashed"></span>${esc(r[1]||"Piste de fond")}`,`Ski de fond${f?" · "+esc(f.nom):""}`,
  [["Couleur",FDN[r[2]]?FDN[r[2]][0].toUpperCase()+FDN[r[2]].slice(1):"Non précisée"],["Longueur","≈ "+km(r[4]*1000)],...(r[3]&&FGR[r[3]]?[["Technique",FGR[r[3]]]]:[])],
  f?[["Fiche du domaine nordique",()=>nav({v:"fond",f:f.id,from:"carte"}),"ghost"]]:[],false);$("capx").hidden=false;$("capx").textContent="Tracé OpenStreetMap / OpenSkiMap, longueur approximative. L'ouverture du jour n'est pas connue."};
-hooks3d.push((dyn,add)=>{if(!LV("fd")||!window.FOND_RUNS)return;const bb=three&&three.zone&&PLAN3?PLAN3:null;let x0=-1e9,x1=1e9,z0=-1e9,z1=1e9;
+hooks3d.push((dyn,add)=>{if(!LV("fd")||!window.FOND_RUNS)return;const bb=ZONE&&PLAN3?PLAN3:null; /* ZONE (pas three.zone : pas encore posé au premier dessin) */let x0=-1e9,x1=1e9,z0=-1e9,z1=1e9;
  if(bb){const g=bb.grids[0];[x0,z0]=P(g.lon0,g.lat0);[x1,z1]=P(g.lon1,g.lat1);if(z0>z1)[z0,z1]=[z1,z0]}
  const seg={};FOND_RUNS.forEach(r=>{if(!r.c)r.c=dec(r[5]);const m=r.c[Math.floor(r.c.length/2)],[mx,mz]=P(...m);if(mx<x0||mx>x1||mz<z0||mz>z1)return;const pts=drapePts(r.c,.15),k=FC[r[2]]?r[2]:"?",a=seg[k]||(seg[k]=[]);for(let q=1;q<pts.length;q++)a.push(new THREE.Vector3(pts[q-1][0],pts[q-1][1]+.1,pts[q-1][2]),new THREE.Vector3(pts[q][0],pts[q][1]+.1,pts[q][2]))});
  for(const k in seg){const l=new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(seg[k]),new THREE.LineDashedMaterial({color:FC[k],dashSize:.25,gapSize:.12}));l.computeLineDistances();dyn.add(l)}
@@ -1850,7 +1850,7 @@ $("leg").open=false;document.addEventListener("pointerdown",e=>{if($("leg").open
 /* pistes en 3D : traits posés sur le relief */
 hooks3d.push((dyn,add)=>{if(!LV("pi")||!LV("pn")||!vf.pi)return;const best=new Map();DOMS.forEach((d,di)=>d.pistes.forEach((p,i)=>{if(!p[0]||p[2]==="c")return;const k=p[0]+"|"+p[2];if(!best.has(k)||best.get(k)[0][3]<p[3])best.set(k,[p,di,i])}));
  best.forEach(([p,di,i])=>{const m=p.c[Math.floor(p.c.length/2)],[x,z]=P(...m),s=mkSprite({text:p[0],size:20,mk:4,ink:PC[p[2]]});s.center.set(.5,.5);add(s,yAt(...m)+.6,x,z,{fn:()=>selPiste(di,"p",i)},PLAN?20:30)})});
-hooks3d.push((dyn,add)=>{if(!LV("pi"))return;const inZ=c=>{if(!PLAN3)return true;const[x,z]=P(...c[Math.floor(c.length/2)]);return x>=PLAN3.x0&&x<=PLAN3.x1&&z>=PLAN3.z0&&z<=PLAN3.z1}; /* en 3D d'une zone : seulement les tracés posés sur son relief (sinon ils flottent dans le vide) */DOMS.forEach((d,di)=>{
+hooks3d.push((dyn,add)=>{if(!LV("pi"))return;const inZ=c=>{if(!PLAN3||PLAN3.x0==null)return true;const[x,z]=P(...c[Math.floor(c.length/2)]);return x>=Math.min(PLAN3.x0,PLAN3.x1)&&x<=Math.max(PLAN3.x0,PLAN3.x1)&&z>=Math.min(PLAN3.z0,PLAN3.z1)&&z<=Math.max(PLAN3.z0,PLAN3.z1)}; /* en 3D d'une zone : seulement les tracés posés sur son relief (sinon ils flottent dans le vide) */DOMS.forEach((d,di)=>{
  const mats={};const mat=k=>mats[k]||(mats[k]=(k==="h"||k==="c")?new THREE.LineDashedMaterial({color:PC[k],dashSize:.35,gapSize:.3}):new THREE.LineBasicMaterial({color:PC[k]}));
  if(vf.pi)d.pistes.forEach((p,i)=>{if(!inZ(p.c))return;const pts=drapePts(p.c,.15).map(q=>new THREE.Vector3(q[0],q[1]+.12,q[2])),l=new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts),mat(p[2]));if(p[2]==="h"||p[2]==="c")l.computeLineDistances();l.userData={fn:()=>selPiste(di,"p",i),pl:1};dyn.add(l);three.pick.push(l)});
  const lm=new THREE.LineBasicMaterial({color:0x111111});
