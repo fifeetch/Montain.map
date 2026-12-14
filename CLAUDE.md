@@ -22,7 +22,7 @@
 ## Interface (chantier 1)
 
 - En-tête : titre + recherche (stations, villes, mes points, domaines) avec suggestions.
-- Sous 900 px : barre d'onglets en bas (Carte / Stations / Mes points) ; `#side` passe en plein écran. Au-dessus : `#side` est une colonne à gauche.
+- (V1.1) L'ancienne barre Carte / Stations / Mes points et le panneau `#side` (liste « 73 stations ») sont masqués : une seule barre `nav.hbar` (Accueil · Favoris · Explorer · Carte) partout, « Mes points » est dans l'écran Favoris.
 - Bouton « Calques » : interrupteurs `st pi vi au ro la mi re` (sauvegardés sous `savoie-lays`). Bouton 2D/3D. Fiches en panneau bas (`openSheet`), fermées en glissant. Aide en 3 bulles à la première visite (`savoie-aide-vue`).
 
 ## Plans des pistes (chantier 2)
@@ -110,3 +110,12 @@
 - Écrans dans `#home` (`.hv`) : `hvHome`, `hvFav` (favoris + état du jour), `hvExp` (recherche, filtres 73/74/38, domaines avec plan, liste par massif), `hvDom` (menu d'un domaine : « Voir le plan » 2D / 3D / « Plan illustré · Bientôt », stations du domaine triées par taille), `hvSta` (fiche : boutons « Plan centré ici » / « En 3D », bloc « Aujourd'hui » avec barres par couleur, neige, heure du relevé, forfait).
 - Toucher une station ou un domaine ouvre son menu, plus la carte. Routeur `showV({v:home|fav|exp|dom|sta|carte})`, historique du navigateur (`pushState`, bouton retour du téléphone).
 - SkiRadar : `srLoad()` lit `SR_URL&limit=1000` (sinon l'API ne renvoie que 200 stations sur 315), cache `montain-etat` (15 min). Correspondance par nom normalisé (`norm`) + `SR_ALIAS` (« Les 7 Laux » → « Prapoutel »). Sans chiffre : « pas de relevé », jamais de chiffre inventé. Mention « skiradar.fr » obligatoire.
+
+## 3D par zone et interface unique (V1.1, déc. 2026)
+
+- Fi : la 3D ouverte depuis une station ou un domaine ne doit charger que cette zone, pas toutes les Alpes.
+- `zones/<id>.js` (`window.ZONES[id]` = `{nom, grid, hd}`) : grille ~80 m + relief détaillé ~30 m. Un fichier par domaine avec plan (repris de relief.js / relief-hd.js) et par station hors domaine (carré de rayon 4 à 9 km selon les km de pistes). Fabriqués par `TUILES=<cache> python3 outils/zones.py [noms…]` ; nom de fichier = `slug()` du nom de station (même règle en Python et en JS).
+- `go3d(on, zid)` : avec une zone, charge seulement three.js + `zones/<id>.js` (7 Laux 2,3 s, Aussois 1,8 s en 4G simulée), `ZONE`, `PLAN3` (avec `tex` et `bbox`). Sans zone : toutes les Alpes comme avant. `kill3d()` remplace la scène quand on change de zone. Depuis la carte 2D, `autoZone()` choisit la station sélectionnée ou la plus proche si on est zoomé (vb.w ≤ 160).
+- Les gros fichiers (relief, routes, relief-hd) ne se chargent plus au lancement : `startLazy()` quand la carte 2D s'ouvre (pas pendant les menus ni la 3D d'une zone). En mode plan : tout de suite.
+- Routeur des menus renommé `nav()` (il entrait en conflit avec `showV(i)`, la fiche d'une ville). `goTo(k,i,1)` : depuis un menu, pas d'ancienne fiche et zoom serré.
+- Habillage nuit / or (palette de l'accueil, titres Archivo) sur l'en-tête « Montain.map », les boutons de la carte, les fiches et les menus (variables CSS redéfinies sur ces éléments).
