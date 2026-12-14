@@ -170,3 +170,12 @@
 - Routes : un seul tracé par catégorie (au, rn, ro) au lieu d'un tracé par tronçon.
 - Relief : masque des départements appliqué dans l'image (`bakeMask`) au lieu d'un masque SVG ; calcul des couleurs (`hdCanvasA`) et lecture des images (`prepHD`) découpés en petits morceaux avec des pauses.
 - Résultat : ~3 500 éléments en vue d'ensemble, gestes à 60 images/s, redessin 50 ms, bascule de calque < 120 ms, plus long blocage au chargement ~0,37 s.
+
+## Stabilité carte / 3D sur téléphone (déc. 2026)
+- Zoom vers une station : pas d'agrandissement d'image > ×3 pendant un geste (fast() redessine), pas d'animation pour un saut de zoom > ×4, zoom menu 85 unités.
+- 3D : autoZone() prend la zone 2D en cours (Z2), sinon sur téléphone (COARSE) la station la plus proche du centre (jamais tout le relief des Alpes, trop lourd) avec un message. Échec ou perte du contexte WebGL : message et retour propre en 2D.
+- Erreurs JS affichées en toast « Erreur : … » pour que Fi puisse les signaler.
+- Zone 2D seule : pas de fondu des bords (l'image est en JPEG, le fondu devenait un cadre noir) ; vue limitée à la zone (largeur gardée, marge haut/bas tolérée).
+- Ski de fond : cadrage 2D/3D sur « cb » (cœur des pistes, 8–92 % de la longueur) calculé par outils/fond_cadrage.py à relancer après outils/fond.py ; caméra 3D reculée sur écran en hauteur.
+- Sommets : noms qui se chevauchent masqués (on garde le plus haut).
+- Barre du bas : réagit au doigt levé (tolérance 45 px de glissé), touch-action:none, retour visuel .prs.

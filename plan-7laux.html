@@ -360,7 +360,7 @@ dialog input[type=text]{width:100%;font:inherit;font-size:16px;min-height:46px;p
 /* ===== V1.1 : une seule interface (style de l'accueil) partout ===== */
 .tabs,#side{display:none!important}
 .noh .hbar,.noh body::after{display:none!important}
-.hbar{z-index:250}
+.hbar{z-index:250;touch-action:none;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}.hbar button{transition:transform .08s}.hbar button.prs{color:#ffc46b;transform:scale(.92)}
 body:not(.athome)::after{content:"";flex:none;height:calc(62px + max(8px,env(safe-area-inset-bottom)))}
 body:not(.athome) .hbar{max-width:none;justify-content:center}body:not(.athome) .hbar button{max-width:130px}
 .top,.fab,.season,.vfbar,.legend,.zoom,.pop,.sheet,#sug,.toast,.banner,.hint3d,.prog,.load,.bub,#dlg{--panel:#222a48;--bg:#171d33;--ink:#fbf7f4;--mute:#c9b3c4;--line:rgba(251,247,244,.14);--hover:#2c3558;--acc:#ffc46b;--acc-ink:#171d33;--fd:Archivo,"Barlow Condensed",system-ui,sans-serif;color-scheme:dark;color:var(--ink)}
@@ -1092,13 +1092,13 @@ new ResizeObserver(()=>{RC=null}).observe($("box"));addEventListener("resize",()
 function fitAspect(){const r=rect(),cy=vb.y+vb.h/2;vb.h=vb.w*r.h/r.w;vb.y=cy-vb.h/2;set()}
 function frame(x0,y0,x1,y1){const r=rect(),w=Math.max(x1-x0,(y1-y0)*r.w/r.h),h=w*r.h/r.w;return{x:(x0+x1)/2-w/2,y:(y0+y1)/2-h/2,w,h}}
 function around(x,y,w){const r=rect(),h=w*r.h/r.w,f=sheetOpen()&&!desk()?.3:.5,dx=sheetOpen()&&desk()?-Math.min(200,r.w*.25)*w/r.w:0;return{x:x-w/2+dx,y:y-h*f,w,h}}
-function flyTo(t){cancelAnimationFrame(anim);if(calm||tab!=="map"){vb=t;return set()}const a={...vb},t0=performance.now();
+function flyTo(t){cancelAnimationFrame(anim);if(calm||tab!=="map"||Math.max(t.w/vb.w,vb.w/t.w)>4){vb=t;return set()}const a={...vb},t0=performance.now();
 const step=now=>{let k=Math.min(1,(now-t0)/500);k=1-Math.pow(1-k,3);vb={x:a.x+(t.x-a.x)*k,y:a.y+(t.y-a.y)*k,w:a.w+(t.w-a.w)*k,h:a.h+(t.h-a.h)*k};if(k<1){fast();anim=requestAnimationFrame(step)}else set()};anim=requestAnimationFrame(step)}
 let vbR=null,commitT=0,fastOn=false;
-function fast(){clampVB();if(!vbR||is3d){set();return}const r=rect(),s=vb.w/r.w,k=vbR.w/vb.w;fastOn=true;svg.style.transform=`translate(${(vbR.x-vb.x)/s}px,${(vbR.y-vb.y)/s}px) scale(${k})`}
+function fast(){clampVB();if(!vbR||is3d){set();return}const r=rect(),s=vb.w/r.w,k=vbR.w/vb.w;if(k>3||k<1/3){set();return}fastOn=true;svg.style.transform=`translate(${(vbR.x-vb.x)/s}px,${(vbR.y-vb.y)/s}px) scale(${k})`}
 function commitSoon(ms){clearTimeout(commitT);commitT=setTimeout(set,ms||180)}
-function clampVB(){const LB=PLAN?PLAN.bbox:Z2?Z2.bbox:null;if(LB){const[x0,y1]=P(LB[0],LB[1]),[x1,y0]=P(LB[2],LB[3]),r=vb.h/vb.w,mw=Math.max(x1-x0,(y1-y0)/r)*(PLAN?1.6:1.15);if(vb.w>mw){const cx=vb.x+vb.w/2,cy=vb.y+vb.h/2;vb.w=mw;vb.h=mw*r;vb.x=cx-mw/2;vb.y=cy-vb.h/2}
- const cx=Math.min(x1+10,Math.max(x0-10,vb.x+vb.w/2)),cy=Math.min(y1+10,Math.max(y0-10,vb.y+vb.h/2));vb.x=cx-vb.w/2;vb.y=cy-vb.h/2}}
+function clampVB(){const LB=PLAN?PLAN.bbox:Z2?Z2.bbox:null;if(LB){const[x0,y1]=P(LB[0],LB[1]),[x1,y0]=P(LB[2],LB[3]),r=vb.h/vb.w,mw=PLAN?Math.max(x1-x0,(y1-y0)/r)*1.6:Math.min(x1-x0,Math.max((y1-y0)/r,(x1-x0)*.85));if(vb.w>mw){const cx=vb.x+vb.w/2,cy=vb.y+vb.h/2;vb.w=mw;vb.h=mw*r;vb.x=cx-mw/2;vb.y=cy-vb.h/2}
+ if(PLAN){const cx=Math.min(x1+10,Math.max(x0-10,vb.x+vb.w/2)),cy=Math.min(y1+10,Math.max(y0-10,vb.y+vb.h/2));vb.x=cx-vb.w/2;vb.y=cy-vb.h/2}else{const fit=(a,b,p,s)=>s>=b-a?(a+b-s)/2:Math.min(b-s,Math.max(a,p));vb.x=fit(x0,x1,vb.x,vb.w);vb.y=fit(y0,y1,vb.y,vb.h)}}}
 function set(){clearTimeout(commitT);clampVB();
 svg.setAttribute("viewBox",`${vb.x} ${vb.y} ${vb.w} ${vb.h}`);if(fastOn){svg.style.transform="";fastOn=false}vbR={...vb};const u=vb.w/rect().w;
 const on=g=>cur&&((cur.k==="s"&&g.dataset.i==cur.i)||(cur.k==="m"&&g.dataset.m==cur.i)||(cur.k==="v"&&g.dataset.v==cur.i));
@@ -1147,7 +1147,7 @@ function tapItem(g){if(g.classList.contains("st"))show(+g.dataset.i);else if(g.c
 function where(k,i){if(k==="rk"&&rSel)return rMid();if(k==="pt")return i;if(k==="pk"&&pSel){const d=DOMS[pSel.di],c=(pSel.t==="p"?d.pistes:d.remontees)[pSel.i].c;return c[Math.floor(c.length/2)]}return k==="s"?[S[i][2],S[i][1]]:k==="v"?[V[i][2],V[i][1]]:[mine[i].lo,mine[i].la]}
 function goTo(k,i,q){ /* q : venir d'un menu (pas d'ancienne fiche, zoom serré) */if(k==="s"){if(!vis(S[i]))resetFilters();if(!lays.st){lays.st=1;applyLays()}}if(k==="v"&&!lays.vi){lays.vi=1;applyLays()}if(k==="m"&&!lays.mi){lays.mi=1;applyLays()}
 setTab("map");if(!q)(k==="s"?show:k==="v"?showV:showM)(i);const[lo,la]=where(k,i),[x,y]=P(lo,la);
-requestAnimationFrame(()=>{flyTo(around(x,y,q?45:rect().w*(k==="v"?.5:.36)));if(three&&is3d)focus3d(x,y)})}
+requestAnimationFrame(()=>{flyTo(around(x,y,q?85:rect().w*(k==="v"?.5:.36)));if(three&&is3d)focus3d(x,y)})}
 
 /* ===== recherche ===== */
 let IDX=[],hits=[],hi=-1;
@@ -1213,7 +1213,7 @@ function hdLUT(){const L=new Uint8Array(256*91*3),lerp=(st,h)=>{let i=0;while(i<
  return L}
 function hdCanvas(t,for3d){const g=hdCanvasG(t,for3d);let r=g.next();while(!r.done)r=g.next();return r.value}
 async function hdCanvasA(t){const g=hdCanvasG(t,false);let r=g.next();while(!r.done){await pause();r=g.next()}return r.value}
-function*hdCanvasG(t,for3d){const{w,h}=t,c=document.createElement("canvas");c.width=w;c.height=h;const x=c.getContext("2d"),im=x.createImageData(w,h),d=im.data,L=hdLUT(),dk=!for3d&&DARK(),fe=(t!==HDS[0]||t.zone)&&!for3d?40:0;
+function*hdCanvasG(t,for3d){const{w,h}=t,c=document.createElement("canvas");c.width=w;c.height=h;const x=c.getContext("2d"),im=x.createImageData(w,h),d=im.data,L=hdLUT(),dk=!for3d&&DARK(),fe=t!==HDS[0]&&!for3d?40:0;
  const m=for3d?depMask(t,w,h,Math.max(2,w/400)):null,fade=[184,193,204];
  for(let k=0,n=w*h;k<n;k++){if(k%262144===0&&k)yield;const q=3*(t.al[k]*91+Math.min(90,t.sl[k])),s=t.sh[k]/255,f=.18+1.17*s,p=4*k;let r=L[q]*f,g=L[q+1]*f,b=L[q+2]*(f+(1-f)*.18);
   if(m){const v=(1-m[k])*.62,lum=(r+g+b)/3;r+=(lum*.5+fade[0]*.5-r)*v;g+=(lum*.5+fade[1]*.5-g)*v;b+=(lum*.5+fade[2]*.5-b)*v}
@@ -1251,7 +1251,7 @@ if(!THREE.OrbitControls)await loadJs("lib/OrbitControls.js").catch(()=>loadJs("h
 /* zone 3D : le domaine d'une station, ou un carré autour d'elle (zones/<id>.js, fabriqué par outils/zones.py) */
 const slug=s=>String(s).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"");
 function zoneOfSta(i){const d=(window.DOMAINES||[]).find(d=>d.stations.includes(S[i][0]));return d?d.id:slug(S[i][0])}
-function autoZone(){if(PLAN)return null;if(cur&&cur.k==="s")return zoneOfSta(cur.i);if(vb.w>160)return null;const cx=vb.x+vb.w/2,cy=vb.y+vb.h/2;let b=null,bd=40;S.forEach((s,i)=>{const[x,y]=P(s[2],s[1]),d=Math.hypot(x-cx,y-cy);if(d<bd){bd=d;b=i}});return b==null?null:zoneOfSta(b)}
+function autoZone(){if(PLAN)return null;if(cur&&cur.k==="s")return zoneOfSta(cur.i);if(Z2&&Z2.id)return Z2.id;if(vb.w>160&&!COARSE)return null;const cx=vb.x+vb.w/2,cy=vb.y+vb.h/2;let b=null,bd=vb.w>160?1e9:40;S.forEach((s,i)=>{const[x,y]=P(s[2],s[1]),d=Math.hypot(x-cx,y-cy);if(d<bd){bd=d;b=i}});if(b!=null&&vb.w>160)toast("Vue 3D autour de "+S[b][0]+". Zoome sur une autre station pour la voir en 3D.",6000);return b==null?null:zoneOfSta(b)}
 function needZone(id){const Z=()=>window.ZONES&&window.ZONES[id];return Z()?Promise.resolve(Z()):loadJs(`zones/${id}.js?v=${DV}`).then(Z,()=>null)}
 function kill3d(){if(!three)return;three.dead=1;try{three.ctl.dispose();three.rd.dispose();three.rd.forceContextLoss()}catch(_){}const o=$("gl"),n=o.cloneNode(false);o.replaceWith(n);three=null}
 let zoneNext=false;
@@ -1268,9 +1268,9 @@ let want=on?(PLAN?null:(zid!==undefined?zid:autoZone())):null;
 if(on&&three&&(three.zone||null)!==want)kill3d();
 if(on&&!three){$("load").hidden=false;await new Promise(r=>setTimeout(r,30));try{
  let z=null;if(want){[,z]=await Promise.all([need3d(),needZone(want)]);if(z)await prepHD(z.hd);else want=null}
- if(z){const g=decG(z.grid),D=(window.DOMAINES||[]).find(d=>d.id===want),[x0,z0]=P(g.lon0,g.lat0),[x1,z1]=P(g.lon1,g.lat1);ZONE={id:want,g,hd:z.hd};PLAN3={grids:[g],x0,x1,z0,z1,bbox:D?D.bbox:FSI[want.replace(/^fond-/,"")]&&/^fond-/.test(want)?FSI[want.slice(5)].bb:[g.lon0,g.lat1,g.lon1,g.lat0],tex:z.hd.ok?z.hd:null};need("sommets");if(saison==="hiver")need("fond")}
+ if(z){const g=decG(z.grid),D=(window.DOMAINES||[]).find(d=>d.id===want),[x0,z0]=P(g.lon0,g.lat0),[x1,z1]=P(g.lon1,g.lat1);ZONE={id:want,g,hd:z.hd};PLAN3={grids:[g],x0,x1,z0,z1,bbox:D?D.bbox:FSI[want.replace(/^fond-/,"")]&&/^fond-/.test(want)?(FSI[want.slice(5)].cb||FSI[want.slice(5)].bb):[g.lon0,g.lat1,g.lon1,g.lat0],tex:z.hd.ok?z.hd:null};need("sommets");if(saison==="hiver")need("fond")}
  else{ZONE=null;startLazy();await Promise.all([need3d(),need("relief"),need("hd")]);await hdLoad();PLAN3=PLAN?mkPlan3():null}
- init3d();three.zone=want}catch(err){console.error(err);$("load").textContent="La vue 3D n'a pas pu se charger."}$("load").hidden=!!three}
+ init3d();three.zone=want;const T=three;T.rd.domElement.addEventListener("webglcontextlost",e=>{e.preventDefault();if(three===T&&!T.dead){toast("La 3D a manqué de mémoire sur ce téléphone. Retour à la carte 2D.",9000);kill3d();if(is3d)go3d(false)}})}catch(err){console.error(err);try{kill3d()}catch(_){}three=null;$("load").hidden=true;toast("La vue 3D n'a pas pu s'ouvrir sur ce téléphone ("+String(err&&err.message||err).slice(0,80)+"). Retour à la carte 2D.",9000);return go3d(false)}$("load").hidden=!!three}
 set();$("h3d").hidden=!on||store.get("savoie-aide-3d",0)>=3;if(on){$("h3t").textContent=COARSE?"Glisse un doigt pour te déplacer, deux doigts pour tourner et zoomer.":"Glisse pour te déplacer, clic droit pour tourner, molette pour zoomer.";if(!$("h3d").hidden)store.set("savoie-aide-3d",store.get("savoie-aide-3d",0)+1)}
 if(on&&three){three.resize();three.dirty=1;if(cur){const[lo,la]=where(cur.k,cur.i);focus3d(...P(lo,la))}else if(!three.zone)view2dTo3d()}}
 /* passage en 3D : garder l'endroit regardé en 2D (station, domaine…) au lieu de montrer toutes les Alpes */
@@ -1349,7 +1349,7 @@ three={rd,sc,cam,ctl,g,tg,dyn,hl,terr,mkTerr,pick:[],spr:[],dirty:1,tw,
 /* point de vue de départ : toute la zone, vue du sud-ouest */
 const fitDist=()=>{const a=cv.clientWidth/(cv.clientHeight||1);return Math.min(1500,Math.max(820,820/Math.min(1,a*1.25)))};
 ctl.target.set(20,0,40);cam.position.set(-120,fitDist()*.72,fitDist()*.75);
-if(PLAN3){const{x0,x1,z0,z1}=PLAN3,[bx0,bz1]=P(PLAN3.bbox[0],PLAN3.bbox[1]),[bx1,bz0]=P(PLAN3.bbox[2],PLAN3.bbox[3]),cx=(bx0+bx1)/2-500,cz=(bz0+bz1)/2-H/2,sz=Math.max(bx1-bx0,bz1-bz0)*1.25,cy=yXY(cx+500,cz+H/2);ctl.target.set(cx,cy,cz);cam.position.set(cx-sz*.25,cy+sz*1.05,cz+sz*.95);ctl.maxDistance=Math.max(x1-x0,z1-z0)*2.6;
+if(PLAN3){const{x0,x1,z0,z1}=PLAN3,[bx0,bz1]=P(PLAN3.bbox[0],PLAN3.bbox[1]),[bx1,bz0]=P(PLAN3.bbox[2],PLAN3.bbox[3]),cx=(bx0+bx1)/2-500,cz=(bz0+bz1)/2-H/2,sz=Math.max((bx1-bx0)*Math.max(1,.75*innerHeight/Math.max(1,innerWidth)),bz1-bz0)*1.25,cy=yXY(cx+500,cz+H/2);ctl.target.set(cx,cy,cz);cam.position.set(cx-sz*.25,cy+sz*1.05,cz+sz*.95);ctl.maxDistance=Math.max(x1-x0,z1-z0)*2.6;
  ctl.addEventListener("change",()=>{const t=ctl.target,nx=Math.min(x1-500,Math.max(x0-500,t.x)),nz=Math.min(z1-H/2,Math.max(z0-H/2,t.z));if(nx!==t.x||nz!==t.z){cam.position.x+=nx-t.x;cam.position.z+=nz-t.z;t.x=nx;t.z=nz}})}
 matchMedia("(prefers-color-scheme:dark)").addEventListener("change",()=>setTimeout(()=>{sc.background=bg();sc.fog.color=sc.background;three.dirty=1},50));
 ctl.addEventListener("change",()=>three.dirty=1);
@@ -1419,7 +1419,10 @@ const PEAKS=SOM.map(([n,la,lo,al])=>[n,al,lo,la,1]);
 lazyDone.sommets=()=>{if(PEAKS.osm)return;PEAKS.osm=1;window.SOMMETS_OSM.forEach(([n,al,lo,la])=>{const[x,y]=P(lo,la);if(!SOM.some(q=>{const[a,b]=P(q[2],q[1]);return Math.hypot(a-x,b-y)<(q[0]===n?40:4)}))PEAKS.push([n,al,lo,la,0])});drawSommets();soU=-1;set();if(three)build3d()};
 function drawSommets(){const L=$("L-so");L._all=null;L._vis=null;L.innerHTML=PEAKS.map(([n,al,lo,la,maj],i)=>{const[x,y]=P(lo,la);return`<g class="so" data-i="${i}" data-m="${maj}" data-x="${x}" data-y="${y}" data-al="${al}"><circle class="hc" r="9"/><path d="M0,-6L5.5,4H-5.5Z"/><text x="8" y="4">${esc(n)} ${al.toLocaleString("fr-FR")} m</text></g>`}).join("")}
 onSet.push(u=>{const pn=$("L-pn");if(pn.style.display!=="none"){const v=u<.06;cullKids(pn,v?(V=>g=>ptIn(g,V))(viewBB(.3)):null);if(v)pn.querySelectorAll(".pn").forEach(t=>t.setAttribute("transform",`translate(${t.dataset.x},${t.dataset.y}) rotate(${t.dataset.a}) scale(${u})`))}
-{soU=u;const L=$("L-so"),V=viewBB(.25);cullKids(L,LV("so")?g=>{const a=+g.dataset.al,m=g.dataset.m==="1";return(m?(a>3900||u<.9&&a>2900||u<.5):(a>3500&&u<.4||a>3000&&u<.2||a>2400&&u<.1||u<.05))&&ptIn(g,V)}:null);
+{soU=u;const L=$("L-so"),V=viewBB(.25);let ok=null;if(LV("so")){const cand=(L._all||(L._all=[...L.children])).filter(g=>{const a=+g.dataset.al,m=g.dataset.m==="1";return(m?(a>3900||u<.9&&a>2900||u<.5):(a>3500&&u<.4||a>3000&&u<.2||a>2400&&u<.1||u<.05))&&ptIn(g,V)}).sort((p,q)=>q.dataset.al-p.dataset.al),bx=[];ok=new Set();
+ /* noms qui se chevauchent : on garde le plus haut sommet */
+ for(const g of cand){const x=+g.dataset.x,y=+g.dataset.y,b=[x-7*u,y-11*u,x+(g.textContent.length*6.4+12)*u,y+7*u];if(bx.some(o=>b[0]<o[2]&&b[2]>o[0]&&b[1]<o[3]&&b[3]>o[1]))continue;bx.push(b);ok.add(g)}}
+ cullKids(L,ok?g=>ok.has(g):null);
  for(const g of L.children)if(g._u!==u){g._u=u;g.setAttribute("transform",`translate(${g.dataset.x},${g.dataset.y}) scale(${u})`)}}});let soU=-1;
 tapHandlers.so=g=>{const[n,al,lo,la]=PEAKS[+g.dataset.i];cur={k:"pt",i:[lo,la]};openSheet(`<svg class="i" style="color:#7a5c3e"><use href="#ic-peak"/></svg>${esc(n)}`,"Sommet · Savoie",[["Altitude",al.toLocaleString("fr-FR")+" m"]],[],false);$("capx").hidden=false;$("capx").textContent="Données OpenStreetMap.";set();if(three)mark3d()};
 function drawPistes(){const ord={c:0,h:1,v:2,b:3,r:4,n:5};const L0=$("L-pi");L0._all=null;L0._vis=null;
@@ -1672,7 +1675,12 @@ function drawSta(i){const s=S[i];if(!s)return nav({v:"home"},false);const d=domO
  <p class="srnote">≈ chiffres approximatifs, à vérifier sur le site officiel.</p></div>`}
 
 function goBar(g){if(g==="carte"){if($("home").hidden)return;nav({v:"carte"});return}if(!$("home").hidden&&g===HV.v)return;if(g==="fav")hmEdit=false;nav({v:g})}
-document.querySelector(".hbar").addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(b)goBar(b.dataset.go)});
+/* barre du bas : réagit au doigt levé, même s'il a un peu glissé (le clic seul était parfois annulé par le téléphone) */
+(()=>{const bar=document.querySelector(".hbar");let pd=null,last=0;const clr=()=>bar.querySelectorAll(".prs").forEach(b=>b.classList.remove("prs"));
+ bar.addEventListener("pointerdown",e=>{const b=e.target.closest("[data-go]");pd=b?{b,x:e.clientX,y:e.clientY}:null;if(b)b.classList.add("prs")});
+ bar.addEventListener("pointerup",e=>{clr();const d=pd;pd=null;if(!d||Math.hypot(e.clientX-d.x,e.clientY-d.y)>45)return;last=Date.now();goBar(d.b.dataset.go)});
+ bar.addEventListener("pointercancel",()=>{clr();pd=null});bar.addEventListener("pointerleave",clr);
+ bar.addEventListener("click",e=>{if(Date.now()-last<700)return;const b=e.target.closest("[data-go]");if(b)goBar(b.dataset.go)})})();
 /* actions (un seul écouteur pour tout l'accueil) */
 $("home").addEventListener("click",e=>{const el=e.target.closest("[data-go],[data-act],[data-dp],[data-xk],[data-f],[data-i],[data-d]");if(!el||el.disabled)return;const ds=el.dataset;
  if(ds.xk){expK=ds.xk;drawExp();return}
@@ -1690,7 +1698,7 @@ $("home").addEventListener("click",e=>{const el=e.target.closest("[data-go],[dat
  if(a==="p2d"||a==="p3d"){const d=DOMS[+ds.d];zoneNext=a==="p3d";nav(a==="p2d"?{v:"carte",z:d.id}:{v:"carte",d3:1});requestAnimationFrame(()=>{if(a==="p2d"){if(is3d)go3d(false);planDom(d)}else{cur=null;vb=domFrame(d);fitAspect();go3d(true,d.id)}});return}
  if(a==="s2d"||a==="s3d"){const i=+ds.i;zoneNext=a==="s3d";nav(a==="s2d"?{v:"carte",z:zoneOfSta(i)}:{v:"carte",d3:1});requestAnimationFrame(()=>{closeSheet();if(a==="s2d"&&is3d)go3d(false);goTo("s",i,1);if(a==="s3d")go3d(true,zoneOfSta(i)).then(()=>{if(three&&DOMS.some(d=>d.id===three.zone))focus3d(...P(S[i][2],S[i][1]))})});return}
  if(a==="dom"){nav({v:"dom",d:+ds.d,from:HV.from});return}
- if(a==="f2d"||a==="f3d"){const f=FSI[ds.f];if(!f)return;fondOn();zoneNext=a==="f3d";nav(a==="f2d"?{v:"carte",z:"fond-"+f.id}:{v:"carte",d3:1});requestAnimationFrame(()=>{closeSheet();cur=null;if(a==="f2d"&&is3d)go3d(false);vb=domFrame({bbox:f.bb});fitAspect();set();if(a==="f3d")go3d(true,"fond-"+f.id)});return}
+ if(a==="f2d"||a==="f3d"){const f=FSI[ds.f];if(!f)return;fondOn();zoneNext=a==="f3d";nav(a==="f2d"?{v:"carte",z:"fond-"+f.id}:{v:"carte",d3:1});requestAnimationFrame(()=>{closeSheet();cur=null;if(a==="f2d"&&is3d)go3d(false);vb=domFrame({bbox:f.cb||f.bb});fitAspect();set();if(a==="f3d")go3d(true,"fond-"+f.id)});return}
  if(a==="web")return;
  if(a==="install"){instGo();return}
  if(a==="instx"){store.set("montain-install-plus-tard",Date.now());instUI();return}
@@ -1747,6 +1755,7 @@ tapHandlers.sv=g=>poiInfo(+g.dataset.j);
 hooks3d.push((dyn,add)=>{if(!LV("sv"))return;POIS.forEach((o,j)=>{if(!poiOn[o.k])return;const[x,z]=P(o.lo,o.la),opt={icon:PICO[o.k]||"M0 0",box:PCAT[o.k][1],mk:34,ib:26,glyph:PTXT[o.k]};const s=mkSprite({...opt,text:o.n||"",size:17}),a=mkSprite(opt);a.center.set(.5,.5);add(s,yAt(o.lo,o.la)+.5,x,z,{fn:()=>poiInfo(j)},PLAN?(PPRI[o.k]<3?14:7):6,PLAN&&PPRI[o.k]<3?a:null)})});
 /* ===== me localiser (GPS) ===== */
 let locW=null,me=null,meFirst=false;
+addEventListener("error",e=>{try{toast("Erreur : "+(e.message||"inconnue").slice(0,140),9000)}catch(_){}});addEventListener("unhandledrejection",e=>{try{const m=e.reason&&(e.reason.message||String(e.reason));if(m&&!/fetch|network|Load failed|NetworkError/i.test(m))toast("Erreur : "+m.slice(0,140),9000)}catch(_){}});
 function toast(t,ms=5000){const e=$("toast");e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,ms)}
 function drawMe(){const L=$("L-me");if(!me){L.innerHTML="";return}const[x,y]=P(me.lo,me.la),u=vb.w/rect().w,r=Math.max(me.acc/UM,0);L.innerHTML=`<circle class="me-acc" cx="${x}" cy="${y}" r="${r}"/><circle class="me-dot" cx="${x}" cy="${y}" r="${7*u}" style="stroke-width:${3*u}"/>`;
  if(three){const{hl}=three;if(!three.me){three.me=mkSprite({dot:"#2563c9",r:11,mk:30});three.me.center.set(.5,.5);three.me.renderOrder=11;three.g.add(three.me)}three.me.visible=true;three.me.position.set(x,yAt(me.lo,me.la)+1.2,y);three.dirty=1}}
