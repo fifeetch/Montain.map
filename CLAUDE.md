@@ -100,6 +100,13 @@
 
 - `#home` (plein écran, au-dessus de tout) s'ouvre au lancement, sauf en mode plan (`PLAN`). Images dans `accueil/` : `savoie-aube.svg` (panorama du haut), `<id>-aube.svg` par domaine (cartes), `carte-nuit.jpg` (carte « La carte »).
 - Étiquettes de sommets placées en % sur le panorama (positions tirées du JSON de `outils/panorama.py`).
-- « Mes stations » = favoris (`montain-favoris`, noms de stations) : bouton « ☆ Garder dans mes stations » sur la fiche station (ajouté à `stationActs`), « Gérer » pour retirer (×), carte « Ajouter une station » (ouvre la liste). Sans favori : « À découvrir » = les 3 domaines (ouvre le plan des pistes).
+- « Mes favoris » (`montain-favoris`, noms de stations ; anciennement « Mes stations ») : bouton « ☆ Garder dans mes favoris » sur la fiche station (ajouté à `stationActs`), « Gérer » pour retirer (×), carte « Ajouter une station » (ouvre la liste). Sans favori : « À découvrir » = les 3 domaines (ouvre le menu du domaine).
 - Bouton maison dans l'en-tête (`#bHome`) ; bouton retour du téléphone = retour à l'accueil (`history.pushState` en quittant l'accueil). L'aide de première visite démarre seulement une fois l'accueil fermé (`startHelp`).
 - Sur grand écran : colonne de 520 px, panorama flouté en fond.
+
+## Navigation et état des pistes (V1.1, déc. 2026)
+
+- Fi a gardé l'accueil D et voulu une barre en bas : **Accueil · Favoris · Explorer · Carte** (`nav.hbar`, boutons `data-go`). Maquettes : artifact « Montain.map – Accueil », page Série 3.
+- Écrans dans `#home` (`.hv`) : `hvHome`, `hvFav` (favoris + état du jour), `hvExp` (recherche, filtres 73/74/38, domaines avec plan, liste par massif), `hvDom` (menu d'un domaine : « Voir le plan » 2D / 3D / « Plan illustré · Bientôt », stations du domaine triées par taille), `hvSta` (fiche : boutons « Plan centré ici » / « En 3D », bloc « Aujourd'hui » avec barres par couleur, neige, heure du relevé, forfait).
+- Toucher une station ou un domaine ouvre son menu, plus la carte. Routeur `showV({v:home|fav|exp|dom|sta|carte})`, historique du navigateur (`pushState`, bouton retour du téléphone).
+- SkiRadar : `srLoad()` lit `SR_URL&limit=1000` (sinon l'API ne renvoie que 200 stations sur 315), cache `montain-etat` (15 min). Correspondance par nom normalisé (`norm`) + `SR_ALIAS` (« Les 7 Laux » → « Prapoutel »). Sans chiffre : « pas de relevé », jamais de chiffre inventé. Mention « skiradar.fr » obligatoire.

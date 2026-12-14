@@ -146,6 +146,7 @@ select{font:inherit;font-size:16px;min-height:44px;border-radius:12px;padding:0 
 #home{position:fixed;inset:0;z-index:200;background:#171d33;color:#fbf7f4;font:16px/1.4 Archivo,Barlow,system-ui,sans-serif;overflow-y:auto;overscroll-behavior:contain;color-scheme:dark}
 #home[hidden],.noh #home{display:none}
 #home::before{content:"";position:fixed;inset:-40px;background:url(accueil/savoie-aube.svg) 50% 0/cover;filter:blur(22px) brightness(.5);pointer-events:none}
+.hv{min-height:100dvh;box-sizing:border-box}
 .hm{z-index:1;box-shadow:0 0 60px rgba(0,0,0,.35);background:#171d33}
 .hm{position:relative;max-width:520px;margin:0 auto;padding-bottom:max(28px,env(safe-area-inset-bottom))}
 .hm-pano{position:relative;aspect-ratio:390/500;overflow:hidden}.hm-pano>img{position:absolute;inset:0;width:100%;height:100%;display:block}
@@ -176,6 +177,58 @@ select{font:inherit;font-size:16px;min-height:44px;border-radius:12px;padding:0 
 .hm-map b{color:#fbf7f4;display:block;font-weight:800;font-stretch:112%;font-size:22px;line-height:1.05}.hm-map span{font-size:13px;color:#c9b3c4}
 .hm-map em{align-self:flex-start;font-style:normal;min-height:40px;padding:0 16px;border-radius:20px;background:#ffc46b;color:#171d33;font-weight:700;display:flex;align-items:center}
 .hm-map img{width:132px;object-fit:cover;object-position:60% 60%;flex:none}
+/* barre du bas et écrans Favoris / Explorer / domaine / station */
+.hm{padding-bottom:calc(96px + env(safe-area-inset-bottom))}.hm[hidden]{display:none}
+.hbar{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:100%;max-width:520px;z-index:5;display:flex;box-sizing:border-box;padding:4px 6px max(8px,env(safe-area-inset-bottom));background:rgba(23,29,51,.97);border-top:1px solid rgba(251,247,244,.12)}
+.hbar button{flex:1;min-height:58px;background:none;border:0;color:#c9b3c4;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font:500 12px Archivo,Barlow,system-ui,sans-serif}
+.hbar svg{width:24px;height:24px}.hbar button[aria-current=page]{color:#ffc46b;font-weight:700}.hbar button[aria-current=page] svg{stroke-width:2.3}
+.hv-head{position:sticky;top:0;z-index:3;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:max(14px,env(safe-area-inset-top)) 16px 8px 20px;background:#171d33}
+.hm .hv-head h1{font-size:30px}
+.hv-pad{padding:0 16px}.hv-pad>.hm-hint{margin:0 4px 12px}
+.chip{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;color:#fbf7f4;background:rgba(251,247,244,.09);border-radius:999px;padding:2px 8px 2px 6px;white-space:nowrap}
+.chip::before{content:"";width:7px;height:7px;border-radius:50%;background:#7fd49b;flex:none}.chip.off{color:#c9b3c4;font-weight:500}.chip.off::before{background:rgba(251,247,244,.35)}
+.hm-card .chip{margin-top:6px}
+.flist,.slist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}.slist{gap:0}
+.frow{width:100%;display:flex;gap:12px;align-items:center;padding:10px;border-radius:18px;background:rgba(251,247,244,.06);border:1px solid rgba(251,247,244,.13);color:#fbf7f4;text-align:left;font:inherit}
+.frow img{width:80px;height:80px;border-radius:12px;object-fit:cover;object-position:50% 30%;flex:none}
+.fx{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:4px}.fx b{font-weight:700;font-stretch:105%;font-size:18px;line-height:1.15}.fx small{font-size:12px;color:#c9b3c4}
+.chev{width:20px;height:20px;flex:none;color:#c9b3c4}
+.rmx{width:32px;height:32px;border-radius:50%;flex:none;display:grid;place-items:center;border:1px solid rgba(251,247,244,.4);font-size:18px}
+.addbtn{width:100%;min-height:52px;margin-top:12px;border-radius:16px;border:1px dashed rgba(255,196,107,.6);background:none;color:#ffc46b;font:600 15px Archivo,Barlow,system-ui,sans-serif}
+.srnote{margin:14px 4px 0;font-size:12px;color:#c9b3c4}.srnote a{color:#ffc46b}
+.srow{width:100%;min-height:56px;display:flex;align-items:center;gap:10px;padding:6px 2px;background:none;border:0;border-bottom:1px solid rgba(251,247,244,.1);color:#fbf7f4;text-align:left;font:inherit}
+.srow .dot{width:12px;height:12px}.srow>span:nth-child(2){flex:1;min-width:0}.srow b{display:block;font-weight:700;font-size:16px;line-height:1.2}.srow small{display:block;font-size:12px;color:#c9b3c4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.xsearch{display:flex;align-items:center;gap:10px;height:48px;padding:0 16px;border-radius:24px;background:rgba(251,247,244,.09);border:1px solid rgba(251,247,244,.18);color:#c9b3c4}
+.xsearch svg{width:20px;height:20px;flex:none}.xsearch input{flex:1;min-width:0;background:none;border:0;color:#fbf7f4;font:16px Archivo,Barlow,system-ui,sans-serif;outline:none}
+.xchips{display:flex;gap:8px;margin:12px -16px 4px;padding:0 16px;overflow-x:auto;scrollbar-width:none}.xchips::-webkit-scrollbar{display:none}
+.xchips button{flex:none;min-height:38px;padding:0 14px;border-radius:999px;border:1px solid rgba(251,247,244,.25);background:none;color:#fbf7f4;font:600 14px Archivo,Barlow,system-ui,sans-serif}
+.xchips button[aria-pressed=true]{background:#ffc46b;border-color:#ffc46b;color:#171d33}
+.hm h2.xh{font-size:18px;margin:20px 4px 10px}
+.hm .hm-row.x{margin:0 -16px;padding:2px 16px 6px}
+details.mas{border-bottom:1px solid rgba(251,247,244,.1)}details.mas summary{list-style:none;display:flex;align-items:center;gap:12px;min-height:58px;cursor:pointer}
+details.mas summary::-webkit-details-marker{display:none}details.mas summary>span{flex:1;min-width:0}details.mas summary b{display:block;font-weight:700;font-size:16px}
+details.mas summary small{display:block;font-size:12px;color:#c9b3c4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}details.mas summary em{font-style:normal;font-size:13px;color:#c9b3c4}
+details.mas[open] .chev{transform:rotate(90deg)}details.mas .slist{padding:0 0 8px 12px}
+.dhero{position:relative;height:250px;overflow:hidden}.dhero img{position:absolute;left:0;top:-30px;width:100%;height:330px;object-fit:cover;object-position:50% 22%}
+.dhero::after{content:"";position:absolute;left:0;right:0;bottom:0;height:120px;background:linear-gradient(rgba(23,29,51,0),#171d33)}
+.dtop{position:absolute;left:12px;right:12px;top:max(14px,env(safe-area-inset-top));display:flex;justify-content:space-between;z-index:2}
+.dback{min-height:44px;padding:0 14px 0 8px;border-radius:22px;border:1px solid rgba(251,247,244,.28);background:rgba(23,29,51,.5);color:#fbf7f4;display:flex;align-items:center;gap:4px;font:600 14px Archivo,Barlow,system-ui,sans-serif}
+.dback svg,.dstar svg{width:22px;height:22px}
+.dstar{width:44px;height:44px;border-radius:22px;border:1px solid rgba(251,247,244,.28);background:rgba(23,29,51,.5);color:#fbf7f4;display:grid;place-items:center}.dstar[aria-pressed=true]{background:#ffc46b;border-color:#ffc46b;color:#171d33}
+.dbody{position:relative;margin-top:-70px}
+.kick{margin:0;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#f0c9c0}
+.dbody h1{font-size:34px}.hm .dbody h2{font-size:17px;margin:22px 0 8px}
+.mtypes{display:flex;gap:8px}.mtypes button{flex:1;min-height:96px;border-radius:16px;border:1px solid rgba(251,247,244,.2);background:rgba(251,247,244,.05);color:#fbf7f4;padding:10px 6px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;font:700 14px/1.15 Archivo,Barlow,system-ui,sans-serif}
+.mtypes button svg{width:26px;height:26px;color:#ffc46b}.mtypes small{font-weight:500;font-size:11px;color:#c9b3c4}.mtypes button:disabled svg{color:#c9b3c4}.mtypes button:disabled{opacity:.75}
+.mtypes button:not(:disabled):hover{border-color:#ffc46b}
+.etat{margin-top:16px;border-radius:18px;background:#222a48;border:1px solid rgba(251,247,244,.14);padding:14px 16px;display:flex;flex-direction:column;gap:9px}
+.etat .eh{display:flex;align-items:baseline;justify-content:space-between;gap:10px}.hm .etat h2{margin:0;font-size:16px}.etat .eh small,.etat p{font-size:12px;color:#c9b3c4;margin:0}
+.big{display:flex;gap:18px;flex-wrap:wrap}.big b{font-weight:800;font-stretch:112%;font-size:28px;line-height:1}.big span{font-size:14px;color:#c9b3c4}
+.nbar{display:grid;grid-template-columns:58px 1fr 44px;align-items:center;gap:8px;font-size:13px}.nbar>span:first-child{color:#c9b3c4}.nbar i{height:8px;border-radius:4px;background:rgba(251,247,244,.12);overflow:hidden;display:block}.nbar i b{display:block;height:100%;border-radius:4px}.nbar>span:last-child{text-align:right;font-weight:600}
+.etat .snow{color:#fbf7f4;font-size:13px}
+.kv{margin-top:14px}.kv div{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid rgba(251,247,244,.1);font-size:14px}.kv span{color:#c9b3c4}.kv b{font-weight:600;text-align:right}
+.acts{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}.acts button{flex:1 1 140px;min-height:50px;border-radius:25px;border:1px solid rgba(251,247,244,.3);background:none;color:#fbf7f4;font:600 15px Archivo,Barlow,system-ui,sans-serif;display:flex;align-items:center;justify-content:center;gap:6px}
+.acts button.gold{background:#ffc46b;border-color:#ffc46b;color:#171d33;font-weight:700}.acts svg{width:20px;height:20px}
 #home button:focus-visible{outline:2px solid #ffc46b;outline-offset:2px}
 .ttl{display:flex;align-items:center;gap:6px;min-width:0}.hbtn{flex:none;width:40px;height:40px;margin-left:-8px;border:0;border-radius:50%;background:none;color:#fff;display:grid;place-items:center}.hbtn:hover{background:rgba(255,255,255,.1)}.hbtn svg{width:22px;height:22px}
 body.plan .hbtn{display:none}
@@ -274,10 +327,10 @@ dialog input[type=text]{width:100%;font:inherit;font-size:16px;min-height:46px;p
 <body data-tab="map" data-side="st">
 <!-- accueil : affiché dès la première image, avant que la carte ne soit prête -->
 <div id="home" role="dialog" aria-modal="true" aria-label="Accueil">
- <div class="hm">
+ <div class="hm hv" id="hvHome">
   <div class="hm-pano">
    <img src="accueil/savoie-aube.svg" alt="Panorama des Alpes de Savoie à l'aube, du Mont Pourri à la Dent Parrachée">
-   <div class="hm-top"><span class="hm-brand">Montain.map</span><button class="hm-ico" id="hmQ" aria-label="Chercher une station"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></button></div>
+   <div class="hm-top"><span class="hm-brand">Montain.map</span><button class="hm-ico" id="hmQ" data-act="search" aria-label="Chercher une station"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></button></div>
    <div class="hm-pk" style="left:33.41%;top:29.2%" aria-hidden="true"><b>Mont Pourri</b><small>3 779 m</small><i></i></div>
    <div class="hm-pk" style="left:55.75%;top:29.1%" aria-hidden="true"><b>Grande Casse</b><small>3 855 m</small><i></i></div>
    <div class="hm-pk" style="left:78.56%;top:29.4%" aria-hidden="true"><b>Dent Parrachée</b><small>3 697 m</small><i></i></div>
@@ -286,13 +339,18 @@ dialog input[type=text]{width:100%;font:inherit;font-size:16px;min-height:46px;p
    <h1>Où skies-tu aujourd'hui ?</h1>
    <p class="hm-sub">Panorama calculé depuis le relief réel, des Bauges vers la Vanoise</p>
    <section class="hm-sec" aria-labelledby="hmH">
-    <div class="hm-h"><h2 id="hmH">Mes stations</h2><button class="hm-link" id="hmEdit" hidden>Gérer</button></div>
+    <div class="hm-h"><h2 id="hmH">Mes favoris</h2><button class="hm-link" id="hmEdit" data-act="edit" hidden>Gérer</button></div>
     <p class="hm-hint" id="hmHint"></p>
     <div class="hm-row" id="hmRow"></div>
    </section>
-   <button class="hm-map" id="hmMap"><div><span><b>La carte</b>Savoie, Haute-Savoie, Isère, en relief et en 3D</span><em>Ouvrir la carte</em></div><img src="accueil/carte-nuit.jpg" alt=""></button>
+   <button class="hm-map" id="hmMap" data-go="carte"><div><span><b>La carte</b>Savoie, Haute-Savoie, Isère, en relief et en 3D</span><em>Ouvrir la carte</em></div><img src="accueil/carte-nuit.jpg" alt=""></button>
   </div>
  </div>
+ <div class="hm hv" id="hvFav" hidden></div>
+ <div class="hm hv" id="hvExp" hidden></div>
+ <div class="hm hv" id="hvDom" hidden></div>
+ <div class="hm hv" id="hvSta" hidden></div>
+ <nav class="hbar" aria-label="Navigation principale"><button data-go="home" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5M5.5 9.5V20h13V9.5M10 20v-5.5h4V20"/></svg><span>Accueil</span></button><button data-go="fav"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3.5 2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.8z"/></svg><span>Favoris</span></button><button data-go="exp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></svg><span>Explorer</span></button><button data-go="carte"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6.5 9 4l6 2.5L21 4v13.5L15 20l-6-2.5L3 20z"/><path d="M9 4v13.5M15 6.5V20"/></svg><span>Carte</span></button></nav>
 </div>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -1301,34 +1359,120 @@ function planDom(d){if(saison!=="hiver")setSaison("hiver");if(!lays.pi){lays.pi=
 if(is3d&&three){const cx=(x0+x1)/2,cz=(y0+y1)/2;focus3d(cx,cz);const tw=three.tw,dir=tw.pb.clone().sub(tw.b).setLength(Math.max(x1-x0,y1-y0)*1.25);tw.pb=tw.b.clone().add(dir)}
 else flyTo(frame(x0-4,y0-4,x1+4,y1+4))}
 stationActs=i=>{const d=domOf(S[i][0]);return d?[[`<svg class="i"><use href="#ic-map"/></svg>Plan des pistes`,()=>planDom(d),"btn"],...(PLAN?[]:[[`<svg class="i"><use href="#ic-dl"/></svg>Plan seul, à garder sur le téléphone`,()=>{location.href="plan-"+d.id+".html"},"ghost"]])]:[]};
-/* ===== accueil : « Où skies-tu aujourd'hui ? » et mes stations (favoris) ===== */
+/* ===== accueil, favoris, explorer, menus domaine et station (V1.1) ===== */
 let favs=store.get("montain-favoris",[]);if(!Array.isArray(favs))favs=[];favs=favs.filter(n=>S.some(s=>s[0]===n));
 const isFav=n=>favs.includes(n);
 const PANO={"3vallees":1,"7laux":1,sybelles:1};
-const panoImg=(d,lo)=>d&&PANO[d.id]?`<img src="accueil/${d.id}-aube.svg" alt="" loading="lazy">`:`<img src="accueil/savoie-aube.svg" alt="" loading="lazy" style="object-position:${Math.round(Math.max(0,Math.min(100,(lo-5.6)/1.4*100)))}% 34%">`;
+const panoSrc=(d,lo)=>d&&PANO[d.id]?[`accueil/${d.id}-aube.svg`,""]:["accueil/savoie-aube.svg",`object-position:${Math.round(Math.max(0,Math.min(100,((lo||6.3)-5.6)/1.4*100)))}% 34%`];
+const panoImg=(d,lo)=>{const[s,st]=panoSrc(d,lo);return`<img src="${s}" alt="" loading="lazy"${st?` style="${st}"`:""}>`};
 const domKm=d=>Math.max(0,...S.filter(s=>d.stations.includes(s[0])).map(s=>+s[6]||0));
-function toggleFav(n){const on=!isFav(n);favs=on?[...favs,n]:favs.filter(x=>x!==n);store.set("montain-favoris",favs);drawHome();
- if(cur&&cur.k==="s"&&S[cur.i][0]===n)$("cacts").replaceChildren(...actBtns(stationActs(cur.i)));if($("home").hidden)toast(on?`${n} est dans « Mes stations », sur l'accueil.`:`${n} est retirée de « Mes stations ».`,3500)}
+const fmtN=n=>n.toLocaleString("fr-FR");
+const altRange=L=>{let lo=1e9,hi=0;L.forEach(s=>{const v=(String(s[5]).match(/\d+/g)||[]).map(Number);if(v.length){lo=Math.min(lo,v[0]);hi=Math.max(hi,v[v.length-1])}});return lo<1e9?(lo===hi?fmtN(lo)+" m":fmtN(lo)+"–"+fmtN(hi)+" m"):""};
+const SVG=(d,c="")=>`<svg${c?` class="${c}"`:""} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const IC={chev:'<path d="m9 5 7 7-7 7"/>',back:'<path d="M15 5 8 12l7 7"/>',star:'<path d="m12 3.5 2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.8z"/>',map:'<path d="M3 6.5 9 4l6 2.5L21 4v13.5L15 20l-6-2.5L3 20z"/><path d="M9 4v13.5M15 6.5V20"/>',cube:'<path d="M12 3 20 7.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5 12 12l8-4.5M12 12v9"/>',brush:'<path d="M14.5 4.5 19.5 9.5 11 18l-5 1 1-5z"/><path d="M13 6l5 5"/>',search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>',snow:'<path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9"/>'};
+
+/* état des pistes en direct : SkiRadar (données ouvertes, attribution « skiradar.fr »), gardé 15 min */
+const SR_URL="https://api.skiradar.fr/api/v1/geo-feed?niche=montagne",SR_ALIAS={"les 7 laux":"prapoutel"};
+let SR=store.get("montain-etat",null),srP=null,srKo=false;if(SR&&!SR.d)SR=null;
+function srLoad(){if(SR&&Date.now()-SR.t<15*60e3)return Promise.resolve(SR);if(srP)return srP;
+ return srP=fetch(SR_URL+"&limit=1000").then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(j=>{const d={};(j.stations||[]).forEach(s=>{const n=s.neige||{},f=s.forfaits||{};
+  d[norm(s.name)]={u:s.url,p:[n.pistesOuvertes,n.pistesTotal],r:[n.remonteesOuvertes,n.remonteesTotal],v:n.pistesParNiveau||null,b:n.basCm,h:n.hautCm,c:n.derniereChute,t:n.releveLe,fj:f.jourAdulte,fn:f.nomForfait,fs:f.saison}});
+  SR={t:Date.now(),d};srKo=false;store.set("montain-etat",SR);return SR}).catch(()=>{srKo=true;return SR}).finally(()=>{srP=null})}
+const srOf=n=>{if(!SR)return null;const k=norm(n);return SR.d[SR_ALIAS[k]||k]||null};
+const hasP=e=>e&&e.p&&e.p[1];
+function quand(t){if(!t)return"";const d=new Date(t);if(isNaN(d))return"";const hm=d.toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"}).replace(":"," h "),day=Math.round((new Date(new Date().toDateString())-new Date(d.toDateString()))/864e5);
+ return day<=0?"relevé à "+hm:day===1?"relevé hier à "+hm:"relevé le "+d.toLocaleDateString("fr-FR",{day:"numeric",month:"short"})}
+function etatChip(n,long){const e=srOf(n);if(hasP(e))return`<span class="chip">${e.p[0]}/${e.p[1]} pistes${long&&e.r&&e.r[1]?` · ${e.r[0]}/${e.r[1]} remontées`:""}</span>`;return SR?`<span class="chip off">pas de relevé</span>`:""}
+const srNote=()=>`<p class="srnote">${SR?`Pistes et remontées ouvertes : <a href="https://skiradar.fr" target="_blank" rel="noopener">skiradar.fr</a>, d'après les bulletins des stations.`:srKo?"État des pistes indisponible pour le moment (pas de réseau ?).":"Chargement de l'état des pistes…"}</p>`;
+
+/* favoris */
+function toggleFav(n){const on=!isFav(n);favs=on?[...favs,n]:favs.filter(x=>x!==n);store.set("montain-favoris",favs);if(!$("home").hidden)render();
+ if(cur&&cur.k==="s"&&S[cur.i][0]===n)$("cacts").replaceChildren(...actBtns(stationActs(cur.i)));if($("home").hidden)toast(on?`${n} est dans tes favoris, sur l'accueil.`:`${n} est retirée de tes favoris.`,3500)}
 const actBtns=acts=>acts.map(([lab,fn,cls])=>{const b=document.createElement("button");b.className=cls||"ghost";b.innerHTML=lab;b.onclick=fn;return b});
-if(!PLAN){const base=stationActs;stationActs=i=>[...base(i),[isFav(S[i][0])?"★ Retirer de mes stations":"☆ Garder dans mes stations",()=>toggleFav(S[i][0]),"ghost"]]}
+if(!PLAN){const base=stationActs;stationActs=i=>[...base(i),[isFav(S[i][0])?"★ Retirer des favoris":"☆ Garder dans mes favoris",()=>toggleFav(S[i][0]),"ghost"],["Fiche et état du jour",()=>showV({v:"sta",i}),"ghost"]]}
 let hmEdit=false;
+const subOf=s=>{const d=domOf(s[0]);return(d&&d.stations.length>1?d.nom:s[3])+" · "+s[5]};
+
+/* écrans */
+let HV={v:"home"},expQ="",expDp="";
+const VIEWS={home:"hvHome",fav:"hvFav",exp:"hvExp",dom:"hvDom",sta:"hvSta"};
+const hpush=st=>{try{history.pushState(st,"")}catch(_){}};
+function showV(st,push=true){if(PLAN)return;if(st.v==="carte"){if(push)hpush(st);closeHome();setTab("map");return}
+ HV=st;if($("home").hidden){$("home").hidden=false;document.body.classList.add("athome");closeSheet()}
+ for(const k in VIEWS)$(VIEWS[k]).hidden=k!==st.v;
+ const tb=st.v==="home"||st.v==="fav"?st.v:st.from||"exp";document.querySelectorAll(".hbar button").forEach(b=>b.dataset.go===tb?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current"));
+ if(st.v!=="fav")hmEdit=false;render();$("home").scrollTop=0;if(push)hpush(st);
+ const t0=SR&&SR.t;srLoad().then(r=>{if(HV===st&&!$("home").hidden&&((r&&r.t)!==t0||srKo))render()})}
+function render(){const v=HV.v;if(v==="home")drawHome();else if(v==="fav")drawFav();else if(v==="exp")drawExp();else if(v==="dom")drawDom(HV.d);else if(v==="sta")drawSta(HV.i)}
+function closeHome(){if($("home").hidden)return;$("home").hidden=true;document.body.classList.remove("athome");hmEdit=false;requestAnimationFrame(()=>{fitAspect();if(three)three.resize();startHelp()})}
+const openHome=()=>showV({v:"home"});
+
 function drawHome(){const row=$("hmRow"),has=favs.length;$("hmEdit").hidden=!has;$("hmEdit").textContent=hmEdit?"Terminé":"Gérer";if(!has)hmEdit=false;row.classList.toggle("edit",hmEdit);
- $("hmH").textContent=has?"Mes stations":"À découvrir";
+ $("hmH").textContent=has?"Mes favoris":"À découvrir";
  $("hmHint").textContent=has?(hmEdit?"Touche × pour retirer une station.":""):"Les 3 domaines avec plan des pistes. Touche ☆ sur la fiche d'une station pour la garder ici.";$("hmHint").hidden=!$("hmHint").textContent;
- row.innerHTML=has?favs.map(n=>{const i=S.findIndex(s=>s[0]===n),s=S[i],d=domOf(n);return`<button class="hm-card" data-i="${i}">${panoImg(d,s[2])}<div><b>${esc(n)}</b><span>≈ ${d?domKm(d):s[6]} km de pistes</span></div><span class="hm-x" data-x="${i}" aria-hidden="true">×</span></button>`}).join("")+`<button class="hm-card add" id="hmAdd"><svg class="i"><use href="#ic-plus"/></svg>Ajouter une station</button>`
+ row.innerHTML=has?favs.map(n=>{const i=S.findIndex(s=>s[0]===n),s=S[i],d=domOf(n);return`<button class="hm-card" data-i="${i}">${panoImg(d,s[2])}<div><b>${esc(n)}</b><span>${esc(d&&d.stations.length>1?d.nom:s[3])}</span><br>${etatChip(n)}</div><span class="hm-x" aria-hidden="true">×</span></button>`}).join("")+`<button class="hm-card add" data-go="exp"><svg class="i"><use href="#ic-plus"/></svg>Ajouter une station</button>`
   :DOMS.map((d,di)=>`<button class="hm-card" data-d="${di}">${panoImg(d)}<div><b>${esc(d.nom)}</b><span>≈ ${domKm(d)} km de pistes</span></div></button>`).join("")}
-function openHome(){if(PLAN)return;drawHome();closeSheet();$("home").hidden=false;$("home").scrollTop=0;document.body.classList.add("athome")}
-function closeHome(push=true){if($("home").hidden)return;$("home").hidden=true;document.body.classList.remove("athome");hmEdit=false;try{if(push)history.pushState({carte:1},"")}catch(_){}
- requestAnimationFrame(()=>{fitAspect();if(three)three.resize();startHelp()})}
-addEventListener("popstate",()=>{if(!PLAN&&$("home").hidden)openHome()});
-$("bHome").onclick=()=>{try{history.state&&history.state.carte?history.back():openHome()}catch(_){openHome()}};
-$("hmMap").onclick=()=>{closeHome();setTab("map")};
-$("hmQ").onclick=()=>{closeHome();$("q").focus()};
-$("hmEdit").onclick=()=>{hmEdit=!hmEdit;drawHome()};
-$("hmRow").addEventListener("click",e=>{const x=e.target.closest("[data-x]");if(x){toggleFav(S[+x.dataset.x][0]);return}
- if(e.target.closest("#hmAdd")){closeHome();setTab("st");if(desk())$("q").focus();return}
- const c=e.target.closest(".hm-card");if(!c)return;if(hmEdit){if(c.dataset.i!=null)toggleFav(S[+c.dataset.i][0]);return}closeHome();
- if(c.dataset.d!=null)planDom(DOMS[+c.dataset.d]);else goTo("s",+c.dataset.i)});
+
+function drawFav(){const L=favs.map(n=>S.findIndex(s=>s[0]===n)).filter(i=>i>=0);
+ $("hvFav").innerHTML=`<header class="hv-head"><h1>Mes favoris</h1>${L.length?`<button class="hm-link" data-act="edit">${hmEdit?"Terminé":"Gérer"}</button>`:""}</header><div class="hv-pad">
+ <p class="hm-hint">${!L.length?"Aucune station pour l'instant. Ouvre une station et touche ☆ pour la garder ici.":hmEdit?"Touche une station pour la retirer.":"Tes stations, avec l'état du jour. Touche une station pour ouvrir sa fiche."}</p>
+ <ul class="flist">${L.map(i=>{const s=S[i],d=domOf(s[0]),e=srOf(s[0]),q=hasP(e)?[e.b||e.h?`Neige ${e.b&&e.h&&e.b!==e.h?e.b+"–"+e.h:e.h||e.b} cm`:"",quand(e.t)].filter(Boolean).join(" · "):"";
+  return`<li><button class="frow" data-i="${i}">${panoImg(d,s[2])}<span class="fx"><b>${esc(s[0])}</b><small>${esc(subOf(s))}</small>${etatChip(s[0],true)}${q?`<small>${q}</small>`:""}</span>${hmEdit?`<span class="rmx" aria-label="Retirer">×</span>`:SVG(IC.chev,"chev")}</button></li>`}).join("")}</ul>
+ <button class="addbtn" data-go="exp">+ Ajouter une station</button>${srNote()}</div>`}
+
+function drawExp(){if(!$("xq")){$("hvExp").innerHTML=`<header class="hv-head"><h1>Explorer</h1></header><div class="hv-pad">
+ <label class="xsearch">${SVG(IC.search)}<input id="xq" type="search" placeholder="Une station, un massif, un domaine" aria-label="Chercher une station, un massif ou un domaine" autocomplete="off"></label>
+ <div class="xchips" role="group" aria-label="Département">${[["","Tout"],["73","Savoie"],["74","Haute-Savoie"],["38","Isère"]].map(([k,l])=>`<button data-dp="${k}" aria-pressed="${k===expDp}">${l}</button>`).join("")}</div>
+ <div id="xres"></div></div>`;$("xq").addEventListener("input",e=>{expQ=e.target.value;drawExpRes()})}
+ $("xq").value=expQ;document.querySelectorAll(".xchips button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.dp===expDp));drawExpRes()}
+const sRow=i=>{const s=S[i];return`<li><button class="srow" data-i="${i}"><span class="dot d-${s[4]}"></span><span><b>${esc(s[0])}</b><small>${esc(s[5])} · ≈ ${s[6]} km</small></span>${etatChip(s[0])}${SVG(IC.chev,"chev")}</button></li>`};
+function drawExpRes(){const q=norm(expQ),ok=s=>!expDp||s[8]===expDp,idx=S.map((s,i)=>[s,i]).filter(([s])=>ok(s));
+ if(q){const L=idx.filter(([s])=>[s[0],s[3],s[7]].some(x=>norm(x).includes(q))).sort((a,b)=>a[0][0].localeCompare(b[0][0],"fr"));
+  $("xres").innerHTML=L.length?`<h2 class="xh">${L.length} station${L.length>1?"s":""}</h2><ul class="slist">${L.map(([,i])=>sRow(i)).join("")}</ul>${srNote()}`:`<p class="hm-hint" style="margin-top:16px">Aucune station pour « ${esc(expQ)} ».</p>`;return}
+ const D=DOMS.map((d,di)=>[d,di]).filter(([d])=>S.some(s=>d.stations.includes(s[0])&&ok(s)));
+ const G=new Map();idx.forEach(([s,i])=>{if(!G.has(s[3]))G.set(s[3],[]);G.get(s[3]).push(i)});
+ $("xres").innerHTML=(D.length?`<h2 class="xh">Domaines avec plan des pistes</h2><div class="hm-row x">${D.map(([d,di])=>`<button class="hm-card" data-d="${di}">${panoImg(d)}<div><b>${esc(d.nom)}</b><span>${d.stations.length} station${d.stations.length>1?"s":""} · ≈ ${domKm(d)} km</span></div></button>`).join("")}</div>`:"")
+  +`<h2 class="xh">Par massif</h2>`+[...G.entries()].sort((a,b)=>a[0].localeCompare(b[0],"fr")).map(([m,L])=>`<details class="mas"><summary><span><b>${esc(m)}</b><small>${L.slice(0,4).map(i=>esc(S[i][0])).join(", ")}${L.length>4?"…":""}</small></span><em>${L.length} station${L.length>1?"s":""}</em>${SVG(IC.chev,"chev")}</summary><ul class="slist">${L.sort((a,b)=>S[a][0].localeCompare(S[b][0],"fr")).map(sRow).join("")}</ul></details>`).join("")+srNote()}
+
+function drawDom(di){const d=DOMS[di];if(!d)return showV({v:"home"},false);const L=S.map((s,i)=>[s,i]).filter(([s])=>d.stations.includes(s[0])).sort((a,b)=>"gmp".indexOf(a[0][4])-"gmp".indexOf(b[0][4])||((srOf(b[0][0])||{p:[0,0]}).p[1]||0)-((srOf(a[0][0])||{p:[0,0]}).p[1]||0)||a[0][0].localeCompare(b[0][0],"fr")),many=L.length>1,dep=L[0]&&L[0][0][8];
+ $("hvDom").innerHTML=`<div class="dhero">${panoImg(d)}<div class="dtop"><button class="dback" data-act="back">${SVG(IC.back)}Retour</button></div></div>
+ <div class="hv-pad dbody"><p class="kick">${many?"Domaine relié":"Domaine skiable"}${dep?" · "+DEPN[dep]:""}</p><h1>${esc(d.nom)}</h1><p class="hm-sub">${many?L.length+" stations · ":""}≈ ${domKm(d)} km de pistes · ${altRange(L.map(x=>x[0]))}</p>
+ <h2>Voir le plan</h2><div class="mtypes"><button data-act="p2d" data-d="${di}">${SVG(IC.map)}Plan 2D<small>Pistes et remontées</small></button><button data-act="p3d" data-d="${di}">${SVG(IC.cube)}Relief 3D<small>Survol du domaine</small></button><button disabled>${SVG(IC.brush)}Plan illustré<small>Bientôt</small></button></div>
+ <h2>${many?"Les stations":"La station"}</h2><ul class="slist">${L.map(([,i])=>sRow(i)).join("")}</ul>${srNote()}</div>`}
+
+function drawSta(i){const s=S[i];if(!s)return showV({v:"home"},false);const d=domOf(s[0]),many=d&&d.stations.length>1,e=srOf(s[0]),f=isFav(s[0]),[src,pos]=panoSrc(d,s[2]);
+ const NIV=[["vertes","Vertes","#4fbf6a"],["bleues","Bleues","#4f8fe6"],["rouges","Rouges","#e2554c"],["noires","Noires","#e9e4ee"]];
+ const etat=hasP(e)?`<section class="etat" aria-label="État du jour"><div class="eh"><h2>Aujourd'hui</h2><small>${quand(e.t)}</small></div>
+  <div class="big"><span><b>${e.p[0]}</b>/${e.p[1]} pistes</span>${e.r&&e.r[1]?`<span><b>${e.r[0]}</b>/${e.r[1]} remontées</span>`:""}</div>
+  ${e.v?NIV.filter(([k])=>e.v[k]&&e.v[k].total).map(([k,l,c])=>{const o=e.v[k];return`<div class="nbar"><span>${l}</span><i><b style="width:${Math.round(o.ouvertes/o.total*100)}%;background:${c}"></b></i><span>${o.ouvertes}/${o.total}</span></div>`}).join(""):""}
+  ${e.b||e.h?`<p class="snow">Neige ${e.b?e.b+" cm en bas":""}${e.b&&e.h?", ":""}${e.h?e.h+" cm en haut":""}${e.c?" · dernière chute le "+new Date(e.c).toLocaleDateString("fr-FR",{day:"numeric",month:"short"}):""}</p>`:""}
+  <p>Source : <a href="${esc(e.u||"https://skiradar.fr")}" target="_blank" rel="noopener" style="color:#ffc46b">skiradar.fr</a>${s[0]==="Les 7 Laux"?" (Prapoutel)":""}</p></section>`
+  :`<section class="etat"><div class="eh"><h2>Aujourd'hui</h2></div><p>${SR?"Pas de relevé de pistes ouvertes pour cette station dans les données ouvertes.":srKo?"État des pistes indisponible pour le moment (pas de réseau ?).":"Chargement de l'état des pistes…"}</p></section>`;
+ const fj=e&&e.fj?`${e.fj.toLocaleString("fr-FR",{minimumFractionDigits:2,maximumFractionDigits:2})} €${e.fn?` (${esc(e.fn)}${e.fs?", "+esc(e.fs):""})`:""}`:"";
+ $("hvSta").innerHTML=`<div class="dhero"><img src="${src}" alt=""${pos?` style="${pos}"`:""}><div class="dtop"><button class="dback" data-act="back">${SVG(IC.back)}Retour</button><button class="dstar" data-act="fav" data-i="${i}" aria-pressed="${f}" aria-label="${f?"Retirer des favoris":"Ajouter aux favoris"}"><svg viewBox="0 0 24 24" fill="${f?"currentColor":"none"}" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true">${IC.star}</svg></button></div></div>
+ <div class="hv-pad dbody"><p class="kick">${many?"Station du domaine "+esc(d.nom):"Station"} · ${DEPN[s[8]]}</p><h1>${esc(s[0])}</h1><p class="hm-sub">${esc(s[3])} · station ${T[s[4]].toLowerCase()}</p>
+ <div class="acts"><button class="gold" data-act="s2d" data-i="${i}">${SVG(IC.map)}${d?"Plan centré ici":"Voir sur la carte"}</button><button data-act="s3d" data-i="${i}">${SVG(IC.cube)}En 3D</button></div>
+ ${etat}
+ <div class="kv"><div><span>Altitude</span><b>${esc(s[5])} ≈</b></div><div><span>Pistes</span><b>≈ ${s[6]} km${s[6]>=100&&many?" (domaine relié)":""}</b></div><div><span>Domaine</span><b>${esc(s[7])}</b></div>${fj?`<div><span>Forfait jour adulte</span><b>${fj}</b></div>`:""}</div>
+ ${many?`<div class="acts"><button data-act="dom" data-d="${DOMS.indexOf(d)}">Voir le domaine ${esc(d.nom)}</button></div>`:""}
+ <p class="srnote">≈ chiffres approximatifs, à vérifier sur le site officiel.</p></div>`}
+
+/* actions (un seul écouteur pour tout l'accueil) */
+$("home").addEventListener("click",e=>{const el=e.target.closest("[data-go],[data-act],[data-dp],[data-i],[data-d]");if(!el||el.disabled)return;const ds=el.dataset;
+ if(ds.go){if(ds.go!==HV.v||ds.go==="carte")showV({v:ds.go});return}
+ if(ds.dp!=null){expDp=ds.dp;drawExp();return}
+ const a=ds.act;
+ if(a==="edit"){hmEdit=!hmEdit;render();return}
+ if(a==="search"){showV({v:"exp"});setTimeout(()=>$("xq")&&$("xq").focus(),60);return}
+ if(a==="back"){try{history.back()}catch(_){showV({v:"home"})}return}
+ if(a==="fav"){toggleFav(S[+ds.i][0]);return}
+ if(a==="p2d"||a==="p3d"){const d=DOMS[+ds.d];showV({v:"carte"});requestAnimationFrame(()=>{if(a==="p2d"||is3d)planDom(d);else{vb=domFrame(d);fitAspect();go3d(true)}});return}
+ if(a==="s2d"||a==="s3d"){const i=+ds.i;showV({v:"carte"});requestAnimationFrame(()=>{goTo("s",i);if(a==="s3d"&&!is3d)go3d(true)});return}
+ if(a==="dom"){showV({v:"dom",d:+ds.d,from:HV.from});return}
+ if(ds.i!=null){const i=+ds.i;if(hmEdit&&(HV.v==="fav"||HV.v==="home")){toggleFav(S[i][0]);return}showV({v:"sta",i,from:HV.v==="fav"?"fav":HV.v==="home"?"home":"exp"});return}
+ if(ds.d!=null){showV({v:"dom",d:+ds.d,from:HV.v==="home"?"home":"exp"})}});
+addEventListener("popstate",e=>{if(PLAN)return;const st=e.state&&e.state.v?e.state:{v:"home"};showV(st,false)});
+$("bHome").onclick=()=>showV({v:"home"});
 /* légende repliable */
 function legendVis(v){$("leg").hidden=!v;$("attr").textContent=v?"© contributeurs OpenStreetMap, OpenSkiMap · IGN · INSEE":"Contours IGN · Population INSEE · Données indicatives"}
 function fillLeg(){$("legb").innerHTML=saison==="ete"?`<span><i style="background:${RIC.r};height:5px;opacity:.6"></i>Randonnée balisée</span><span><i style="background:${RIC.v};height:5px;opacity:.6"></i>Itinéraire VTT</span>`+[[1,"Randonnée (T1)"],[2,"Montagne (T2)"],[3,"Montagne exigeante (T3)"],[4,"Alpin (T4 à T6)"]].map(([k,n])=>`<span><i class="dash" style="background:repeating-linear-gradient(90deg,${RDC[k]} 0 5px,transparent 5px 9px)"></i>${n}</span>`).join("")+`<span><b class="lt" style="background:#8a3b12">⌂</b>Refuge</span>`:["v","b","r","n"].map(k=>`<span><i style="background:${PC[k]}"></i>${PN[k][0].toUpperCase()+PN[k].slice(1)}</span>`).join("")+`<span><i class="dash"></i>Hors-piste, itinéraire</span>`+["ts","tc","tp","tk","tapis"].map(k=>`<span>${lti(k)}${LT[k][0]}</span>`).join("")}
@@ -1459,7 +1603,7 @@ new ResizeObserver(()=>fitAspect()).observe(svg);
 requestAnimationFrame(()=>setTimeout(async()=>{for(const k of["relief","sommets","routes",...(saison==="ete"&&!PLAN?["rando"]:[]),"hd"])await need(k)},60));
 vb=home();fitAspect();vb=home();set();setTab(desk()?"map":"map");
 function startHelp(){if(!store.get("savoie-aide-vue",0)&&$("home").hidden&&$("help").hidden)setTimeout(()=>{if(tab!=="map"||!$("home").hidden)return;hs=0;$("help").hidden=false;helpStep()},500)}
-if(!PLAN)openHome();else{$("home").hidden=true;startHelp()}
+if(!PLAN){try{history.replaceState({v:"home"},"")}catch(_){}showV({v:"home"},false)}else{$("home").hidden=true;startHelp()}
 window.APP={P,UNP,H,S,elevAt,yAt:(lo,la)=>yAt(lo,la),hooks3d,mkSprite,ribbon,drapePts,flatMat,build3d,closeSheet,lays,applyLays,set,onSet,tapHandlers,openSheet,goTo,around,flyTo,frame,setTab,stationActs:null,get three(){return three}};
 }
 </script>
