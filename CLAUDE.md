@@ -256,3 +256,14 @@
 - ⋮ (`pmOpts`) : « Remplacer par mon fichier » (ou « Choisir mon fichier » si rien n'est gardé), puis « Retirer du téléphone ».
 - Un fichier choisi est marqué `fic:1`, `ed:"ton fichier"`, et `poAuto` ne le remplace plus jamais par la version du site.
 - Cache `montain-map-v1.1n`.
+
+## Raquettes (15 déc. 2026) — première activité « plein air » hors ski
+- Maquettes validées par Fi : artifact « Montain.map – Raquettes et ski de rando » (Explorer à 4 activités, fiche secteur, fiche itinéraire, carte une activité à la fois, ski de rando en 2 familles). Raquettes codées ; **ski de rando pas encore** (à séparer des raquettes comme fond / alpin).
+- Source : export OpenSkiMap `runs.geojson` (pistes `uses` = `hike` = itinéraires raquettes/piétons balisés, lieux FR-73/74/38). Les traces IGN / FFRandonnée « randonnée hivernale » (Géoportail) n'ont pas de licence de réutilisation : on n'y renvoie que par lien. PDESI Isère (Licence Ouverte) sur opendata.isere.fr, bloqué depuis l'environnement cloud : piste pour plus tard.
+- `python3 outils/raquettes.py <runs.geojson>` écrit `raquettes-sites.js` (`RQ_SITES`, 74 secteurs, ~29 Ko : id, nom, dépt, km, its = itinéraires `[nom, km, D+, alt min, alt max, niveau v/b/r/n/?, trace d/h, boucle 1/0]`, `z` zone, `st` station alpine voisine, `bb`, `cb`) et `raquettes.js` (`RQ_RUNS`, 543 tracés, ~99 Ko). Secteur = domaine OpenSkiMap, sinon commune ; secteurs < 2 km rattachés à un voisin à moins de 6 km.
+- Zones : le secteur reprend la plus petite zone existante qui couvre son cœur ; sinon `TUILES=… python3 outils/zones.py --raquettes` fabrique `zones/raq-<id>.js` (4 aujourd'hui) puis relancer raquettes.py.
+- « Boucle » n'est affiché que si c'est sûr (détection par les extrémités peu fiable : tracés en T) ; jamais « Aller simple ». Durée estimée par l'appli (3 km/h + 300 m/h), marquée ≈. D+ seulement pour les itinéraires ≥ 1 km.
+- **Chargement** : rien au démarrage. `raquettes-sites.js` à l'ouverture de l'onglet Raquettes d'Explorer ou d'une fiche station (bloc « Raquettes à proximité », `fillRqNear`). `raquettes.js` seulement quand on ouvre un itinéraire / la carte d'un secteur ou qu'on allume le calque. Calque `rq` « Raquettes » (hiver) **éteint par défaut** ; `rqOn()` l'allume et charge.
+- Appli : Explorer `expK="raq"` (`drawExpRaq`, par département puis km), écran `hvRaq` (`nav({v:"raq",q:id})`, `drawRaqV` : itinéraires, avertissement, météo / webcams via `qsS`), fiche itinéraire sur la carte (`rqSheet`, cadrage au-dessus de la fiche sur téléphone, à droite du panneau sur grand écran), 2D `q2d` / 3D `q3d` (zone `raq-` cadrée sur `cb`). Traits pointillés mauves `#7b3fb5`, pastilles « R ».
+- Couverture OSM inégale (Les Ménuires, Autrans, Valloire bien couverts) ; 2 itinéraires sur 3 sans niveau.
+- Cache `montain-map-v1.1o`.

@@ -6,7 +6,8 @@ au lieu du relief de toutes les Alpes (≈ 3,7 Mo).
   sans grille fine (nouveaux domaines), relief calculé directement pour la zone (rectangle des pistes + 1,5 km).
 - Autres stations : carré autour de la station (rayon 4 à 9 km selon la taille du domaine), tuiles AWS zoom 12 et 13.
 Usage : TUILES=<dossier cache tuiles> python3 outils/zones.py [nom de station …]   (sans argument : toutes)
-        TUILES=… python3 outils/zones.py --fond [id …]   (domaines de ski de fond de fond-sites.js)"""
+        TUILES=… python3 outils/zones.py --fond [id …]   (domaines de ski de fond de fond-sites.js)
+        TUILES=… python3 outils/zones.py --raquettes   (secteurs raquettes de raquettes-sites.js sans zone, à relancer après outils/raquettes.py)"""
 import sys,os,re,math,json,base64,unicodedata,numpy as np
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 os.chdir(os.path.join(os.path.dirname(os.path.abspath(__file__)),'..'))
@@ -88,6 +89,14 @@ if __name__=='__main__':
         for f in F:
             if sys.argv[2:] and f['id'] not in sys.argv[2:]:continue
             ecrire('fond-'+f['id'],f['nom'],*zone_fond(f))
+        sys.exit()
+    if sys.argv[1:2]==['--raquettes']:     # secteurs raquettes sans zone voisine (z absent) : zones/raq-<id>.js, puis z ajouté
+        p='raquettes-sites.js';t=open(p,encoding='utf-8').read();i=t.index('window.RQ_SITES=')+len('window.RQ_SITES=')
+        F=json.loads(t[i:t.rstrip().rstrip(';').rindex(']')+1])
+        for f in F:
+            if 'z' in f or sys.argv[2:] and f['id'] not in sys.argv[2:]:continue
+            ecrire('raq-'+f['id'],f['nom'],*zone_fond(f));f['z']='raq-'+f['id']
+        open(p,'w',encoding='utf-8').write(t[:i]+json.dumps(F,ensure_ascii=False,separators=(',',':'))+";\n")
         sys.exit()
     S=stations();D=domaines();veut=set(sys.argv[1:])
     dans={n:d for d in D for n in d['stations']}
