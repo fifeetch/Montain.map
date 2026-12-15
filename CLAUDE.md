@@ -249,3 +249,10 @@
 - `venir.js` (`window.VENIR`, 69 stations, 14 Ko, chargé à l'ouverture d'une fiche par `needVenir`), écrit par `python3 outils/venir.py savoie.osm.pbf haute_savoie.osm.pbf isere.osm.pbf` (~1 min 30). Réglages à la main dans l'outil : `EXTRA` (Les Arcs : funiculaire depuis Bourg-Saint-Maurice), `PAS_GARE` (Les Carroz : Magland proche à vol d'oiseau mais 1 000 m plus bas). Gares du tramway du Mont-Blanc exclues ; navettes : lignes « été », réseaux régionaux (Cars Région, M réso…) et noms d'une ou deux lettres retirés ; parkings pour cars / camping-cars retirés.
 - Pas d'horaires ni de temps de trajet (il faudrait un calculateur d'itinéraire). Horaires des navettes en données ouvertes seulement pour quelques stations (Transaltitude, Val d'Isère, Courchevel, 2 Alpes, Saisies) : piste pour plus tard.
 - Cache `montain-map-v1.1m`.
+
+## Plan officiel : choisir son propre fichier (15 déc. 2026)
+- Fi (Flaine, Grand Massif) : « Garder » enregistrait tout seul un plan qui n'était pas le bon, sans pouvoir choisir son PDF.
+- « Garder » (`plkeep`) ouvre maintenant `pmKeep(i)` : « Le plan proposé » (format, poids, éditeur, date) avec « Le voir d'abord » (`data-pm="see"` → `poOpen`) / « Garder celui-ci » (`data-pm="keep"` → `keepAuto`, ancien comportement), puis « Ou ton propre fichier » → « Choisir mon fichier » (`poPick`).
+- ⋮ (`pmOpts`) : « Remplacer par mon fichier » (ou « Choisir mon fichier » si rien n'est gardé), puis « Retirer du téléphone ».
+- Un fichier choisi est marqué `fic:1`, `ed:"ton fichier"`, et `poAuto` ne le remplace plus jamais par la version du site.
+- Cache `montain-map-v1.1n`.

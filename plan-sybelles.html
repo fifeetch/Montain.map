@@ -383,6 +383,7 @@ dialog input[type=text]{width:100%;font:inherit;font-size:16px;min-height:46px;p
 .bp-n{display:flex;align-items:center;gap:10px;width:100%;padding:8px 0;border:0;border-top:1px solid rgba(251,247,244,.08);background:none;color:#fbf7f4;font:inherit;font-size:14px;text-align:left}.bp-c>b+.bp-n,.bp-c>p+.bp-n{border-top:0}
 .bp-n span{flex:1;min-width:0;display:flex;flex-direction:column}.bp-n small{font-size:11.5px;color:#c9b3c4}.bp-n em{font-style:normal;font-weight:800;color:#ffc46b}.bp-n .chev{width:16px;height:16px;color:#c9b3c4}
 .bp-sm{padding-top:6px;border-top:1px solid rgba(251,247,244,.08)}
+.pmch{display:flex;flex-direction:column;gap:6px;padding:12px;border-radius:14px;background:#171d33}.pmch small{font-size:12.5px;color:#c9b3c4;line-height:1.4}.pmch-b{display:flex;gap:8px;margin-top:4px}.pmch-b button{flex:1;margin:0;min-height:48px;border-radius:24px;font:700 14.5px Archivo,Barlow,system-ui,sans-serif}.pmch-b button:not(.gold){background:transparent;color:#fbf7f4;border:1.5px solid rgba(255,255,255,.25)}
 .vn-go{display:grid;place-items:center;min-height:46px;border-radius:23px;background:#ffc46b;color:#171d33;font:700 14px Archivo,Barlow,system-ui,sans-serif;text-decoration:none}
 .vn-s{margin:4px 0 -2px;font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#c9b3c4}.vn-p{margin:0;font-size:13.5px;line-height:1.45;color:#e7dde6}
 .vn-r{display:flex;flex-direction:column;padding:9px 12px;border-radius:12px;background:#171d33}.vn-r b{font-size:14.5px;font-weight:600}.vn-r small{font-size:12px;color:#c9b3c4}
@@ -2008,7 +2009,7 @@ async function poKeep(n,p){if(!poOK||!p||!p.u||poBusy.has(p.u))return false;poBu
 async function poImport(n,p,file){if(!poOK||!p||!p.u||!file)return false;poBusy.add(p.u);delete poErr[p.u];poRefresh();
  try{let b=file;const pdf=/pdf/i.test(file.type)||/\.pdf$/i.test(file.name||"");if(pdf)b=await pdfToJpeg(file);else if(!/^image\//.test(file.type))throw new Error("type");
   const c=await caches.open(PO_C),key=new URL("plan-off/"+hashS(p.u)+".jpg",location.href).href;await c.put(key,new Response(b,{headers:{"content-type":b.type||"image/jpeg"}}));
-  const old=PO[p.u];PO[p.u]={ns:[...new Set([...(old&&old.ns||[]),n])],f:p.f,k:"img",key,o:b.size,t:Date.now(),m:p.m,ed:p.ed,pg:p.pg,dom:p.dom,fic:1};poSv();return true}
+  const old=PO[p.u];PO[p.u]={ns:[...new Set([...(old&&old.ns||[]),n])],f:"image",k:"img",key,o:b.size,t:Date.now(),m:p.m,ed:"ton fichier",pg:p.pg,dom:p.dom,fic:1};poSv();return true}
  catch(err){console.error(err);poErr[p.u]="fic";return false}
  finally{poBusy.delete(p.u);poRefresh()}}
 function poPick(i){const inp=document.createElement("input");inp.type="file";inp.accept="application/pdf,.pdf,image/*";inp.style.display="none";document.body.appendChild(inp);
@@ -2035,7 +2036,7 @@ async function poDrop(u){const m=PO[u];delete PO[u];delete poErr[u];poSv();try{c
 async function poSrc(u){const m=PO[u];if(m&&poOK)try{const c=await caches.open(PO_C);if(m.k==="img"){const r=await c.match(m.key);if(r)return{src:URL.createObjectURL(await r.blob()),off:true,blob:true}}else if(navigator.serviceWorker&&navigator.serviceWorker.controller&&await c.match(u))return{src:u,off:true}}catch(_){}
  return{src:u,off:false}}
 let poAutoDone=false;
-function poAuto(){if(poAutoDone||!poOK||navigator.onLine===false||!SR)return;poAutoDone=true;for(const u of Object.keys(PO)){const m=PO[u];for(const n of m.ns||[]){const e=srOf(n);if(!e)continue;const p=planOf(n);
+function poAuto(){if(poAutoDone||!poOK||navigator.onLine===false||!SR)return;poAutoDone=true;for(const u of Object.keys(PO)){const m=PO[u];if(m.fic)continue;for(const n of m.ns||[]){const e=srOf(n);if(!e)continue;const p=planOf(n);
  if(p&&p.u&&(p.u!==u||p.m&&m.m&&p.m!==m.m)){poKeep(n,p).then(ok=>{if(ok&&p.u!==u)poDrop(u)});break}}}}
 function pcard(n,i){const p=planOf(n);if(!p)return"";if(poOK)setTimeout(()=>poPre(p),0);const sv=p.u&&PO[p.u],busy=p.u&&poBusy.has(p.u),er=p.u&&poErr[p.u];
  const two=poOK&&!sv&&(p.u?(er==="pdf"||er==="fic"||er==="dead"||er==="conv"||!er&&poNC.includes(p.u)):!!p.loc),
@@ -2050,14 +2051,25 @@ function pcard(n,i){const p=planOf(n);if(!p)return"";if(poOK)setTimeout(()=>poPr
  <button class="popen" data-act="plopen" data-i="${i}">${p.u?"Ouvrir":"Voir"}${!sv&&(!p.u||p.f!=="image")?'<em aria-hidden="true">↗</em>':""}</button>${side}</div>
  ${msg?`<p class="perr">${msg}</p>`:""}</section>`}
 /* options du plan officiel (bouton ⋮) : détails, retirer du téléphone, page du site, tous les plans */
+/* « Garder » : montrer le plan proposé (source, date) et laisser choisir son propre fichier */
+function keepAuto(i){const n=S[i][0],p=planOf(n);if(!p||!p.u)return;if(poNC.includes(p.u))return pmGuide(i);poKeep(n,p).then(ok=>{if(!ok&&/pdf|dead/.test(poErr[p.u]||""))pmGuide(i)})}
+function pmKeep(i){const n=S[i]&&S[i][0],p=n&&planOf(n);if(!p)return;
+ const src=[p.dom?"Plan du domaine "+p.dom:"",p.f==="image"?"Image":p.f==="pdf"?"PDF":"",moS(p.o),[p.ed||hostOf(p.u||p.pg),p.m?dFr(p.m,{month:"short",year:"numeric"}):""].filter(Boolean).join(", ")].filter(Boolean).join(" · ");
+ pmMode="keep";pmCtx=null;$("pmBody").innerHTML=`<h2 id="pmT">Garder le plan de ${esc(n)}</h2>
+ ${p.u&&!/^local:/.test(p.u)?`<div class="pmch"><b>Le plan proposé</b><small>${esc(src)}</small><div class="pmch-b"><button data-pm="see" data-i="${i}">Le voir d'abord</button><button class="gold" data-pm="keep" data-i="${i}">Garder celui-ci</button></div></div>`:""}
+ <div class="pmch"><b>Ou ton propre fichier</b><small>Un plan PDF ou une image que tu as déjà téléchargé (dans « Téléchargements »).</small><div class="pmch-b"><button class="gold" data-pm="pick" data-i="${i}">Choisir mon fichier</button></div></div>
+ ${p.pg?`<a class="pmbig" href="${esc(p.pg)}" target="_blank" rel="noopener">Page du plan sur le site de la station ↗</a>`:""}
+ <button data-pm="close">Annuler</button>`;pmShow()}
 function pmOpts(i){const n=S[i]&&S[i][0],p=n&&planOf(n);if(!p)return;const sv=p.u&&PO[p.u],
-  meta=[p.dom?"Domaine "+p.dom:"",p.u?(p.f==="image"?"Image":p.f==="pdf"?"PDF":"Fichier"):"Sur le site de la station",moS(sv&&sv.k==="img"?sv.o:p.o),[p.ed||hostOf(p.u||p.pg),p.m?dFr(p.m,{month:"short",year:"numeric"}):""].filter(Boolean).join(", ")].filter(Boolean).join(" · ");
+  meta=sv&&sv.fic?["Ton fichier",moS(sv.o)].filter(Boolean).join(" · "):[p.dom?"Domaine "+p.dom:"",p.u?(p.f==="image"?"Image":p.f==="pdf"?"PDF":"Fichier"):"Sur le site de la station",moS(sv&&sv.k==="img"?sv.o:p.o),[p.ed||hostOf(p.u||p.pg),p.m?dFr(p.m,{month:"short",year:"numeric"}):""].filter(Boolean).join(", ")].filter(Boolean).join(" · ");
  pmMode="opts";pmCtx=null;$("pmBody").innerHTML=`<h2 id="pmT">Plan officiel · ${esc(n)}</h2><p class="pnote" style="font-size:13px">${esc(meta)}</p>
- ${sv?`<p>Gardé sur ton téléphone le ${dFr(sv.t)} : lisible sans réseau, sur les pistes.</p><button data-pm="drop" data-u="${esc(p.u)}">Retirer du téléphone</button>`:""}
+ ${sv?`<p>${sv.fic?"Ton fichier, gardé":"Gardé"} sur ton téléphone le ${dFr(sv.t)} : lisible sans réseau, sur les pistes.</p>`:""}
+ ${poOK?`<button class="gold" data-pm="pick" data-i="${i}">${sv?"Remplacer par mon fichier":"Choisir mon fichier (PDF ou image)"}</button>`:""}
+ ${sv?`<button data-pm="drop" data-u="${esc(p.u)}">Retirer du téléphone</button>`:""}
  ${!poOK&&(p.u||p.loc)?`<p class="pnote" style="font-size:13px">Pour le garder hors ligne, ouvre Montain.map depuis son adresse (ou l'appli installée).</p>`:""}
  ${p.pg?`<a class="pmbig" href="${esc(p.pg)}" target="_blank" rel="noopener">Page du plan sur le site de la station ↗</a>`:""}
  ${Object.keys(PO).length?`<button data-pm="gere">Tous mes plans gardés</button>`:""}
- <p class="pnote">Plan publié par la station${p.loc?"":p.u||p.pg?", lien fourni par skiradar.fr":""}. Gardé seulement sur ton téléphone : rien n'est copié sur Montain.map.</p>
+ <p class="pnote">${sv&&sv.fic?"Le fichier que tu as choisi":"Plan publié par la station"+(p.loc?"":p.u||p.pg?", lien fourni par skiradar.fr":"")}. Gardé seulement sur ton téléphone : rien n'est copié sur Montain.map.</p>
  <button class="gold pfbtn" data-pm="close">Fermer</button>`;pmShow()}
 function poRefresh(){if($("home").hidden)return;const c=$("pcard");if(c&&HV.v==="sta"){const x=document.createElement("div");x.innerHTML=pcard(c.dataset.n,+c.dataset.i);if(x.firstElementChild)c.replaceWith(x.firstElementChild)}if(HV.v==="fav")drawFav();if(!$("pmod").hidden&&pmMode==="gere")pmGere()}
 async function poOpen(i){const n=S[i]&&S[i][0],p=n&&planOf(n);if(!p)return;const sv=p.u&&PO[p.u];
@@ -2133,7 +2145,7 @@ function pmGere(){pmMode="gere";const L=Object.keys(PO),tot=L.reduce((a,u)=>a+(P
  ${L.map(u=>{const m=PO[u];return`<div class="pmrow"><span><b>${esc((m.ns||[]).join(", "))}</b><small>${[m.f==="pdf"?"PDF":"Image",m.k==="img"?moS(m.o):"",m.ed,"gardé le "+dFr(m.t)].filter(Boolean).map(esc).join(" · ")}</small></span><button data-pm="del" data-u="${esc(u)}">Retirer</button></div>`}).join("")}
  <button class="gold" data-pm="close">Fermer</button>`;pmShow()}
 $("pmod").addEventListener("click",e=>{if(e.target===$("pmod")){if(pmMode==="att")return;return pmOk()}const b=e.target.closest("[data-pm]");if(!b)return;const a=b.dataset.pm;
- if(a==="sw")b.setAttribute("aria-checked",b.getAttribute("aria-checked")!=="true");else if(a==="ok")pmOk();else if(a==="close")pmClose();else if(a==="del")poDrop(b.dataset.u);else if(a==="drop"){poDrop(b.dataset.u);pmClose()}else if(a==="gere")pmGere();else if(a==="rmap"){pmClose();mgMap(+b.dataset.i,+b.dataset.p)}else if(a==="pick"){poPick(+b.dataset.i)}else if(a==="part"){const v=$("pmSta").value;if(v===""){$("pmSta").focus();return}if(poPartF){const f=poPartF;poPartF=null;poFichier(+v,f)}}else if(a==="s1"){const l=b.closest("li");if(l)l.classList.add("fait")}});
+ if(a==="sw")b.setAttribute("aria-checked",b.getAttribute("aria-checked")!=="true");else if(a==="ok")pmOk();else if(a==="close")pmClose();else if(a==="del")poDrop(b.dataset.u);else if(a==="drop"){poDrop(b.dataset.u);pmClose()}else if(a==="gere")pmGere();else if(a==="rmap"){pmClose();mgMap(+b.dataset.i,+b.dataset.p)}else if(a==="pick"){poPick(+b.dataset.i)}else if(a==="keep"){pmClose();keepAuto(+b.dataset.i)}else if(a==="see"){pmClose();poOpen(+b.dataset.i)}else if(a==="part"){const v=$("pmSta").value;if(v===""){$("pmSta").focus();return}if(poPartF){const f=poPartF;poPartF=null;poFichier(+v,f)}}else if(a==="s1"){const l=b.closest("li");if(l)l.classList.add("fait")}});
 function pmOk(){if(pmMode==="fav"&&pmCtx){const sw=$("pmBody").querySelector("[data-pm=sw]"),{n,p}=pmCtx;pmClose();if(sw&&sw.getAttribute("aria-checked")==="true")poKeep(n,p).then(ok=>{if(ok)toast(`Plan de ${n} gardé sur le téléphone.`,3500);else if(poErr[p.u]==="pdf")toast("Ce PDF ne peut pas être gardé dans l'appli : le site de la station ne le permet pas. Tu peux le télécharger depuis la fiche.",8000)})}else pmClose()}
 $("pmod").addEventListener("keydown",e=>{if(e.key==="Escape")pmOk()});
 addEventListener("online",()=>{if(!$("home").hidden&&HV.v==="fav")drawFav()});addEventListener("offline",()=>{if(!$("home").hidden&&HV.v==="fav")drawFav()});
@@ -2491,7 +2503,7 @@ $("home").addEventListener("click",e=>{const el=e.target.closest("[data-go],[dat
  if(ds.xk){expK=ds.xk;drawExp();return}
  if(ds.go){goBar(ds.go);return}
  if(ds.act==="plopen"){poOpen(+ds.i);return}if(ds.act==="plopts"){pmOpts(+ds.i);return}if(ds.act==="wcv"){wvOpen(+ds.j);return}if(ds.act==="mgr"){mgFiche(+ds.i,+ds.p);return}if(ds.act==="mgmap"){mgMap(+ds.i);return}
- if(ds.act==="mgtab"||ds.act==="mgall"){const i=+ds.i,u=mgUI[S[i][0]];if(u){if(ds.act==="mgtab"){u.tab=ds.t;u.all=false}else u.all=!u.all}const b=$("mgSec");if(b)b.innerHTML=mgHTML(i);return}if(ds.act==="plkeep"){const i=+ds.i,n=S[i][0],p=planOf(n);if(p&&p.u){if(PO[p.u])poDrop(p.u);else if(poNC.includes(p.u))pmGuide(i);else poKeep(n,p).then(ok=>{if(!ok&&/pdf|dead/.test(poErr[p.u]||""))pmGuide(i)})}return}if(ds.act==="plguide"){pmGuide(+ds.i);return}if(ds.act==="plgere"){pmGere();return}if(ds.act==="plfile"){poPick(+ds.i);return}
+ if(ds.act==="mgtab"||ds.act==="mgall"){const i=+ds.i,u=mgUI[S[i][0]];if(u){if(ds.act==="mgtab"){u.tab=ds.t;u.all=false}else u.all=!u.all}const b=$("mgSec");if(b)b.innerHTML=mgHTML(i);return}if(ds.act==="plkeep"){pmKeep(+ds.i);return}if(ds.act==="plguide"){pmGuide(+ds.i);return}if(ds.act==="plgere"){pmGere();return}if(ds.act==="plfile"){poPick(+ds.i);return}
  if(ds.dp!=null){expDp=ds.dp;drawExp();return}
  const a=ds.act;
  if(a==="edit"){hmEdit=!hmEdit;render();return}
