@@ -3556,9 +3556,8 @@ function plState(n){const p=planOf(n),sv=p&&p.u&&PO[p.u];return{p,sv}}
 function drawHome(){const has=favs.length,L=has?accList():[];$("hmEdit").hidden=!has;$("hmEdit").textContent="Gérer";
  $("hmH").textContent=has?"Mes favoris":"À découvrir";
  $("hmHint").textContent=has?(L.length?"":"Aucun favori choisi pour l'accueil : touche « Gérer ».") :"Les domaines avec plan des pistes. Touche ☆ sur la fiche d'une station pour la garder ici.";$("hmHint").hidden=!$("hmHint").textContent;
- $("hmList").innerHTML=L.map(n=>{const i=S.findIndex(s=>s[0]===n),s=S[i],d=domOf(n),{p,sv}=plState(n);
-  const btn=!p?"":sv||!p.u||!poOK?`<button class="hm-pl${sv?" on":""}" data-act="plopen" data-i="${i}" aria-label="Plan des pistes de ${esc(n)}${sv?", gardé sur le téléphone":""}">${SVG(IC.map)}Plan</button>`:`<button class="hm-pl" data-act="plkeep" data-i="${i}" aria-label="Garder le plan de ${esc(n)} sur le téléphone">${SVG(IC.map)}Plan</button>`;
-  return`<li><button class="hm-fr" data-act="fsh" data-i="${i}">${panoImg(d,s[2])}<span class="fx"><b>${esc(n)}</b><small>${esc(d&&d.stations.length>1?d.nom:s[3])}</small>${etatChip(n)}</span></button>${btn}</li>`}).join("");
+ $("hmList").innerHTML=L.map(n=>{const i=S.findIndex(s=>s[0]===n),s=S[i],d=domOf(n);
+  return`<li><button class="hm-fr" data-act="fsh" data-i="${i}">${panoImg(d,s[2])}<span class="fx"><b>${esc(n)}</b><small>${esc(d&&d.stations.length>1?d.nom:s[3])}</small>${etatChip(n)}</span></button></li>`}).join("");
  $("hmList").hidden=!has;$("hmRow").hidden=!!has;
  $("hmRow").innerHTML=has?"":DOMS.map((d,di)=>`<button class="hm-card" data-d="${di}">${panoImg(d)}<div><b>${esc(d.nom)}</b><span>≈ ${domKm(d)} km de pistes</span></div></button>`).join("");
  $("hmAll").hidden=!has;$("hmAllN").textContent=has?"· "+favs.length:""}
