@@ -2231,7 +2231,9 @@ function hshOpen(kind,i){HSH={kind,i};$("hshB").innerHTML=kind==="set"?hshSet():
  try{history.pushState(Object.assign({},history.state,{hsh:1}),"")}catch(_){}setTimeout(()=>{const x=$("hshB").querySelector(".hsh-x");x&&x.focus()},50)}
 let hshBack=null;
 function hshClose(fromPop,then){if($("hsh").hidden)return;$("hsh").hidden=true;HSH=null;const sun=$("hmSun");sun.classList.remove("on");sun.setAttribute("aria-expanded","false");
- if(fromPop){then&&then();return}hshBack=then||(()=>{});try{history.back()}catch(_){const f=hshBack;hshBack=null;f()}}
+ if(fromPop){then&&then();return}const cb=then||(()=>{});hshBack=cb;try{history.back()}catch(_){hshBack=null;cb();return}
+ /* filet : si le téléphone ne renvoie pas le retour d'historique, la suite part quand même (sinon elle restait en attente et prenait le retour suivant, ex. celui des webcams) */
+ setTimeout(()=>{if(hshBack===cb){hshBack=null;cb()}},700)}
 function hshFav(i){const s=S[i],n=s[0],d=domOf(n),di=DOMS.indexOf(d),{p,sv}=plState(n),il=d&&ILLU.includes(d.id);
  const A=(attrs,ic,t,sub,gold)=>`<button class="hsh-a${gold?" gold":""}" ${attrs}>${SVG(ic)}<span><b>${t}</b><small>${sub}</small></span>${SVG(IC.chev)}</button>`;
  const DOC='<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5"/>',INFO='<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>';
@@ -2446,8 +2448,8 @@ function drawSta(i){const s=S[i];if(!s)return nav({v:"home"},false);const pc=pca
  <div class="hv-pad dbody"><p class="kick">${many?"Station du domaine "+esc(d.nom):"Station"} · ${DEPN[s[8]]}</p><h1>${esc(s[0])}</h1><p class="hm-sub">${esc(s[3])} · station ${T[s[4]].toLowerCase()}</p>
  ${pc||""}${d&&ILLU.includes(d.id)?`<div class="acts"><button${pc?"":' class="gold"'} data-act="pil" data-d="${DOMS.indexOf(d)}" data-s="${i}">${SVG(IC.brush)}${pc?"Plan illustré":"Plan des pistes"}</button></div><div class="acts"><button data-act="s2d" data-i="${i}">${SVG(IC.map)}Vue du dessus</button><button data-act="s3d" data-i="${i}">${SVG(IC.cube)}En 3D</button></div>`:`<div class="acts"><button${pc?"":' class="gold"'} data-act="s2d" data-i="${i}">${SVG(IC.map)}${pc?"Vue du dessus":d?"Plan centré ici":"Voir sur la carte"}</button><button data-act="s3d" data-i="${i}">${SVG(IC.cube)}En 3D</button></div>`}
  ${etat}
- ${fondNear(s[0])}<div id="rqNear"></div>
  ${meteoBlocks(s)}
+ ${fondNear(s[0])}<div id="rqNear"></div>
  ${infoBlocks(s,e,d)}
  ${pc&&!(d&&PLAN_OFF[d.id])?"":offBlock(d,s[0])}
  ${many?`<div class="acts"><button data-act="dom" data-d="${DOMS.indexOf(d)}">Voir le domaine ${esc(d.nom)}</button></div>`:""}
