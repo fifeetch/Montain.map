@@ -148,7 +148,7 @@ select{font:inherit;font-size:16px;min-height:44px;border-radius:12px;padding:0 
 /* ===== accueil « L'aube sur tes stations » (V1.1, variante D) ===== */
 #home{position:fixed;inset:0;z-index:200;background:#171d33;color:#fbf7f4;font:16px/1.4 Archivo,Barlow,system-ui,sans-serif;overflow-y:auto;overscroll-behavior:contain;color-scheme:dark}
 #home[hidden],.noh #home{display:none}
-#home::before{content:"";position:fixed;inset:-40px;background:url(accueil/savoie-aube.svg) 50% 0/cover;filter:blur(22px) brightness(.5);pointer-events:none}
+#home::before{content:"";position:fixed;inset:-40px;background:url(accueil/montblanc-or.svg) 50% 0/cover;filter:blur(22px) brightness(.5);pointer-events:none}
 .hv{min-height:100dvh;box-sizing:border-box}
 .hm{z-index:1;box-shadow:0 0 60px rgba(0,0,0,.35);background:#171d33}
 .hm{position:relative;max-width:520px;margin:0 auto;padding-bottom:max(28px,env(safe-area-inset-bottom))}
@@ -180,6 +180,47 @@ select{font:inherit;font-size:16px;min-height:44px;border-radius:12px;padding:0 
 .hm-map b{color:#fbf7f4;display:block;font-weight:800;font-stretch:112%;font-size:22px;line-height:1.05}.hm-map span{font-size:13px;color:#c9b3c4}
 .hm-map em{align-self:flex-start;font-style:normal;min-height:40px;padding:0 16px;border-radius:20px;background:#ffc46b;color:#171d33;font-weight:700;display:flex;align-items:center}
 .hm-map img{width:132px;object-fit:cover;object-position:60% 60%;flex:none}
+/* accueil « prochaine aventure » (déc. 2026) : panorama Mont Blanc, recherche dans la question, soleil = réglages */
+.hm-brand{display:flex;align-items:center;gap:8px}.hm-brand img{width:30px;height:30px;border-radius:8px}
+.hm-sun{width:48px;height:48px;padding:0;border:0;background:none;display:grid;place-items:center;cursor:pointer;margin-right:-2px}
+.hm-sun svg{width:46px;height:46px;transition:transform .7s cubic-bezier(.3,1.4,.5,1)}.hm-sun.on svg{transform:rotate(90deg)}
+.hm-sun .ray{transition:opacity .3s}.hm-sun.on .ray{opacity:.55}
+.hm-ask{display:block;width:100%;text-align:left;margin:0;padding:18px 18px 16px;border-radius:22px;background:rgba(23,29,51,.55);border:1px solid rgba(255,196,107,.55);color:#fbf7f4;font:inherit;box-shadow:0 0 0 6px rgba(255,196,107,.08);cursor:pointer;-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+.hm-q{display:block;font-family:Archivo,Barlow,system-ui,sans-serif;font-weight:800;font-stretch:112%;font-size:34px;line-height:1.02;letter-spacing:-.015em}.hm-qs{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:15px;color:#ffc46b}.hm-qs svg{width:18px;height:18px;flex:none}
+.hm-qs i{width:2px;height:18px;background:#ffc46b;animation:hmcur 1.1s steps(1) infinite}@keyframes hmcur{50%{opacity:0}}
+.hm-ask:focus-visible{outline:3px solid #ffc46b;outline-offset:3px}
+.hm-fl{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:10px}
+.hm-fl li{display:flex;gap:8px;align-items:stretch}
+.hm-fr{flex:1;min-width:0;display:flex;gap:12px;align-items:center;padding:9px 10px 9px 9px;border-radius:18px;background:#222a48;border:1px solid rgba(251,247,244,.12);color:#fbf7f4;text-align:left;font:inherit;cursor:pointer}
+.hm-fr img{width:62px;height:62px;border-radius:12px;object-fit:cover;object-position:50% 30%;flex:none}
+.hm-fr .fx b{font-size:17px}.hm-fr .fx small{font-size:12.5px}
+.hm-ok{color:#ffe2b0;font-weight:600}.hm-no{color:#c9b3c4}
+.hm-pl{flex:none;align-self:center;display:flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border-radius:999px;border:1px solid rgba(255,196,107,.6);background:none;color:#ffc46b;font:700 14px Archivo,Barlow,system-ui,sans-serif;cursor:pointer}
+.hm-pl.on{background:#ffc46b;color:#171d33;border-color:#ffc46b}.hm-pl svg{width:16px;height:16px}
+.hm-all{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:50px;margin-top:12px;padding:0 4px;background:none;border:0;border-top:1px solid rgba(251,247,244,.1);color:#fbf7f4;font:inherit;font-size:15px;cursor:pointer}
+.hm-all small{color:#c9b3c4;font-size:15px}.hm-all em{font-style:normal;color:#ffc46b;font-size:20px}
+#hsh{position:fixed;inset:0;z-index:330;background:rgba(8,11,24,.6);display:flex;align-items:flex-end;justify-content:center}#hsh[hidden]{display:none}
+.hsh{width:100%;max-width:520px;box-sizing:border-box;max-height:88vh;overflow:auto;background:#222a48;color:#fbf7f4;border-radius:26px 26px 0 0;border-top:1px solid rgba(251,247,244,.15);padding:12px 20px max(20px,env(safe-area-inset-bottom));font:16px/1.4 Archivo,Barlow,system-ui,sans-serif;animation:hshup .25s ease-out}
+@keyframes hshup{from{transform:translateY(40px);opacity:.4}}
+.hsh .grip{width:44px;height:5px;border-radius:3px;background:rgba(251,247,244,.3);margin:0 auto 14px}
+.hsh-h{display:flex;gap:12px;align-items:center;margin-bottom:6px}.hsh-h img{width:56px;height:56px;border-radius:12px;object-fit:cover;object-position:50% 30%;flex:none}
+.hsh h2{margin:0;font:800 24px/1.1 Archivo,system-ui,sans-serif;font-stretch:112%}.hsh-h small,.hsh p{font-size:13px;color:#c9b3c4}.hsh p{margin:4px 0 8px}
+.hsh-x{margin-left:auto;width:44px;height:44px;border-radius:50%;border:1px solid rgba(251,247,244,.25);background:none;color:#fbf7f4;font-size:22px;flex:none;cursor:pointer}
+.hsh-a{display:flex;width:100%;align-items:center;gap:12px;margin-top:10px;padding:13px 14px;border-radius:16px;background:#2b3563;color:#fbf7f4;border:1px solid rgba(251,247,244,.12);font:inherit;text-align:left;cursor:pointer;text-decoration:none;box-sizing:border-box}
+.hsh-a.gold{background:#ffc46b;color:#171d33;border-color:#ffc46b}.hsh-a.gold small{color:#3d3f63}
+.hsh-a svg{width:20px;height:20px;flex:none}.hsh-a span{flex:1;min-width:0}.hsh-a b{display:block;font-size:16px}.hsh-a small{font-size:13px;color:#c9b3c4}
+.hsh-src{font-size:13px;color:#c9b3c4;line-height:1.5;margin:12px 2px 0}.hsh-src a{color:#ffc46b}
+.acc-row{display:flex;gap:10px;align-items:center;padding:12px 0;border-top:1px solid rgba(251,247,244,.08)}
+.acc-row .fx b{font-size:16px}.acc-mv{display:flex;flex-direction:column;gap:2px}
+.acc-mv button{width:36px;height:30px;border-radius:8px;border:1px solid rgba(251,247,244,.2);background:none;color:#fbf7f4;font-size:13px;cursor:pointer}.acc-mv button:disabled{opacity:.25}
+.acc-sw{flex:none;width:52px;height:32px;border-radius:16px;border:0;background:#3d3f63;position:relative;cursor:pointer;padding:0}
+.acc-sw::after{content:"";position:absolute;top:4px;left:4px;width:24px;height:24px;border-radius:50%;background:#fbf7f4;transition:left .2s}
+.acc-sw[aria-checked=true]{background:#ffc46b}.acc-sw[aria-checked=true]::after{left:24px}.acc-sw:disabled{opacity:.35}
+.acc-k{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#c9b3c4;margin:20px 2px 2px}
+.acc-keep{background:none;border:0;padding:0;color:#ffc46b;font:600 12px Archivo,Barlow,system-ui,sans-serif;text-decoration:underline;cursor:pointer}
+.hm-row[hidden],.hm-fl[hidden],.hm-all[hidden]{display:none}
+#hvHome .hm-pano::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:30%;background:linear-gradient(rgba(23,29,51,0),#171d33);pointer-events:none}
+@media (prefers-reduced-motion:reduce){.hm-sun svg,.hsh{transition:none;animation:none}.hm-qs i{animation:none}}
 /* barre du bas et écrans Favoris / Explorer / domaine / station */
 .hm{padding-bottom:calc(96px + env(safe-area-inset-bottom))}.hm[hidden]{display:none}
 .hbar{position:fixed;left:50%;transform:translateX(-50%);bottom:0;width:100%;max-width:520px;z-index:5;display:flex;box-sizing:border-box;padding:4px 6px max(8px,env(safe-area-inset-bottom));background:rgba(23,29,51,.97);border-top:1px solid rgba(251,247,244,.12)}
@@ -488,33 +529,33 @@ body:not(.athome) .hbar{max-width:none;justify-content:center}body:not(.athome) 
 .fbtn,.season,.zoom button,.legend summary,.vfbar button{background:#222a48;color:#fbf7f4;border-color:rgba(251,247,244,.16)}
 .season button[aria-pressed=true],.fbtn[aria-pressed=true],.fbtn[aria-expanded=true]{background:#ffc46b;color:#171d33}
 .sheet h2,.pop h3{font-family:Archivo,system-ui,sans-serif;font-weight:800}
-</style><link rel="preload" as="image" href="accueil/savoie-aube.svg">
+</style><link rel="preload" as="image" href="accueil/montblanc-or.svg">
 <script>if(window.PLAN_MODE||/[?&]plan=/.test(location.search))document.documentElement.classList.add("noh")</script>
 </head>
 <body data-tab="map" data-side="st">
 <!-- accueil : affiché dès la première image, avant que la carte ne soit prête -->
+<div id="hsh" hidden><div class="hsh" id="hshB" role="dialog" aria-modal="true" aria-labelledby="hshT"></div></div>
 <div id="home" role="dialog" aria-modal="true" aria-label="Accueil">
  <div class="hm hv" id="hvHome">
   <div class="hm-pano">
-   <img src="accueil/savoie-aube.svg" alt="Panorama des Alpes de Savoie à l'aube, du Mont Pourri à la Dent Parrachée">
-   <div class="hm-top"><span class="hm-brand">Montain.map</span><button class="hm-ico" id="hmQ" data-act="search" aria-label="Chercher une station"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></button></div>
-   <div class="hm-pk" style="left:33.41%;top:29.2%" aria-hidden="true"><b>Mont Pourri</b><small>3 779 m</small><i></i></div>
-   <div class="hm-pk" style="left:55.75%;top:29.1%" aria-hidden="true"><b>Grande Casse</b><small>3 855 m</small><i></i></div>
-   <div class="hm-pk" style="left:78.56%;top:29.4%" aria-hidden="true"><b>Dent Parrachée</b><small>3 697 m</small><i></i></div>
+   <img src="accueil/montblanc-or.svg" alt="Le massif du Mont Blanc à l'aube, vu depuis Combloux">
+   <div class="hm-top"><span class="hm-brand"><img src="icones/icone-192.png" alt="">Montain.map</span><button class="hm-sun" id="hmSun" data-act="sun" aria-label="Réglages" aria-expanded="false"><svg viewBox="0 0 48 48" aria-hidden="true"><rect class="ray" x="23" y="2" width="2.4" height="8" rx="1.2" fill="#ffc46b" transform="rotate(0 24 24)"/><rect class="ray" x="23" y="2" width="2.4" height="8" rx="1.2" fill="#ffc46b" transform="rotate(45 24 24)"/><rect class="ray" x="23" y="2" width="2.4" height="8" rx="1.2" fill="#ffc46b" transform="rotate(90 24 24)"/><rect class="ray" x="23" y="2" width="2.4" height="8" rx="1.2" fill="#ffc46b" transform="rotate(135 24 24)"/><rect class="ray" x="23" y="2" width="2.4" height="8" rx="1.2" fill="#ffc46b" transform="rotate(180 24 24)"/><rect class="ray" x="23" y="2" width="2.4" height="8" rx="1.2" fill="#ffc46b" transform="rotate(225 24 24)"/><rect class="ray" x="23" y="2" width="2.4" height="8" rx="1.2" fill="#ffc46b" transform="rotate(270 24 24)"/><rect class="ray" x="23" y="2" width="2.4" height="8" rx="1.2" fill="#ffc46b" transform="rotate(315 24 24)"/><circle cx="24" cy="24" r="11.5" fill="#ffc46b"/><circle cx="24" cy="24" r="4.2" fill="#d98b6a"/></svg></button></div>
+   <div class="hm-pk" style="left:49.6%;top:25.2%" aria-hidden="true"><b>Mont Blanc</b><small>4 806 m</small><i></i></div>
   </div>
   <div class="hm-body">
-   <h1>Où skies-tu aujourd'hui ?</h1>
-   <p class="hm-sub">Panorama calculé depuis le relief réel, des Bauges vers la Vanoise</p>
+   <button class="hm-ask" id="hmQ" data-act="search"><span class="hm-q" role="heading" aria-level="1">Quelle sera ta prochaine aventure ?</span><span class="hm-qs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>Une station, un domaine, un massif…<i aria-hidden="true"></i></span></button>
    <section class="hm-sec" aria-labelledby="hmH">
-    <div class="hm-h"><h2 id="hmH">Mes favoris</h2><button class="hm-link" id="hmEdit" data-act="edit" hidden>Gérer</button></div>
+    <div class="hm-h"><h2 id="hmH">Mes favoris</h2><button class="hm-link" id="hmEdit" data-act="accg" hidden>Gérer</button></div>
     <p class="hm-hint" id="hmHint"></p>
+    <ul class="hm-fl" id="hmList"></ul>
     <div class="hm-row" id="hmRow"></div>
+    <button class="hm-all" id="hmAll" data-go="fav" hidden><span>Tous mes favoris <small id="hmAllN"></small></span><em aria-hidden="true">›</em></button>
    </section>
    <div class="inst" id="inst" hidden><img src="icones/icone-192.png" alt=""><div><b>Installer Montain.map</b><span id="instT">Une icône sur ton téléphone, l'appli en plein écran, même sans réseau.</span></div><button data-act="install" id="instB">Installer</button><button class="instx" data-act="instx" aria-label="Plus tard">×</button></div>
-   <button class="hm-map" id="hmMap" data-go="carte"><div><span><b>La carte</b>Savoie, Haute-Savoie, Isère, en relief et en 3D</span><em>Ouvrir la carte</em></div><img src="accueil/carte-nuit.jpg" alt=""></button>
   </div>
  </div>
  <div class="hm hv" id="hvFav" hidden></div>
+ <div class="hm hv" id="hvAcc" hidden></div>
  <div class="hm hv" id="hvExp" hidden></div>
  <div class="hm hv" id="hvFond" hidden></div>
  <div class="hm hv" id="hvRaq" hidden></div>
@@ -1201,7 +1242,7 @@ function etatChip(n,long){const e=srOf(n);if(hasP(e))return`<span class="chip">$
 const srNote=()=>`<p class="srnote">${SR?`Pistes et remontées ouvertes : <a href="https://skiradar.fr" target="_blank" rel="noopener">skiradar.fr</a>, d'après les bulletins des stations.`:srKo?"État des pistes indisponible pour le moment (pas de réseau ?).":"Chargement de l'état des pistes…"}</p>`;
 
 /* favoris */
-function toggleFav(n){const on=!isFav(n);favs=on?[...favs,n]:favs.filter(x=>x!==n);store.set("montain-favoris",favs);if(!$("home").hidden)render();if(on&&poOK){const p=planOf(n);if(p&&p.u&&!PO[p.u])setTimeout(()=>pmFav(n,S.findIndex(s=>s[0]===n),p),0)}
+function toggleFav(n){const on=!isFav(n);favs=on?[...favs,n]:favs.filter(x=>x!==n);store.set("montain-favoris",favs);{const r=store.get("montain-accueil",null);if(Array.isArray(r)){const L=r.filter(x=>favs.includes(x));if(on&&L.length<ACC_MAX&&!L.includes(n))L.push(n);store.set("montain-accueil",L)}}if(!$("home").hidden)render();if(on&&poOK){const p=planOf(n);if(p&&p.u&&!PO[p.u])setTimeout(()=>pmFav(n,S.findIndex(s=>s[0]===n),p),0)}
  if(cur&&cur.k==="s"&&S[cur.i][0]===n)$("cacts").replaceChildren(...actBtns(stationActs(cur.i)));if($("home").hidden)toast(on?`${n} est dans tes favoris, sur l'accueil.`:`${n} est retirée de tes favoris.`,3500)}
 const actBtns=acts=>acts.map(([lab,fn,cls])=>{const b=document.createElement("button");b.className=cls||"ghost";b.innerHTML=lab;b.onclick=fn;return b});
 if(!PLAN){const base=stationActs;stationActs=i=>[...base(i),[isFav(S[i][0])?"★ Retirer des favoris":"☆ Garder dans mes favoris",()=>toggleFav(S[i][0]),"ghost"],["Fiche et état du jour",()=>nav({v:"sta",i}),"ghost"]]}
@@ -1213,7 +1254,7 @@ let HV={v:"home"},expQ="",expDp="",expK="alpin",expS="hiver";
 const SVG2=id=>`<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#${id}"/></svg>`;
 const XI=d=>`<svg class="xi" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`,XACT={hiver:[["alpin","Alpin",'<path d="m2 20 7-12 4 6 2-3 7 9z"/>'],["fond","Fond",'<circle cx="14" cy="4.5" r="1.6"/><path d="m8 13 4-5 3 3 3 1M11 10l-1 5M3 18h18M5 21h16"/>'],["raq","Raquettes",'<ellipse cx="8" cy="12" rx="3.5" ry="8"/><ellipse cx="16" cy="12" rx="3.5" ry="8"/><path d="M5 12h6M13 12h6"/>'],["rdo","Ski rando",'<path d="M4 21 20 5M15 5h5v5"/><path d="m3 14 4-4 3 3"/>']],
  ete:[["e-ra","Rando",'<circle cx="13" cy="4" r="1.6"/><path d="m11 8-2 6 3 2 1 5M11 8l3 3 3 1M9 14l-3 6M17 8v13"/>'],["e-vtt","VTT",'<circle cx="6" cy="16" r="3.5"/><circle cx="18" cy="16" r="3.5"/><path d="m6 16 4-7h6l2 7M10 9l3 7M9 6h3"/>'],["e-tr","Trail",'<circle cx="15" cy="4" r="1.6"/><path d="m8 21 3-6 3 2 2-5M6 11l4-3 4 1 2 3 3 1"/>'],["e-vf","Via ferrata",'<path d="M8 3v18M16 3v18M8 7h8M8 12h8M8 17h8"/>']]};
-const VIEWS={home:"hvHome",fav:"hvFav",exp:"hvExp",dom:"hvDom",sta:"hvSta",fond:"hvFond",raq:"hvRaq",skr:"hvSkr"};
+const VIEWS={home:"hvHome",fav:"hvFav",acc:"hvAcc",exp:"hvExp",dom:"hvDom",sta:"hvSta",fond:"hvFond",raq:"hvRaq",skr:"hvSkr"};
 const hpush=st=>{try{history.pushState(st,"")}catch(_){}};
 function barSel(tb){document.querySelectorAll(".hbar button").forEach(b=>b.dataset.go===tb?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current"))}
 function nav(st,push=true){if(PLAN)return;if(st.v!=="illu"&&window.Illu)Illu.close();
@@ -1221,13 +1262,13 @@ function nav(st,push=true){if(PLAN)return;if(st.v!=="illu"&&window.Illu)Illu.clo
  if(st.v==="carte"){if(push)hpush(st);mapAct(st.act);if(st.z){zoneNext=true;closeHome();zoneNext=false;zone2d(st.z)}else{if(Z2){Z2=null;$("bAll").hidden=true}zoneNext=!!st.d3;closeHome();if(!zoneNext)startLazy()}setTab("map");barSel("carte");return}
  HV=st;if($("home").hidden){$("home").hidden=false;document.body.classList.add("athome");closeSheet()}
  for(const k in VIEWS)$(VIEWS[k]).hidden=k!==st.v;
- barSel(st.v==="home"||st.v==="fav"?st.v:st.from||"exp");
+ barSel(st.v==="home"||st.v==="fav"?st.v:st.v==="acc"?"home":st.from||"exp");
  if(st.v!=="fav")hmEdit=false;render();$("home").scrollTop=0;if(push)hpush(st);
  const t0=SR&&SR.t;srLoad().then(r=>{if(HV===st&&!$("home").hidden&&((r&&r.t)!==t0||srKo))render()})}
 /* préchargement discret (sans le démarrer) du moteur 3D et du relief de la station ouverte : « En 3D » s'ouvre plus vite */
 const prefDone=new Set();function pref3d(id){try{if(PLAN||navigator.connection&&navigator.connection.saveData)return;const L=[...(window.THREE?[]:["lib/three.min.js","lib/OrbitControls.js"]),...(id&&!(window.ZONES&&window.ZONES[id])?[`zones/${id}.js?v=${DV}`]:[]),...DOMS.filter(d=>d.lite&&d.id===id).map(d=>`pistes-${d.id}.js`)];
  setTimeout(()=>L.forEach(u=>{if(prefDone.has(u))return;prefDone.add(u);const l=document.createElement("link");l.rel="prefetch";l.href=u;document.head.appendChild(l)}),1500)}catch(_){}}
-function render(){const v=HV.v;if(v==="home")drawHome();else if(v==="fav")drawFav();else if(v==="exp")drawExp();else if(v==="dom"){drawDom(HV.d);DOMS[HV.d]&&pref3d(DOMS[HV.d].id)}else if(v==="sta"){const st=HV,on=()=>HV===st;drawSta(HV.i);pref3d(zoneOfSta(HV.i));if(S[HV.i]){fillMeteo(S[HV.i],on);fillWebcams(S[HV.i],on);fillVenir(HV.i,on);fillManger(HV.i,on);fillRqNear(HV.i,on);vacLoad().then(()=>{if(on())vacFill()})}}else if(v==="fond"){const st=HV,on=()=>HV===st;drawFondV(HV.f);const f=FSI[HV.f];if(f){fillMeteo(fsS(f),on);fillWebcams(fsS(f),on)}}else if(v==="raq"){const st=HV,on=()=>HV===st;drawRaqV(HV.q);const f=QSI[HV.q];if(f){fillMeteo(qsS(f),on);fillWebcams(qsS(f),on)}}else if(v==="skr"){const st=HV,on=()=>HV===st;drawSkrV(HV.m);const m=KMI[HV.m];if(m)fillMeteo(kmS(m),on)}}
+function render(){const v=HV.v;if(v==="home")drawHome();else if(v==="acc")drawAcc();else if(v==="fav")drawFav();else if(v==="exp")drawExp();else if(v==="dom"){drawDom(HV.d);DOMS[HV.d]&&pref3d(DOMS[HV.d].id)}else if(v==="sta"){const st=HV,on=()=>HV===st;drawSta(HV.i);pref3d(zoneOfSta(HV.i));if(S[HV.i]){fillMeteo(S[HV.i],on);fillWebcams(S[HV.i],on);fillVenir(HV.i,on);fillManger(HV.i,on);fillRqNear(HV.i,on);vacLoad().then(()=>{if(on())vacFill()})}}else if(v==="fond"){const st=HV,on=()=>HV===st;drawFondV(HV.f);const f=FSI[HV.f];if(f){fillMeteo(fsS(f),on);fillWebcams(fsS(f),on)}}else if(v==="raq"){const st=HV,on=()=>HV===st;drawRaqV(HV.q);const f=QSI[HV.q];if(f){fillMeteo(qsS(f),on);fillWebcams(qsS(f),on)}}else if(v==="skr"){const st=HV,on=()=>HV===st;drawSkrV(HV.m);const m=KMI[HV.m];if(m)fillMeteo(kmS(m),on)}}
 function closeHome(){if($("home").hidden)return;if(!zoneNext)startLazy();$("home").hidden=true;document.body.classList.remove("athome");hmEdit=false;requestAnimationFrame(()=>{fitAspect();if(three)three.resize();startHelp()})}
 const openHome=()=>nav({v:"home"});
 
@@ -1711,11 +1752,66 @@ function openIllu(di){const d=DOMS[di];if(!d||!ILLU.includes(d.id))return nav({v
   on3d:()=>{nav({v:"carte",d3:1});requestAnimationFrame(()=>{cur=null;vb=domFrame(d);fitAspect();go3d(true,d.id)})}});
   srLoad().then(()=>{if(HV.v==="illu"&&HV.d===di)Illu.setEtat(etatTxt(d,HV.s))})}).catch(()=>{illuJs=null;toast("Le plan illustré n'a pas pu être chargé.")})}
 
-function drawHome(){const row=$("hmRow"),has=favs.length;$("hmEdit").hidden=!has;$("hmEdit").textContent=hmEdit?"Terminé":"Gérer";if(!has)hmEdit=false;row.classList.toggle("edit",hmEdit);
+/* favoris montrés sur l'accueil : choisis dans « Gérer » (4 au plus, dans l'ordre choisi) ; sinon les 4 premiers */
+const ACC_MAX=4;
+function accList(){const r=store.get("montain-accueil",null);return(Array.isArray(r)?r.filter(n=>favs.includes(n)):favs).slice(0,ACC_MAX)}
+function accSet(L){store.set("montain-accueil",L.filter(n=>favs.includes(n)).slice(0,ACC_MAX))}
+function plState(n){const p=planOf(n),sv=p&&p.u&&PO[p.u];return{p,sv}}
+function drawHome(){const has=favs.length,L=has?accList():[];$("hmEdit").hidden=!has;$("hmEdit").textContent="Gérer";
  $("hmH").textContent=has?"Mes favoris":"À découvrir";
- $("hmHint").textContent=has?(hmEdit?"Touche × pour retirer une station.":""):"Les 3 domaines avec plan des pistes. Touche ☆ sur la fiche d'une station pour la garder ici.";$("hmHint").hidden=!$("hmHint").textContent;
- row.innerHTML=has?favs.map(n=>{const i=S.findIndex(s=>s[0]===n),s=S[i],d=domOf(n);return`<button class="hm-card" data-i="${i}">${panoImg(d,s[2])}<div><b>${esc(n)}</b><span>${esc(d&&d.stations.length>1?d.nom:s[3])}</span><br>${etatChip(n)}</div><span class="hm-x" aria-hidden="true">×</span></button>`}).join("")+`<button class="hm-card add" data-go="exp"><svg class="i"><use href="#ic-plus"/></svg>Ajouter une station</button>`
-  :DOMS.map((d,di)=>`<button class="hm-card" data-d="${di}">${panoImg(d)}<div><b>${esc(d.nom)}</b><span>≈ ${domKm(d)} km de pistes</span></div></button>`).join("")}
+ $("hmHint").textContent=has?(L.length?"":"Aucun favori choisi pour l'accueil : touche « Gérer ».") :"Les domaines avec plan des pistes. Touche ☆ sur la fiche d'une station pour la garder ici.";$("hmHint").hidden=!$("hmHint").textContent;
+ $("hmList").innerHTML=L.map(n=>{const i=S.findIndex(s=>s[0]===n),s=S[i],d=domOf(n),{p,sv}=plState(n);
+  const off=p?(sv?`<span class="hm-ok">✓ plan hors ligne</span>`:`<span class="hm-no">plan en ligne</span>`):"";
+  const btn=!p?"":sv||!p.u||!poOK?`<button class="hm-pl${sv?" on":""}" data-act="plopen" data-i="${i}" aria-label="Plan des pistes de ${esc(n)}${sv?", gardé sur le téléphone":""}">${SVG(IC.map)}Plan</button>`:`<button class="hm-pl" data-act="plkeep" data-i="${i}" aria-label="Garder le plan de ${esc(n)} sur le téléphone">${SVG(IC.map)}Plan</button>`;
+  return`<li><button class="hm-fr" data-act="fsh" data-i="${i}">${panoImg(d,s[2])}<span class="fx"><b>${esc(n)}</b><small>${esc(d&&d.stations.length>1?d.nom:s[3])}</small>${etatChip(n)}${off?`<small>${off}</small>`:""}</span></button>${btn}</li>`}).join("");
+ $("hmList").hidden=!has;$("hmRow").hidden=!!has;
+ $("hmRow").innerHTML=has?"":DOMS.map((d,di)=>`<button class="hm-card" data-d="${di}">${panoImg(d)}<div><b>${esc(d.nom)}</b><span>≈ ${domKm(d)} km de pistes</span></div></button>`).join("");
+ $("hmAll").hidden=!has;$("hmAllN").textContent=has?"· "+favs.length:""}
+/* écran « Gérer » : quels favoris sur l'accueil, dans quel ordre, et l'état hors ligne de chacun */
+function drawAcc(){const on=accList(),rest=favs.filter(n=>!on.includes(n)),full=on.length>=ACC_MAX;
+ const row=(n,k,isOn)=>{const i=S.findIndex(s=>s[0]===n),s=S[i],{p,sv}=plState(n);
+  const st=!p?"":sv?`<span class="hm-ok">✓ hors ligne</span>`:p.u&&poOK?`<button class="acc-keep" data-act="plkeep" data-i="${i}">Garder hors ligne</button>`:`<span class="hm-no">plan en ligne</span>`;
+  return`<div class="acc-row">${isOn?`<span class="acc-mv"><button data-act="accu" data-k="${k}" aria-label="Monter ${esc(n)}"${k?"":" disabled"}>▲</button><button data-act="accd" data-k="${k}" aria-label="Descendre ${esc(n)}"${k<on.length-1?"":" disabled"}>▼</button></span>`:""}<span class="fx"><b>${esc(n)}</b><small>${esc(subOf(s))}${st?" · ":""}${st}</small></span><button class="acc-sw" role="switch" aria-checked="${isOn}" aria-label="${esc(n)} sur l'accueil" data-act="acct" data-n="${esc(n)}"${!isOn&&full?" disabled":""}></button></div>`};
+ const nOff=Object.keys(PO).length;
+ $("hvAcc").innerHTML=`<header class="hv-head"><h1>Mes favoris</h1><button class="hm-link" data-act="back">Terminé</button></header><div class="hv-pad">
+ <p class="hm-hint">Choisis jusqu'à <b>${ACC_MAX} favoris</b> pour l'accueil, et leur ordre avec ▲ ▼. Les autres restent dans l'onglet Favoris.</p>
+ ${favs.length?`<p class="acc-k">Sur l'accueil · ${on.length}/${ACC_MAX}</p>${on.map((n,k)=>row(n,k,true)).join("")||`<p class="hm-hint">Aucun pour l'instant.</p>`}
+ ${rest.length?`<p class="acc-k">Dans les favoris seulement</p>${rest.map(n=>row(n,0,false)).join("")}`:""}
+ <p class="hm-hint" style="margin-top:16px">${favs.length} favori${favs.length>1?"s":""} · ${nOff} plan${nOff>1?"s":""} sur le téléphone${nOff?` <button class="hm-link" data-act="plgere">Gérer les plans</button>`:""}</p>`:`<p class="hm-hint">Pas encore de favori. Ouvre une station et touche ☆ pour la garder.</p>`}
+ <button class="addbtn" data-go="exp">+ Ajouter une station</button></div>`}
+/* feuille du bas : favori touché, ou réglages (soleil) */
+let HSH=null;
+function hshOpen(kind,i){HSH={kind,i};$("hshB").innerHTML=kind==="set"?hshSet():hshFav(i);$("hsh").hidden=false;
+ const sun=$("hmSun");sun.classList.toggle("on",kind==="set");sun.setAttribute("aria-expanded",kind==="set");
+ try{history.pushState(Object.assign({},history.state,{hsh:1}),"")}catch(_){}setTimeout(()=>{const x=$("hshB").querySelector(".hsh-x");x&&x.focus()},50)}
+let hshBack=null;
+function hshClose(fromPop,then){if($("hsh").hidden)return;$("hsh").hidden=true;HSH=null;const sun=$("hmSun");sun.classList.remove("on");sun.setAttribute("aria-expanded","false");
+ if(fromPop){then&&then();return}hshBack=then||(()=>{});try{history.back()}catch(_){const f=hshBack;hshBack=null;f()}}
+function hshFav(i){const s=S[i],n=s[0],d=domOf(n),di=DOMS.indexOf(d),{p,sv}=plState(n),il=d&&ILLU.includes(d.id);
+ const A=(attrs,ic,t,sub,gold)=>`<button class="hsh-a${gold?" gold":""}" ${attrs}>${SVG(ic)}<span><b>${t}</b><small>${sub}</small></span>${SVG(IC.chev)}</button>`;
+ const DOC='<path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5"/>',INFO='<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>';
+ return`<div class="grip" aria-hidden="true"></div><div class="hsh-h">${panoImg(d,s[2])}<div><h2 id="hshT">${esc(n)}</h2><small>${esc(subOf(s))}</small><br>${etatChip(n)}</div><button class="hsh-x" data-hsh="x" aria-label="Fermer">×</button></div>
+ ${p?(sv?A(`data-act="plopen" data-i="${i}"`,IC.map,"Ouvrir le plan des pistes","Sur le téléphone · marche sans réseau",1):p.u&&poOK?A(`data-act="plkeep" data-i="${i}"`,IC.map,"Garder le plan sur le téléphone","Pour l'ouvrir même sans réseau",1)+A(`data-act="plopen" data-i="${i}"`,DOC,"Voir le plan officiel","En ligne"):A(`data-act="plopen" data-i="${i}"`,IC.map,"Voir le plan officiel","Sur le site de la station",1)):""}
+ ${il?A(`data-act="pil" data-d="${di}" data-s="${i}"`,DOC,"Plan illustré","Dessiné par Montain.map"):A(`data-act="s2d" data-i="${i}"`,DOC,"Vue du dessus","Les pistes sur la carte en relief")}
+ ${A(`data-act="s3d" data-i="${i}"`,IC.cube,"En 3D","Le relief de la station")}
+ ${A(`data-hsh="sta" data-i="${i}"`,INFO,"La fiche complète","Météo, webcams, forfaits, venir…")}`}
+function hshSet(){const nOff=Object.keys(PO).length,canInst=!STANDALONE&&location.protocol==="https:"&&(instEv||IOS);
+ const A=(attrs,t,sub)=>`<button class="hsh-a" ${attrs}><span><b>${t}</b>${sub?`<small>${sub}</small>`:""}</span>${SVG(IC.chev)}</button>`;
+ return`<div class="grip" aria-hidden="true"></div><div class="hsh-h"><div><h2 id="hshT">Réglages</h2><small>Touche le soleil pour revenir.</small></div><button class="hsh-x" data-hsh="x" aria-label="Fermer">×</button></div>
+ ${A('data-hsh="acc"',"Mes favoris sur l'accueil",`${accList().length}/${ACC_MAX} choisis · ${favs.length} favori${favs.length>1?"s":""}`)}
+ ${A('data-hsh="plans"',"Plans sur le téléphone",nOff?`${nOff} plan${nOff>1?"s":""} gardé${nOff>1?"s":""}`:"Aucun pour l'instant")}
+ ${A('data-hsh="pts"',"Mes points","Tes lieux à toi, dans l'onglet Favoris")}
+ ${canInst?A('data-hsh="inst"',"Installer l'appli","Une icône sur ton téléphone, même sans réseau"):""}
+ <p class="hsh-src"><b style="color:#fbf7f4">À propos et sources</b><br>Pistes et remontées : © contributeurs OpenStreetMap, OpenSkiMap. Relief : AWS Terrain Tiles. État des pistes, forfaits : skiradar.fr. Météo : Open-Meteo. Webcams : Windy.com. Contours : IGN. Les chiffres marqués ≈ sont approximatifs.</p>`}
+$("hsh").addEventListener("click",e=>{if(e.target===$("hsh")){hshClose();return}const el=e.target.closest("[data-hsh],[data-act]");if(!el)return;const h=el.dataset.hsh,i=+el.dataset.i;
+ if(h==="x"){hshClose();return}
+ if(h==="sta"){hshClose(0,()=>nav({v:"sta",i,from:"home"}));return}
+ if(h==="acc"){hshClose(0,()=>nav({v:"acc"}));return}
+ if(h==="plans"){hshClose(0,()=>{Object.keys(PO).length?pmGere():toast("Aucun plan gardé pour l'instant : touche « Plan » sur un favori.")});return}
+ if(h==="pts"){hshClose(0,()=>{nav({v:"fav"});setTimeout(()=>{const x=$("hvFav").querySelector(".xh");x&&x.scrollIntoView({block:"start"})},80)});return}
+ if(h==="inst"){hshClose(0,instGo);return}
+ if(el.dataset.act){const d=Object.assign({},el.dataset);hshClose(0,()=>{const b=document.createElement("button");Object.assign(b.dataset,d);b.hidden=true;$("hvHome").appendChild(b);b.click();b.remove()})}});
+addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("hsh").hidden)hshClose()});
 
 function drawFav(){const L=favs.map(n=>S.findIndex(s=>s[0]===n)).filter(i=>i>=0);
  $("hvFav").innerHTML=`<header class="hv-head"><h1>Mes favoris</h1>${L.length||mine.length?`<button class="hm-link" data-act="edit">${hmEdit?"Terminé":"Gérer"}</button>`:""}</header><div class="hv-pad">
@@ -1929,6 +2025,11 @@ $("home").addEventListener("click",e=>{const el=e.target.closest("[data-go],[dat
  if(ds.dp!=null){expDp=ds.dp;drawExp();return}
  const a=ds.act;
  if(a==="edit"){hmEdit=!hmEdit;render();return}
+ if(a==="sun"){$("hsh").hidden?hshOpen("set"):hshClose();return}
+ if(a==="fsh"){hshOpen("fav",+ds.i);return}
+ if(a==="accg"){nav({v:"acc"});return}
+ if(a==="acct"){const n=ds.n,L=accList();accSet(L.includes(n)?L.filter(x=>x!==n):[...L,n]);render();return}
+ if(a==="accu"||a==="accd"){const L=accList(),k=+ds.k,j=a==="accu"?k-1:k+1;if(j<0||j>=L.length)return;[L[k],L[j]]=[L[j],L[k]];accSet(L);render();return}
  if(a==="mdel"){const m=mine[+ds.m];if(m&&confirm(`Supprimer « ${m.n} » ?`))delMine(+ds.m);return}
  if(a==="mpt"){if(hmEdit)return;const j=+ds.m;nav({v:"carte"});requestAnimationFrame(()=>{if(is3d)go3d(false);goTo("m",j)});return}
  if(a==="madd"){nav({v:"carte"});requestAnimationFrame(()=>{if(is3d)go3d(false);setAdding(true)});return}
@@ -1953,7 +2054,7 @@ $("home").addEventListener("click",e=>{const el=e.target.closest("[data-go],[dat
  if(ds.q!=null&&!a){nav({v:"raq",q:ds.q,from:HV.v==="home"?"home":HV.v==="fav"?"fav":"exp"});return}
  if(ds.i!=null){const i=+ds.i;if(hmEdit&&(HV.v==="fav"||HV.v==="home")){toggleFav(S[i][0]);return}nav({v:"sta",i,from:HV.v==="fav"?"fav":HV.v==="home"?"home":"exp"});return}
  if(ds.d!=null){nav({v:"dom",d:+ds.d,from:HV.v==="home"?"home":"exp"})}});
-addEventListener("popstate",e=>{if(WV.skip){WV.skip=false;return}if($("wcv")&&!$("wcv").hidden){wvClose(true);return}if(pvSkip){pvSkip=false;return}if(!$("pv").hidden){pvClose(true);return}if(!$("pmod").hidden)pmClose();if(PLAN)return;const st=e.state&&e.state.v?e.state:{v:"home"};nav(st,false)});
+addEventListener("popstate",e=>{if(hshBack){const f=hshBack;hshBack=null;f();return}if(!$("hsh").hidden){hshClose(true);return}if(WV.skip){WV.skip=false;return}if($("wcv")&&!$("wcv").hidden){wvClose(true);return}if(pvSkip){pvSkip=false;return}if(!$("pv").hidden){pvClose(true);return}if(!$("pmod").hidden)pmClose();if(PLAN)return;const st=e.state&&e.state.v?e.state:{v:"home"};nav(st,false)});
 $("bHome").onclick=()=>nav({v:"home"});
 /* légende repliable */
 function legendVis(v){$("leg").hidden=!v;$("attr").textContent=v?"© contributeurs OpenStreetMap, OpenSkiMap · IGN · INSEE":"Contours IGN · Population INSEE · Données indicatives"}

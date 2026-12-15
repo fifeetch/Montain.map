@@ -153,6 +153,9 @@ VIEWS = {
  '7laux': dict(w=780, h=1000, cam=(5.70, 45.31, 4800), heading=112, fov=44, horizon=0.30, near=3000, far=130000, min_peak=2400, vex=1.6, bands=[6, 12, 20, 32, 50, 80, 160]),
  # Grand Massif vu du nord-ouest (au-dessus du Môle), Mont-Blanc derrière
  'grandmassif': dict(w=780, h=1000, cam=(6.45, 46.13, 4600), heading=128, fov=44, horizon=0.30, near=3000, far=130000, min_peak=2500, vex=1.6, bands=[6, 12, 20, 32, 50, 80, 160]),
+ # Massif du Mont Blanc vu de Combloux (accueil, déc. 2026) : rendu avec des tuiles z12 (Z=12; X0,X1,Y0,Y1 = 2116,2131,1451,1466),
+ # cap calculé vers le sommet (≈ 114°), bandes resserrées ; affiche : outils/panorama_affiche.py ne fait pas le style « or », voir CLAUDE.md
+ 'montblanc': dict(w=780, h=1000, cam=(6.58, 45.92, 2700), heading=114, fov=34, horizon=0.42, near=4000, far=120000, min_peak=3200, vex=1.2, haze_km=70, bands=[6, 9, 12, 15, 18, 21, 25, 32, 160]),
  # Sybelles vues du nord-ouest
  'sybelles': dict(w=780, h=1000, cam=(6.03, 45.43, 5200), heading=138, fov=44, horizon=0.30, near=3000, far=130000, min_peak=2500, vex=1.6, bands=[6, 12, 20, 32, 50, 80, 160]),
 }
