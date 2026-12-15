@@ -266,4 +266,11 @@
 - **Chargement** : rien au démarrage. `raquettes-sites.js` à l'ouverture de l'onglet Raquettes d'Explorer ou d'une fiche station (bloc « Raquettes à proximité », `fillRqNear`). `raquettes.js` seulement quand on ouvre un itinéraire / la carte d'un secteur ou qu'on allume le calque. Calque `rq` « Raquettes » (hiver) **éteint par défaut** ; `rqOn()` l'allume et charge.
 - Appli : Explorer `expK="raq"` (`drawExpRaq`, par département puis km), écran `hvRaq` (`nav({v:"raq",q:id})`, `drawRaqV` : itinéraires, avertissement, météo / webcams via `qsS`), fiche itinéraire sur la carte (`rqSheet`, cadrage au-dessus de la fiche sur téléphone, à droite du panneau sur grand écran), 2D `q2d` / 3D `q3d` (zone `raq-` cadrée sur `cb`). Traits pointillés mauves `#7b3fb5`, pastilles « R ».
 - Couverture OSM inégale (Les Ménuires, Autrans, Valloire bien couverts) ; 2 itinéraires sur 3 sans niveau.
-- Cache `montain-map-v1.1o`.
+
+## Plan officiel partagé par tout le domaine (15 déc. 2026)
+- Fi : un plan gardé pour Flaine doit servir à tout le Grand Massif ; aux Menuires, à toutes les 3 Vallées.
+- `domNs(n)` = stations du domaine de l'appli (domaines.js) ; `poShare(n,u)` (appelé par `poKeep` et `poImport`) met toutes ces stations dans `PO[u].ns`, note la station d'origine `n0`, et les retire des autres plans gardés (un plan qui n'a plus de station est supprimé ; les plans `local:<domaine>` ne sont pas touchés).
+- `planOf(n)` : le plan gardé le plus récent qui contient la station (`poBest`) passe d'abord ; sinon `planSrc(n)` (ancienne logique : SkiRadar, plan du domaine SkiRadar, site). `poAuto` ne vérifie les mises à jour que depuis `n0` avec `planSrc`.
+- Au chargement, les plans gardés avant ce changement sont étendus à leur domaine.
+- ⋮ : « Il sert pour les N stations du domaine X (ajouté depuis Y) », « Retirer du téléphone (tout le domaine) ». Messages « Plan gardé pour les N stations du domaine X ». Petits fichiers affichés en Ko (`moS`).
+- Cache `montain-map-v1.1p` (v1.1o était déjà pris par la session Raquettes).
