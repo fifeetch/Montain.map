@@ -215,6 +215,16 @@ select{font:inherit;font-size:16px;min-height:44px;border-radius:12px;padding:0 
 .xseg{display:flex;margin-top:12px;padding:4px;border-radius:999px;background:#222a48;border:1px solid rgba(251,247,244,.14)}
 .xseg button{flex:1;min-height:42px;border:0;border-radius:999px;background:none;color:#c9b3c4;font:700 15px Archivo,Barlow,system-ui,sans-serif}
 .xseg button[aria-pressed=true]{background:#ffc46b;color:#171d33}
+.xseg button{display:inline-flex;align-items:center;justify-content:center;gap:8px}.xseg button svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.xact{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+.xact button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:68px;padding:8px 2px;border-radius:14px;border:1px solid rgba(251,247,244,.14);background:#222a48;color:#fbf7f4;font:700 13px Archivo,Barlow,system-ui,sans-serif;white-space:nowrap}
+.xact button[aria-pressed=true]{border-color:#ffc46b;color:#ffc46b;background:color-mix(in srgb,#ffc46b 12%,#222a48)}
+.xact .xi{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.xact .soon{color:#c9b3c4;opacity:.75}.xact .soon em{position:absolute;top:-7px;left:50%;transform:translateX(-50%);font:800 9px/1 Archivo,system-ui,sans-serif;letter-spacing:.06em;text-transform:uppercase;font-style:normal;padding:3px 6px;border-radius:6px;background:#fbf7f4;color:#171d33}
+.xete{margin-top:16px;padding:20px;border-radius:18px;background:linear-gradient(160deg,#2a2f55,#222a48);border:1px solid rgba(251,247,244,.14);color:#fbf7f4}.xete[hidden],#xwin[hidden],.xnote[hidden]{display:none}
+.xete .big{width:34px;height:34px;color:#ffc46b;fill:none;stroke:currentColor;stroke-width:1.8}.xete h2{font:800 22px Archivo,system-ui,sans-serif;margin:10px 0 8px}.xete p{color:#c9b3c4;line-height:1.5;margin:0 0 14px}
+.xback{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border:0;border-radius:999px;background:#ffc46b;color:#171d33;font:700 15px Archivo,Barlow,system-ui,sans-serif}.xback svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2}
+#xwin .xsearch{margin-top:10px}.xnote{color:#c9b3c4;font-size:13px;margin:12px 2px}
 .dot.d-f{background:#0e7490;border-radius:4px}
 .d-q{background:none;border:2px dotted #d9a8ff;border-radius:3px;box-sizing:border-box}
 .qv{fill:none;stroke:#7b3fb5;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke;stroke-width:3px;stroke-dasharray:.5 5}
@@ -322,17 +332,17 @@ body.plan .hbtn{display:none}
 .hint3d{position:absolute;left:50%;transform:translateX(-50%);top:66px;z-index:13;background:color-mix(in srgb,var(--band) 92%,transparent);color:#fff;border-radius:14px;padding:8px 6px 8px 14px;display:flex;align-items:center;gap:6px;font-weight:500;font-size:15px;box-shadow:var(--shadow);width:max-content;max-width:calc(100% - 150px)}
 .hint3d button{width:36px;height:36px;border:0;background:none;color:#fff;font-size:22px;border-radius:50%;flex:none}
 @media(max-width:899px){.hint3d{left:12px;transform:none;max-width:calc(100% - 150px)}}
-.vfbar{position:absolute;left:12px;right:136px;top:64px;z-index:12;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px}.vfbar::-webkit-scrollbar{display:none}body.plan .vfbar{top:12px}
+.vfbar{display:flex;flex-wrap:wrap;gap:6px;padding:2px 6px 8px}.vfbar[hidden]{display:none}.vfbar button{box-shadow:none!important}
 .vfbar button{flex:none;display:inline-flex;align-items:center;gap:5px;min-height:36px;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;padding:3px 12px 3px 5px;font:600 14px Barlow,system-ui,sans-serif;box-shadow:var(--shadow)}
 .vfbar button[aria-pressed=false]{background:color-mix(in srgb,var(--panel) 70%,transparent);color:var(--muted,#6b7785);box-shadow:none}.vfbar button[aria-pressed=false] .pic,.vfbar button[aria-pressed=false] .lt,.vfbar button[aria-pressed=false] .vsw{filter:grayscale(1);opacity:.5}
 .vsw{display:inline-flex;width:22px;height:22px;border-radius:6px;align-items:center;justify-content:center;gap:2px;flex:none}.vsw i{width:4px;height:14px;border-radius:2px}
 #L-pi[data-nopi] .pk:not(.lf),#L-pi[data-nopi] .pcase{display:none}#L-pi[data-nolf] .lf{display:none}
-.season{position:absolute;left:12px;top:12px;z-index:12;display:flex;background:var(--panel);border:1px solid var(--line);border-radius:24px;box-shadow:var(--shadow);padding:3px}
-.season button{height:40px;padding:0 12px;border:0;border-radius:20px;background:none;display:inline-flex;align-items:center;gap:6px;font-weight:600;color:var(--mute)}
+.season{display:flex;margin:0 6px 10px;background:var(--panel);border:1px solid var(--line);border-radius:24px;padding:3px}
+.season button{flex:1;justify-content:center;height:38px;padding:0 12px;border:0;border-radius:20px;background:none;display:inline-flex;align-items:center;gap:6px;font-weight:600;color:var(--mute)}
 .season button svg.i{width:20px;height:20px}
 .season button[aria-pressed=true]{background:var(--acc);color:var(--acc-ink)}
 /* ---------- panneau des calques ---------- */
-.pop{position:absolute;right:12px;top:68px;width:min(300px,calc(100% - 24px));background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:12px 8px 8px;z-index:30;max-height:calc(100% - 80px);overflow:auto}
+.lhead{display:flex;align-items:center;justify-content:space-between;padding:0 4px 8px 6px}.lhead h3{margin:0;padding:0!important}.lx{width:34px;height:34px;border:0;border-radius:50%;background:none;color:inherit;font-size:22px;line-height:1}.lgrp h4{margin:10px 6px 4px;font:700 11px/1.2 Archivo,Barlow,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}.lgrp[hidden]{display:none}.pop{position:absolute;right:12px;top:68px;width:min(340px,calc(100% - 24px));background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:12px 8px 8px;z-index:30;max-height:calc(100% - 80px);overflow:auto}
 .pop h3{font-size:22px;padding:0 10px 6px}
 .sw{display:flex;align-items:center;gap:12px;width:100%;min-height:48px;padding:0 10px;border:0;background:none;border-radius:10px;text-align:start}
 .sw:hover{background:var(--hover)}
@@ -603,14 +613,12 @@ body:not(.athome) .hbar{max-width:none;justify-content:center}body:not(.athome) 
   <div class="load" id="load" hidden>Chargement de la vue 3D…</div>
   <div class="prog" id="prog" role="status" hidden><i></i><span id="progt"></span></div>
 
-  <div class="vfbar" id="vfbar" role="group" aria-label="Que montrer sur le plan" hidden></div>
-  <div class="season" role="group" aria-label="Saison"><button data-s="hiver" aria-pressed="true"><svg class="i"><use href="#ic-snow"/></svg>Hiver</button><button data-s="ete" aria-pressed="false"><svg class="i"><use href="#ic-sun"/></svg>Été</button></div>
   <div class="fab">
    <button class="fbtn" id="bLay" aria-expanded="false" aria-controls="layp"><svg class="i"><use href="#ic-layers"/></svg>Calques</button>
    <button class="fbtn" id="bLoc" aria-pressed="false" aria-label="Me localiser"><svg class="i"><use href="#ic-loc"/></svg></button>
    <button class="fbtn b3d" id="b3d" aria-pressed="false"><svg class="i"><use href="#ic-cube"/></svg><span id="b3t">3D</span></button>
   </div>
-  <div class="pop" id="layp" role="dialog" aria-label="Calques" hidden><h3>Calques</h3><div id="layl"></div><div class="poif" id="poif" hidden></div></div>
+  <div class="pop" id="layp" role="dialog" aria-label="Calques" hidden><div class="lhead"><h3>Calques</h3><button class="lx" id="layx" aria-label="Fermer les calques">×</button></div><div class="season" role="group" aria-label="Saison"><button data-s="hiver" aria-pressed="true"><svg class="i"><use href="#ic-snow"/></svg>Hiver</button><button data-s="ete" aria-pressed="false"><svg class="i"><use href="#ic-sun"/></svg>Été</button></div><div id="layl"></div><div class="vfbar" id="vfbar" role="group" aria-label="Que montrer sur le plan"></div><div class="poif" id="poif" hidden></div></div>
 
   <button id="bAll" class="ball" hidden>Voir toute la carte</button>
   <div class="zoom"><button id="zi" aria-label="Zoomer">+</button><button id="zo" aria-label="Dézoomer">−</button><button id="z0" aria-label="Voir toute la carte" style="font-size:18px">⤢</button></div>
@@ -1564,16 +1572,18 @@ $("rst").onclick=()=>{resetFilters();fit()};
 $("grid").addEventListener("click",e=>{const b=e.target.closest(".it");if(b)goTo("s",+b.dataset.i)});
 
 /* ===== calques ===== */
-$("layl").innerHTML=LAYS.map(([k,n,c])=>`<button class="sw" role="switch" data-l="${k}" aria-checked="false"><i style="background:${c}"></i><span>${n}<small></small></span><b class="tog"></b></button>`).join("");
+const LGRP=[["ski","Domaine skiable",["st","pi","sv"]],["act","Autres activités",["fd","rq","sk","ra","rf"]],["fdc","Fond de carte",["cn","re","so","vi","la","au","rn","ro","co","mi","pn"]]],LYN={pi:"Tout le domaine skiable"};
+$("layl").innerHTML=LGRP.map(([g,t,ks])=>`<div class="lgrp" id="lg-${g}"><h4>${t}</h4>${g==="ski"?'<div id="vfslot"></div>':""}${ks.map(k=>{const[,n,c]=LAYS.find(l=>l[0]===k);return`<button class="sw" role="switch" data-l="${k}" aria-checked="false"><i style="background:${c}"></i><span>${LYN[k]||n}<small></small></span><b class="tog"></b></button>`}).join("")}</div>`).join("");$("vfslot").replaceWith($("vfbar"));
 function applyLays(){$("leman").style.display=lays.la?"":"none";if(typeof fillLeg==="function")fillLeg();
 let back=false;for(const[k]of LAYS){const L=$("L-"+k),on=LV(k);L.style.display=on?"":"none";if(!on&&L._all){cullKids(L,null)}else if(!on&&L.childNodes.length){L._off=[...L.childNodes];L.replaceChildren()}else if(on&&L._off){if(!L.childNodes.length){L.replaceChildren(...L._off);back=true}L._off=null}}
 if(back)[()=>rdU=-1,()=>fU=-1,()=>qU=-1,()=>kU=-1,()=>cnU=-1,()=>pU=-1,()=>svU=-1,()=>rfU=-1,()=>soU=-1].forEach(f=>{try{f()}catch(_){}});swState();
 store.set("savoie-lays",lays);if(tab==="map"&&!is3d)set();if(three)build3d()}
 function swState(){for(const[k]of LAYS){const ok=avail(k),z=LAZYOF[k],b=document.querySelector(`.sw[data-l=${k}]`);b.hidden=!!SEASON[k]&&SEASON[k]!==saison||!!PLAN&&(k==="fd"||k==="rq"||k==="sk");b.setAttribute("aria-checked",LV(k));b.disabled=!ok&&k!=="rq"&&k!=="sk";
- b.querySelector("small").textContent=ok?"":z&&lazyKo.has(z)?"pas chargé (hors ligne ?)":k==="rq"?(lazyOn.has("rq")||lazyOn.has("rqs")?"chargement…":"touche pour afficher"):k==="sk"?(lazyOn.has("sk")||lazyOn.has("sks")?"chargement…":"touche pour afficher"):k==="cn"?"visibles en zoomant":z?"chargement…":"bientôt disponible"}}
+ b.querySelector("small").textContent=k==="pn"?"aussi dans le domaine skiable":ok?"":z&&lazyKo.has(z)?"pas chargé (hors ligne ?)":k==="rq"?(lazyOn.has("rq")||lazyOn.has("rqs")?"chargement…":"touche pour afficher"):k==="sk"?(lazyOn.has("sk")||lazyOn.has("sks")?"chargement…":"touche pour afficher"):k==="cn"?"visibles en zoomant":z?"chargement…":"bientôt disponible"}
+ {const h=document.querySelector("#lg-ski h4");if(h)h.textContent=saison==="ete"?"Stations":"Domaine skiable"}document.querySelectorAll("#layl .lgrp").forEach(g=>g.hidden=![...g.querySelectorAll(".sw")].some(b=>!b.hidden)&&$("vfbar").hidden);const pn=document.querySelector(".sw[data-l=pn]");if(pn&&!$("vfbar").hidden)pn.hidden=true}
 $("layl").addEventListener("click",e=>{const b=e.target.closest(".sw");if(!b||b.disabled)return;const k=b.dataset.l;lays[k]=(k==="rq"||k==="sk")&&!avail(k)?1:lays[k]?0:1;applyLays();if(k==="rq"&&lays.rq)rqOn();if(k==="sk"&&lays.sk)skOn()});
 const closePop=()=>{$("layp").hidden=true;$("bLay").setAttribute("aria-expanded",false)};
-$("bLay").onclick=e=>{e.stopPropagation();const o=$("layp").hidden;$("layp").hidden=!o;$("bLay").setAttribute("aria-expanded",o)};
+$("layx").onclick=closePop;$("bLay").onclick=e=>{e.stopPropagation();const o=$("layp").hidden;$("layp").hidden=!o;$("bLay").setAttribute("aria-expanded",o)};
 document.addEventListener("pointerdown",e=>{if(!$("layp").hidden&&!e.target.closest("#layp,#bLay"))closePop();if(!$("sug").hidden&&!e.target.closest(".search"))hideSug()});
 document.addEventListener("keydown",e=>{if(e.key!=="Escape")return;if(!$("layp").hidden)return closePop();if(adding)return setAdding(false);if(sheetOpen())closeSheet()});
 
@@ -1942,7 +1952,7 @@ if(w!==pW){pW=w;pstyle.textContent=`#map .pv{stroke-width:${w}px}#map .pcase{str
 const L=$("L-pi"),z=u<.06?"2":u<.17?"1":"0";if(L.dataset.z!==z)L.dataset.z=z;if(cullKids(L,LV("pi")&&u<=.8?(V=>g=>bbIn(g,V))(viewBB(.4)):null))pU=-1;
 if(u!==pU&&z!=="0"){pU=u;L.querySelectorAll(".sc").forEach(g=>g.setAttribute("transform",`translate(${g.dataset.x},${g.dataset.y}) scale(${u})`))}
 const inView=DOMS.some(d=>{const[x0,y1]=P(d.bbox[0],d.bbox[1]),[x1,y0]=P(d.bbox[2],d.bbox[3]);return x1>vb.x&&x0<vb.x+vb.w&&y1>vb.y&&y0<vb.y+vb.h})&&u<.35;
-legendVis(LV("pi")&&(inView||is3d)||LV("ra")&&(u<.35||is3d));$("vfbar").hidden=!(LV("pi")&&(inView||is3d&&PLAN))});
+legendVis(LV("pi")&&(inView||is3d)||LV("ra")&&(u<.35||is3d));{const h=!LV("pi");if($("vfbar").hidden!==h){$("vfbar").hidden=h;swState()}}});
 function pisteInfo(di,t,i){const d=DOMS[di];if(t==="p"){const p=d.pistes[i],c=PC[p[2]];
 openSheet(`<span class="dot" style="background:${c}${p[2]==="h"||p[2]==="c"?";border-style:dashed":""}"></span>${esc(p[0]||"Piste sans nom")}`,`Piste ${PN[p[2]]} · ${esc(d.nom)}`,
 [...(p[1]?[["Numéro",esc(p[1])]]:[]),["Couleur",PN[p[2]][0].toUpperCase()+PN[p[2]].slice(1)],["Longueur",p[3]?"≈ "+km(p[3]):"inconnue"],["Dénivelé",p[4]?"≈ "+p[4].toLocaleString("fr-FR")+" m":"inconnu"]],[],false)}
@@ -2003,7 +2013,10 @@ let hmEdit=false;
 const subOf=s=>{const d=domOf(s[0]);return(d&&d.stations.length>1?d.nom:s[3])+" · "+s[5]};
 
 /* écrans */
-let HV={v:"home"},expQ="",expDp="",expK="alpin";
+let HV={v:"home"},expQ="",expDp="",expK="alpin",expS="hiver";
+const SVG2=id=>`<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#${id}"/></svg>`;
+const XI=d=>`<svg class="xi" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`,XACT={hiver:[["alpin","Alpin",'<path d="m2 20 7-12 4 6 2-3 7 9z"/>'],["fond","Fond",'<circle cx="14" cy="4.5" r="1.6"/><path d="m8 13 4-5 3 3 3 1M11 10l-1 5M3 18h18M5 21h16"/>'],["raq","Raquettes",'<ellipse cx="8" cy="12" rx="3.5" ry="8"/><ellipse cx="16" cy="12" rx="3.5" ry="8"/><path d="M5 12h6M13 12h6"/>'],["rdo","Ski rando",'<path d="M4 21 20 5M15 5h5v5"/><path d="m3 14 4-4 3 3"/>']],
+ ete:[["e-ra","Rando",'<circle cx="13" cy="4" r="1.6"/><path d="m11 8-2 6 3 2 1 5M11 8l3 3 3 1M9 14l-3 6M17 8v13"/>'],["e-vtt","VTT",'<circle cx="6" cy="16" r="3.5"/><circle cx="18" cy="16" r="3.5"/><path d="m6 16 4-7h6l2 7M10 9l3 7M9 6h3"/>'],["e-tr","Trail",'<circle cx="15" cy="4" r="1.6"/><path d="m8 21 3-6 3 2 2-5M6 11l4-3 4 1 2 3 3 1"/>'],["e-vf","Via ferrata",'<path d="M8 3v18M16 3v18M8 7h8M8 12h8M8 17h8"/>']]};
 const VIEWS={home:"hvHome",fav:"hvFav",exp:"hvExp",dom:"hvDom",sta:"hvSta",fond:"hvFond",raq:"hvRaq",skr:"hvSkr"};
 const hpush=st=>{try{history.pushState(st,"")}catch(_){}};
 function barSel(tb){document.querySelectorAll(".hbar button").forEach(b=>b.dataset.go===tb?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current"))}
@@ -2521,11 +2534,12 @@ function drawFav(){const L=favs.map(n=>S.findIndex(s=>s[0]===n)).filter(i=>i>=0)
  <button class="addbtn" data-act="madd">+ Ajouter un point sur la carte</button>${srNote()}</div>`}
 
 function drawExp(){if(!$("xq")){$("hvExp").innerHTML=`<header class="hv-head"><h1>Explorer</h1></header><div class="hv-pad">
- <div class="xseg" role="group" aria-label="Activité"><button data-xk="alpin">Alpin</button><button data-xk="fond">Fond</button><button data-xk="raq">Raquettes</button><button data-xk="rdo">Ski rando</button></div>
- <label class="xsearch">${SVG(IC.search)}<input id="xq" type="search" placeholder="Une station, un massif, un domaine" aria-label="Chercher une station, un massif ou un domaine" autocomplete="off"></label>
+ <div class="xseg" role="group" aria-label="Saison"><button data-xs="hiver">${SVG2("ic-snow")}Hiver</button><button data-xs="ete">${SVG2("ic-sun")}Été</button></div>
+ <div class="xact" id="xact" role="group" aria-label="Activité"></div>
+ <div id="xwin"><label class="xsearch">${SVG(IC.search)}<input id="xq" type="search" placeholder="Une station, un massif, un domaine" aria-label="Chercher une station, un massif ou un domaine" autocomplete="off"></label>
  <div class="xchips" role="group" aria-label="Département">${[["","Tout"],["73","Savoie"],["74","Haute-Savoie"],["38","Isère"]].map(([k,l])=>`<button data-dp="${k}" aria-pressed="${k===expDp}">${l}</button>`).join("")}</div>
- <div id="xres"></div></div>`;$("xq").addEventListener("input",e=>{expQ=e.target.value;drawExpRes()})}
- $("xq").value=expQ;$("xq").placeholder=expK==="fond"?"Un domaine nordique, un village":expK==="raq"?"Un village, un secteur, un itinéraire":expK==="rdo"?"Un massif, un itinéraire, une station":"Une station, un massif, un domaine";document.querySelectorAll(".xseg button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.xk===expK));document.querySelectorAll(".xchips button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.dp===expDp));drawExpRes()}
+ <div id="xres"></div></div><div class="xete" id="xete" hidden><svg class="xi big" viewBox="0 0 24 24"><use href="#ic-sun"/></svg><h2>L'été arrive bientôt</h2><p>Randonnée, VTT, trail et via ferrata trouveront leur place ici, avec la même logique que l'hiver : une liste par activité, une fiche par itinéraire, la carte qui ne montre que l'activité choisie.</p><button class="xback" data-xs="hiver">${SVG2("ic-snow")}Revenir à l'hiver</button></div><p class="xnote" id="xnote" hidden>Pastille « Bientôt » : l'activité est prévue mais pas encore construite. Rien n'est chargé tant qu'elle n'existe pas.</p></div>`;$("xq").addEventListener("input",e=>{expQ=e.target.value;drawExpRes()})}
+ $("xq").value=expQ;$("xq").placeholder=expK==="fond"?"Un domaine nordique, un village":expK==="raq"?"Un village, un secteur, un itinéraire":expK==="rdo"?"Un massif, un itinéraire, une station":"Une station, un massif, un domaine";document.querySelectorAll(".xseg button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.xs===expS));const ete=expS==="ete";$("xact").innerHTML=XACT[expS].map(([k,l,d])=>ete?`<button class="soon" disabled aria-label="${l}, bientôt"><em>Bientôt</em>${XI(d)}${l}</button>`:`<button data-xk="${k}" aria-pressed="${k===expK}">${XI(d)}${l}</button>`).join("");$("xwin").hidden=ete;$("xete").hidden=!ete;$("xnote").hidden=!ete;if(ete)return;document.querySelectorAll(".xchips button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.dp===expDp));drawExpRes()}
 const sRow=i=>{const s=S[i];return`<li><button class="srow" data-i="${i}"><span class="dot d-${s[4]}"></span><span><b>${esc(s[0])}</b><small>${esc(s[5])} · ≈ ${s[6]} km</small></span>${etatChip(s[0])}${SVG(IC.chev,"chev")}</button></li>`};
 function drawExpRes(){if(expK==="fond")return drawExpFond();if(expK==="raq")return drawExpRaq();if(expK==="rdo")return drawExpSk();const q=norm(expQ),ok=s=>!expDp||s[8]===expDp,idx=S.map((s,i)=>[s,i]).filter(([s])=>ok(s));
  if(q){const L=idx.filter(([s])=>[s[0],s[3],s[7]].some(x=>norm(x).includes(q))).sort((a,b)=>{const r=s=>norm(s[0])===q?0:norm(s[0]).startsWith(q)?1:norm(s[0]).includes(q)?2:3;return r(a[0])-r(b[0])||a[0][0].localeCompare(b[0][0],"fr")});   /* le nom d'abord (« Les Arcs » avant La Plagne « avec Les Arcs ») */
@@ -2710,7 +2724,8 @@ function goBar(g){if(g==="carte"){if($("home").hidden)return;nav({v:"carte"});re
  bar.addEventListener("pointercancel",()=>{clr();pd=null});bar.addEventListener("pointerleave",clr);
  bar.addEventListener("click",e=>{if(Date.now()-last<700)return;const b=e.target.closest("[data-go]");if(b)goBar(b.dataset.go)})})();
 /* actions (un seul écouteur pour tout l'accueil) */
-$("home").addEventListener("click",e=>{const el=e.target.closest("[data-go],[data-act],[data-dp],[data-xk],[data-f],[data-q],[data-km],[data-i],[data-d]");if(!el||el.disabled)return;const ds=el.dataset;
+$("home").addEventListener("click",e=>{const el=e.target.closest("[data-go],[data-act],[data-dp],[data-xk],[data-xs],[data-f],[data-q],[data-km],[data-i],[data-d]");if(!el||el.disabled)return;const ds=el.dataset;
+ if(ds.xs){expS=ds.xs;drawExp();return}
  if(ds.xk){expK=ds.xk;drawExp();return}
  if(ds.go){goBar(ds.go);return}
  if(ds.act==="plopen"){poOpen(+ds.i);return}if(ds.act==="plopts"){pmOpts(+ds.i);return}if(ds.act==="wcv"){wvOpen(+ds.j);return}if(ds.act==="mgr"){mgFiche(+ds.i,+ds.p);return}if(ds.act==="mgmap"){mgMap(+ds.i);return}
