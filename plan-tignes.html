@@ -319,6 +319,12 @@ details.mas[open] .chev{transform:rotate(90deg)}details.mas .slist{padding:0 0 8
 .hlbar{display:block;height:5px;border-radius:3px;background:rgba(251,247,244,.12);overflow:hidden;margin-top:4px}.hlbar b{display:block;height:100%;background:#ffc46b;transition:width .2s}
 .hlx{flex:none;min-height:38px;padding:0 14px;border-radius:19px;border:1px solid rgba(251,247,244,.28);background:none;color:#fbf7f4;font:600 13.5px Archivo,Barlow,system-ui,sans-serif}
 .hsh-k{margin:14px 4px 6px;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#c9b3c4}.hsh-hl{display:flex;align-items:center;gap:10px;padding:8px 4px;border-bottom:1px solid rgba(251,247,244,.08)}.hsh-hl span{flex:1;display:flex;flex-direction:column}.hsh-hl small{color:#c9b3c4;font-size:12.5px}.hsh-hl button{min-height:36px;padding:0 12px;border-radius:18px;border:1px solid rgba(251,247,244,.28);background:none;color:#fbf7f4;font:600 13px Archivo,Barlow,system-ui,sans-serif}
+.tv{fill:none;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke;stroke-width:3.5px;opacity:.95}.tk.sel .tv{stroke-width:6px}
+#xtr .trx{margin:14px 0 6px;padding:12px 14px 10px;border-radius:16px;background:#222a48;border:1px solid rgba(251,247,244,.1)}.trx .slist{margin:6px 0}.trh{display:flex;align-items:center;justify-content:space-between;gap:10px}.trh .xh{margin:0}
+.trimp{flex:none;min-height:36px;padding:0 14px;border-radius:18px;border:0;background:#ffc46b;color:#171d33;font:700 13.5px Archivo,Barlow,system-ui,sans-serif}
+.trf{display:flex;flex-direction:column;gap:6px;font-size:13px;color:#c9b3c4}.trf input,.trf textarea{font:16px Archivo,Barlow,system-ui,sans-serif;color:#fbf7f4;background:#171d33;border:1px solid rgba(251,247,244,.2);border-radius:12px;padding:10px 12px}
+.trchips{display:flex;flex-wrap:wrap;gap:6px}.trchips button{min-height:36px;padding:0 12px;border-radius:18px;border:1px solid rgba(251,247,244,.22);background:none;color:#fbf7f4;font:600 13px Archivo,Barlow,system-ui,sans-serif;display:flex;align-items:center;gap:6px}.trchips button[aria-pressed=true]{background:#ffc46b;border-color:#ffc46b;color:#171d33}.trchips i{width:10px;height:10px;border-radius:50%}
+.trf-n{margin:0;font-size:13px;color:#c9b3c4}
 .smn{position:absolute;right:12px;top:calc(max(14px,env(safe-area-inset-top)) + 52px);width:min(280px,calc(100vw - 24px));max-height:calc(100vh - 170px);overflow-y:auto;background:#222a48;border:1px solid rgba(251,247,244,.16);border-radius:16px;box-shadow:0 14px 40px rgba(0,0,0,.45);padding:6px}
 .smn button{width:100%;min-height:46px;display:flex;align-items:center;gap:12px;padding:0 12px;border:0;border-radius:11px;background:none;color:#fbf7f4;font:600 15px Archivo,Barlow,system-ui,sans-serif;text-align:left}.smn button:hover,.smn button:focus-visible{background:rgba(251,247,244,.08)}.smn svg{width:20px;height:20px;flex:none;color:#ffc46b}
 .dstar{width:44px;height:44px;border-radius:22px;border:1px solid rgba(251,247,244,.28);background:rgba(23,29,51,.5);color:#fbf7f4;display:grid;place-items:center}.dstar[aria-pressed=true]{background:#ffc46b;border-color:#ffc46b;color:#171d33}
@@ -660,7 +666,7 @@ body:not(.athome) .hbar{max-width:none;justify-content:center}body:not(.athome) 
   <svg id="map" viewBox="0 0 1000 1023" role="img" aria-label="Carte de la Savoie, de la Haute-Savoie et de l'Isère">
    <g id="vp">
     <g id="nbs"></g><path class="lake" id="leman"/><g id="deps"></g><g id="L-re"></g><g id="dlab"></g>
-    <g id="L-cn"></g><g id="L-la"></g><g id="L-ro"></g><g id="L-rn"></g><g id="L-au"></g><g id="L-ra"></g><g id="L-fd"></g><g id="L-rq"></g><g id="L-sk"></g><g id="L-pi"></g><g id="L-pn"></g><g id="regs"></g><g id="L-so"></g><g id="L-rf"></g><g id="L-co"></g><g id="L-vi"></g><g id="L-st"></g><g id="L-sv"></g><g id="L-mi"></g><g id="L-me"></g>
+    <g id="L-cn"></g><g id="L-la"></g><g id="L-ro"></g><g id="L-rn"></g><g id="L-au"></g><g id="L-ra"></g><g id="L-fd"></g><g id="L-rq"></g><g id="L-sk"></g><g id="L-tr"></g><g id="L-pi"></g><g id="L-pn"></g><g id="regs"></g><g id="L-so"></g><g id="L-rf"></g><g id="L-co"></g><g id="L-vi"></g><g id="L-st"></g><g id="L-sv"></g><g id="L-mi"></g><g id="L-me"></g>
    </g>
   </svg>
   <canvas id="gl" aria-label="Vue 3D du relief"></canvas>
@@ -1703,7 +1709,7 @@ function toSvg(cx,cy){const r=rect(),s=vb.w/r.w;return[vb.x+(cx-r.l)*s,vb.y+(cy-
 $("zi").onclick=()=>zoom(.6);$("zo").onclick=()=>zoom(1.6);$("z0").onclick=()=>{closeSheet();if(Z2){leaveZ2();return}flyTo(home())};$("bAll").onclick=()=>{closeSheet();leaveZ2()};
 svg.addEventListener("wheel",e=>{e.preventDefault();const[x,y]=toSvg(e.clientX,e.clientY);zoom(e.deltaY<0?.85:1.18,x,y,true);commitSoon(200)},{passive:false});
 const pt=new Map();let moved=0,pd=0,dg=null,dpos=null;
-svg.addEventListener("pointerdown",e=>{cancelAnimationFrame(anim);dg=e.target.closest&&e.target.closest(".st,.mi,.vi,.pk,.rk,.rf,.so,.co,.sv,.fk,.fsm,.qk,.qsm,.kk,.ksm");if(!dg&&LV("ra"))for(const[dx,dy]of[[0,-7],[7,0],[0,7],[-7,0],[0,-13],[13,0],[0,13],[-13,0]]){const el=document.elementFromPoint(e.clientX+dx,e.clientY+dy);if(el&&el.classList&&el.classList.contains("rk")){dg=el;break}}dpos=[e.clientX,e.clientY];try{svg.setPointerCapture(e.pointerId)}catch(_){}pt.set(e.pointerId,[e.clientX,e.clientY]);if(pt.size===1)moved=0;if(pt.size===2){const[a,b]=[...pt.values()];pd=Math.hypot(a[0]-b[0],a[1]-b[1])}});
+svg.addEventListener("pointerdown",e=>{cancelAnimationFrame(anim);dg=e.target.closest&&e.target.closest(".st,.mi,.vi,.pk,.rk,.rf,.so,.co,.sv,.fk,.fsm,.qk,.qsm,.kk,.ksm,.tk");if(!dg&&LV("ra"))for(const[dx,dy]of[[0,-7],[7,0],[0,7],[-7,0],[0,-13],[13,0],[0,13],[-13,0]]){const el=document.elementFromPoint(e.clientX+dx,e.clientY+dy);if(el&&el.classList&&el.classList.contains("rk")){dg=el;break}}dpos=[e.clientX,e.clientY];try{svg.setPointerCapture(e.pointerId)}catch(_){}pt.set(e.pointerId,[e.clientX,e.clientY]);if(pt.size===1)moved=0;if(pt.size===2){const[a,b]=[...pt.values()];pd=Math.hypot(a[0]-b[0],a[1]-b[1])}});
 svg.addEventListener("pointermove",e=>{if(!pt.has(e.pointerId))return;const o=pt.get(e.pointerId),n=[e.clientX,e.clientY];
 if(pt.size===1){const s=vb.w/rect().w,dx=n[0]-o[0],dy=n[1]-o[1];moved+=Math.abs(dx)+Math.abs(dy);vb.x-=dx*s;vb.y-=dy*s;fast()}
 pt.set(e.pointerId,n);
@@ -2135,6 +2141,116 @@ function hlCard(zid,nom){if(!poOK||!zid)return"";const m=HL[zid],b=hlBusy[zid];
  if(m)return`<div class="hlc on" data-hl="${esc(zid)}"><span class="hli">${SVG(IC.cube)}</span><span class="hlt"><b>Carte 3D hors ligne</b><small><i class="hldot"></i>Sur le téléphone · ${moS(m.o)} · relief, pistes, remontées</small></span><button class="hlx" data-act="hldrop" data-z="${esc(zid)}">Retirer</button></div>`;
  return`<button class="hlc" data-hl="${esc(zid)}" data-act="hlsave" data-z="${esc(zid)}" data-n="${esc(nom)}"><span class="hli">${SVG(hlDL)}</span><span class="hlt"><b>Garder la carte 3D hors ligne</b><small>Relief, pistes, remontées et itinéraires, sans réseau</small></span></button>`}
 function hlUI(zid){document.querySelectorAll(`[data-hl="${CSS.escape(zid)}"]`).forEach(el=>{const t=document.createElement("div");t.innerHTML=hlCard(zid,el.dataset.n||(HL[zid]&&HL[zid].n)||el.dataset.nom||"");const nw=t.firstElementChild;if(nw){nw.dataset.nom=el.dataset.nom||el.dataset.n||"";el.replaceWith(nw)}})}
+/* ===== mes traces (Fi, 16 déc.) : importer ses propres fichiers GPX / KML / KMZ (téléphone, Google Drive via le sélecteur de fichiers),
+   les décrire (activité, lieu, niveau, note), les garder sur le téléphone (localStorage « montain-traces ») et les retrouver dans
+   Explorer (onglet de l'activité), Favoris et sur la carte (calque L-tr, 2D et 3D). « Sauvegarder mes traces » = un seul GPX avec
+   toutes les traces et leurs infos (extension montain:meta), à garder sur son Drive et à réimporter tel quel.
+   Trace : {id, n nom, a activité, lv niveau v/b/r/n, l lieu, no note, c [segments [[lon,lat,ele?]]], k km, d D+, a0/a1 alt, t date, f fichier} */
+const TRA=[["raq","Raquettes","#7b3fb5"],["rdo","Ski de rando","#c2255c"],["fond","Ski de fond","#0e7490"],["alpin","Ski alpin / hors-piste","#d9480f"],["e-ra","Randonnée","#2b8a3e"],["e-vtt","VTT","#e67700"],["e-tr","Trail","#1971c2"]],TRAI=Object.fromEntries(TRA.map(x=>[x[0],x]));
+const TRLV={v:"Facile (vert)",b:"Moyen (bleu)",r:"Difficile (rouge)",n:"Très difficile (noir)"};
+let TR=store.get("montain-traces",[]);if(!Array.isArray(TR))TR=[];
+const trSv=()=>{try{localStorage.setItem("montain-traces",JSON.stringify(TR));return true}catch(e){toast("Plus de place sur le téléphone pour garder cette trace.",7000);return false}};
+const trCol=t=>(TRAI[t.a]||TRA[0])[2],trOf=id=>TR.find(t=>t.id===id);
+/* lecture d'un zip (KMZ) : répertoire central + DecompressionStream("deflate-raw") */
+async function unzipFirst(buf,re){const v=new DataView(buf),u8=new Uint8Array(buf);let e=-1;for(let k=buf.byteLength-22;k>=Math.max(0,buf.byteLength-66000);k--)if(v.getUint32(k,true)===0x06054b50){e=k;break}if(e<0)throw new Error("zip");
+ const n=v.getUint16(e+10,true);let p=v.getUint32(e+16,true);const td=new TextDecoder();
+ for(let k=0;k<n;k++){if(v.getUint32(p,true)!==0x02014b50)break;const m=v.getUint16(p+10,true),cs=v.getUint32(p+20,true),nl=v.getUint16(p+28,true),xl=v.getUint16(p+30,true),cl=v.getUint16(p+32,true),lo=v.getUint32(p+42,true),name=td.decode(u8.subarray(p+46,p+46+nl));p+=46+nl+xl+cl;
+  if(!re.test(name))continue;const ds=lo+30+v.getUint16(lo+26,true)+v.getUint16(lo+28,true),data=u8.subarray(ds,ds+cs);
+  if(m===0)return td.decode(data);if(m!==8||!window.DecompressionStream)throw new Error("zip");
+  return await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).text()}throw new Error("kml")}
+/* GPX / KML → [{n, c:[segments], meta}] */
+function trParse(txt,fname){const x=new DOMParser().parseFromString(txt,"application/xml");if(x.querySelector("parsererror"))throw new Error("xml");
+ const kids=(el,tag)=>[...el.getElementsByTagName("*")].filter(e=>e.localName===tag),first=(el,tag)=>{const c=[...el.children].find(e=>e.localName===tag);return c?c.textContent.trim():""};
+ const out=[],base=String(fname||"Trace").replace(/\.(gpx|kml|kmz)$/i,"");
+ if(x.documentElement.localName==="gpx"){const gm=x.documentElement.children;const docName=(()=>{const md=[...gm].find(e=>e.localName==="metadata");return md?first(md,"name"):""})();
+  const pt=e=>{const lo=+e.getAttribute("lon"),la=+e.getAttribute("lat"),el=kids(e,"ele")[0];return isFinite(lo)&&isFinite(la)?[lo,la,el?+el.textContent:null]:null};
+  kids(x,"trk").forEach(t=>{const segs=kids(t,"trkseg").map(s=>kids(s,"trkpt").map(pt).filter(Boolean)).filter(s=>s.length>1);
+   let meta=null;const mm=kids(t,"meta")[0];if(mm)try{meta=JSON.parse(mm.textContent)}catch(_){}
+   if(segs.length)out.push({n:first(t,"name")||docName||base,c:segs,meta})});
+  kids(x,"rte").forEach(r=>{const s=kids(r,"rtept").map(pt).filter(Boolean);if(s.length>1)out.push({n:first(r,"name")||docName||base,c:[s]})})}
+ else{const pm=kids(x,"Placemark"),doc=kids(x,"Document")[0],docName=doc?first(doc,"name"):"";
+  pm.forEach(p=>{const segs=[];kids(p,"LineString").forEach(l=>{const c=(kids(l,"coordinates")[0]||{textContent:""}).textContent.trim().split(/\s+/).map(q=>q.split(",").map(Number)).filter(q=>q.length>=2&&isFinite(q[0])&&isFinite(q[1])).map(q=>[q[0],q[1],q.length>2&&q[2]?q[2]:null]);if(c.length>1)segs.push(c)});
+   kids(p,"Track").forEach(t=>{const c=kids(t,"coord").map(q=>q.textContent.trim().split(/\s+/).map(Number)).filter(q=>q.length>=2&&isFinite(q[0])).map(q=>[q[0],q[1],q[2]||null]);if(c.length>1)segs.push(c)});
+   if(segs.length)out.push({n:first(p,"name")||docName||base,c:segs})});
+  if(out.length>1&&docName){const all=out.flatMap(o=>o.c);out.length=0;out.push({n:docName,c:all})}}
+ return out}
+/* simplification (Douglas-Peucker, ~6 m) et chiffres */
+function trSimp(c){if(c.length<3)return c;const k=Math.cos(c[0][1]*Math.PI/180)*111320,m=111320,tol=6,keep=new Uint8Array(c.length);keep[0]=keep[c.length-1]=1;const st=[[0,c.length-1]];
+ while(st.length){const[a,b]=st.pop();let dm=0,im=-1;const ax=c[a][0]*k,ay=c[a][1]*m,bx=c[b][0]*k,by=c[b][1]*m,dx=bx-ax,dy=by-ay,L=dx*dx+dy*dy;
+  for(let i=a+1;i<b;i++){const px=c[i][0]*k,py=c[i][1]*m;let t=L?((px-ax)*dx+(py-ay)*dy)/L:0;t=Math.max(0,Math.min(1,t));const d=Math.hypot(px-ax-t*dx,py-ay-t*dy);if(d>dm){dm=d;im=i}}
+  if(dm>tol){keep[im]=1;st.push([a,im],[im,b])}}
+ return c.filter((_,i)=>keep[i]).map(([lo,la,e])=>e!=null&&isFinite(e)?[+lo.toFixed(5),+la.toFixed(5),Math.round(e)]:[+lo.toFixed(5),+la.toFixed(5)])}
+function trStats(segs){let k=0,d=0,a0=1e9,a1=-1e9,ne=0;const hv=(p,q)=>{const r=Math.PI/180,x=(q[0]-p[0])*r*Math.cos((p[1]+q[1])/2*r),y=(q[1]-p[1])*r;return Math.hypot(x,y)*6371};
+ segs.forEach(s=>{let ref=null;s.forEach((p,i)=>{if(i)k+=hv(s[i-1],p);const e=p[2]!=null?p[2]:eleOf(p[0],p[1]);if(e==null)return;ne++;a0=Math.min(a0,e);a1=Math.max(a1,e);if(ref==null)ref=e;else if(e-ref>=5){d+=e-ref;ref=e}else if(ref-e>=5)ref=e})});
+ return{k:Math.round(k*100)/100,d:ne?Math.round(d):null,a0:ne?Math.round(a0):null,a1:ne?Math.round(a1):null}}
+function trNear(segs){const p=segs[0][Math.floor(segs[0].length/2)];let b=null,bd=1e9;S.forEach(s=>{const r=Math.PI/180,d=Math.hypot((s[2]-p[0])*Math.cos(p[1]*r),s[1]-p[1])*111;if(d<bd){bd=d;b=s}});return b&&bd<15?b[0]:""}
+const trDefA=()=>expS==="ete"?"e-ra":({alpin:"alpin",fond:"fond",raq:"raq",rdo:"rdo"})[expK]||"raq";
+/* import : choix des fichiers puis petite fenêtre de description */
+let trPend=null;
+function trPick(){const inp=document.createElement("input");inp.type="file";inp.multiple=true;inp.accept=".gpx,.kml,.kmz,application/gpx+xml,application/vnd.google-earth.kml+xml,application/vnd.google-earth.kmz,application/octet-stream,application/xml,text/xml";
+ inp.onchange=()=>{const fs=[...inp.files];if(fs.length)trRead(fs)};inp.click()}
+async function trRead(fs){const got=[],bad=[];
+ for(const f of fs){try{let txt;if(/\.kmz$/i.test(f.name)||f.type==="application/vnd.google-earth.kmz"){txt=await unzipFirst(await f.arrayBuffer(),/\.kml$/i)}else{txt=await f.text();if(txt.slice(0,2)==="PK")txt=await unzipFirst(await f.arrayBuffer(),/\.kml$/i)}
+  const L=trParse(txt,f.name);if(!L.length)throw new Error("vide");L.forEach(o=>got.push(Object.assign(o,{f:f.name})))}catch(e){console.warn(e);bad.push(f.name)}}
+ if(!got.length){toast(`Aucun tracé lisible dans ${bad.length>1?"ces fichiers":"ce fichier"} (GPX, KML ou KMZ attendu).`,7000);return}
+ const restore=got.filter(o=>o.meta),fresh=got.filter(o=>!o.meta);
+ if(restore.length){let n=0;restore.forEach(o=>{const m=o.meta;if(m.id&&trOf(m.id))return;TR.push(Object.assign({},m,{id:m.id||"t"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),c:o.c.map(trSimp)}));n++});trSv();trChanged();toast(`${n} trace${n>1?"s":""} retrouvée${n>1?"s":""} depuis ta sauvegarde.`,5000)}
+ const dup=fresh.filter(o=>{const st=trStats(o.c.map(trSimp));return TR.some(t=>t.n===o.n&&Math.abs(t.k-st.k)<.05)});const nw=fresh.filter(o=>!dup.includes(o));
+ if(dup.length)toast(`Déjà dans tes traces : ${dup.map(o=>o.n).join(", ")}`,5000);
+ if(nw.length){trPend={L:nw,bad};trForm()}else if(bad.length)toast("Illisible : "+bad.join(", "),6000)}
+function trForm(ed){const one=ed||trPend&&trPend.L.length===1?(ed||trPend.L[0]):null,a=ed?ed.a:trDefA(),near=ed?ed.l:one?trNear(one.c):"";
+ $("pmBody").innerHTML=`<h2 id="pmT">${ed?"Modifier la trace":trPend.L.length>1?trPend.L.length+" traces à garder":"Garder cette trace"}</h2>
+ ${!ed&&trPend.L.length>1?`<p class="trf-n">${trPend.L.map(o=>esc(o.n)).join(" · ")}</p>`:""}
+ ${one?`<label class="trf">Nom<input id="trN" value="${esc(one.n)}" maxlength="80"></label>`:""}
+ <div class="trf">Activité<div class="trchips" id="trA">${TRA.map(([k,l,c])=>`<button type="button" data-ta="${k}" aria-pressed="${k===a}"><i style="background:${c}"></i>${l}</button>`).join("")}</div></div>
+ ${one?`<div class="trf">Niveau<div class="trchips" id="trL">${[["","Je ne sais pas"],...Object.entries(TRLV)].map(([k,l])=>`<button type="button" data-tl="${k}" aria-pressed="${k===(ed?ed.lv||"":"")}">${l}</button>`).join("")}</div></div>
+ <label class="trf">Lieu (village, station, massif)<input id="trP" value="${esc(near)}" maxlength="60" placeholder="ex. Bessans, Les Bauges"></label>
+ <label class="trf">Note<textarea id="trO" rows="2" maxlength="400" placeholder="Parking, conseils, saison…">${esc(ed?ed.no||"":"")}</textarea></label>`:`<p class="pnote">Le lieu est trouvé tout seul (station la plus proche). Tu pourras modifier chaque trace ensuite.</p>`}
+ ${!ed&&trPend.bad.length?`<p class="pnote">Illisible : ${esc(trPend.bad.join(", "))}</p>`:""}
+ <button class="gold" data-tr="ok">${ed?"Enregistrer":"Garder sur le téléphone"}</button><button class="pfbtn" data-tr="no" style="border-color:rgba(251,247,244,.3);color:#fbf7f4">Annuler</button>
+ <p class="pnote">Tes traces restent sur ce téléphone. Pour les garder ailleurs (Drive…) : Explorer → Mes traces → « Sauvegarder ».</p>`;
+ trPend=trPend||{};trPend.ed=ed||null;pmShow()}
+$("pmBody").addEventListener("click",e=>{const b=e.target.closest("[data-ta],[data-tl],[data-tr]");if(!b||!trPend)return;
+ if(b.dataset.ta!=null||b.dataset.tl!=null){b.parentNode.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));return}
+ if(b.dataset.tr==="no"){trPend=null;pmClose();return}
+ const v=id=>{const el=$(id);return el?el.value.trim():null},a=($("trA").querySelector("[aria-pressed=true]")||{}).dataset,lv=$("trL")&&($("trL").querySelector("[aria-pressed=true]")||{}).dataset;
+ const ed=trPend.ed;let last=null;
+ if(ed){Object.assign(ed,{n:v("trN")||ed.n,a:a&&a.ta||ed.a,lv:lv?lv.tl||"":ed.lv,l:v("trP")||"",no:v("trO")||""});last=ed}
+ else for(const o of trPend.L){const c=o.c.map(trSimp),st=trStats(c),one=trPend.L.length===1;
+  last={id:"t"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),n:one&&v("trN")||o.n,a:a&&a.ta||"raq",lv:one&&lv?lv.tl||"":"",l:one?v("trP")||"":trNear(c),no:one?v("trO")||"":"",c,...st,t:Date.now(),f:o.f};TR.push(last)}
+ const n=ed?1:trPend.L.length;trPend=null;if(!trSv()){if(!ed)TR.splice(TR.length-n,n);return}pmClose();trChanged();
+ toast(ed?"Trace modifiée.":n>1?`${n} traces gardées sur le téléphone.`:`« ${last.n} » gardée sur le téléphone.`,5000);if(!ed&&n===1)setTimeout(()=>trGo(last.id),300)});
+function trChanged(){drawTr();if(three)build3d();if(!$("home").hidden&&(HV.v==="exp"||HV.v==="fav"))render()}
+/* carte */
+function drawTr(){$("L-tr").innerHTML=TR.map(t=>`<g class="tk" data-t="${t.id}">${t.c.map(s=>`<path class="ph" d="${pth(s)}"/><path class="tv" style="stroke:${trCol(t)}" d="${pth(s)}"/>`).join("")}</g>`).join("");set()}
+tapHandlers.tk=g=>trSheet(g.dataset.t);
+function trGo(id){const t=trOf(id);if(!t)return;const pts=t.c.flat(),xs=[],ys=[];pts.forEach(p=>{const[x,y]=P(p[0],p[1]);xs.push(x);ys.push(y)});
+ nav({v:"carte",act:{raq:"rq",rdo:"sk",fond:"fd"}[t.a]});requestAnimationFrame(()=>{if(is3d)go3d(false);const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys),w=Math.max(x1-x0,6),h=Math.max(y1-y0,6),cx=(x0+x1)/2,cy=(y0+y1)/2,wide=innerWidth>=900;
+  const r=rect(),ar=r.h/r.w,W=wide?Math.max(w*2.4,h*1.6/ar):Math.max(w*1.5,h*1.5/(ar*.3));vb={x:cx-(wide?W*.62:W/2),y:0,w:W,h:W*ar};vb.y=cy-vb.h*(wide?.5:.26);set();trSheet(id)})}
+function trSheet(id){const t=trOf(id);if(!t)return;document.querySelectorAll("#L-tr .tk.sel").forEach(x=>x.classList.remove("sel"));const g=$("L-tr").querySelector(`.tk[data-t="${id}"]`);if(g){g.classList.add("sel");g.parentNode.appendChild(g)}
+ const s0=t.c[0];cur={k:"pt",i:s0[Math.floor(s0.length/2)]};const A=TRAI[t.a]||TRA[0];
+ const kv=[["Longueur","≈ "+fkm(t.k)+" km"],...(t.d!=null?[["Dénivelé","≈ +"+t.d.toLocaleString("fr-FR")+" m"]]:[]),...(t.a0!=null?[["Altitude",`${t.a0.toLocaleString("fr-FR")} → ${t.a1.toLocaleString("fr-FR")} m`]]:[]),...(/^e-|raq|rdo/.test(t.a)?[["Durée estimée",qDur(t.k,t.d||0)]]:[]),...(t.lv&&TRLV[t.lv]?[["Niveau",TRLV[t.lv]]]:[]),...(t.no?[["Note",esc(t.no)]]:[]),["Fichier",esc(t.f||"—")]];
+ openSheet(`<span class="dot" style="background:${A[2]}"></span>${esc(t.n)}`,`Ma trace · ${A[1]}${t.l?" · "+t.l:""}`,kv,
+  [["Télécharger le GPX",()=>trGpx([t],t.n),"gold"],["Modifier",()=>{trPend={};trForm(t)},"ghost"],["Supprimer",()=>{if(confirm(`Supprimer la trace « ${t.n} » du téléphone ?`)){TR=TR.filter(x=>x!==t);trSv();closeSheet();trChanged();toast("Trace supprimée.")}},"ghost"]],false);
+ $("capx").hidden=false;$("capx").textContent="Trace importée par toi, gardée seulement sur ce téléphone. Chiffres calculés par l'appli (altitudes du fichier, sinon du relief)."}
+hooks3d.push((dyn,add)=>{if(!TR.length)return;const bb=ZONE&&PLAN3?PLAN3:null;let x0=-1e9,x1=1e9,z0=-1e9,z1=1e9;
+ if(bb){const g=bb.grids[0];[x0,z0]=P(g.lon0,g.lat0);[x1,z1]=P(g.lon1,g.lat1);if(z0>z1)[z0,z1]=[z1,z0]}const inq=q=>q[0]>=x0&&q[0]<=x1&&q[2]>=z0&&q[2]<=z1;
+ const by={};TR.forEach(t=>t.c.forEach(s=>{const pts=drapePts(s.map(p=>[p[0],p[1]]),.15),L=by[trCol(t)]||(by[trCol(t)]=[]);for(let q=1;q<pts.length;q++)if(inq(pts[q-1])&&inq(pts[q]))L.push(new THREE.Vector3(pts[q-1][0],pts[q-1][1]+.12,pts[q-1][2]),new THREE.Vector3(pts[q][0],pts[q][1]+.12,pts[q][2]))}));
+ for(const c in by)if(by[c].length)dyn.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(by[c]),new THREE.LineBasicMaterial({color:c})))});
+/* GPX : une trace, ou toutes (sauvegarde, infos dans <extensions><montain:meta>) */
+function trGpx(L,nom,save){const x=s=>String(s).replace(/[<>&"]/g,c=>({"<":"&lt;",">":"&gt;","&":"&amp;",'"':"&quot;"}[c]));
+ const t=`<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="Montain.map" xmlns="http://www.topografix.com/GPX/1/1" xmlns:montain="https://montain.map/gpx">\n<metadata><name>${x(nom)}</name></metadata>\n`+L.map(r=>{const{c,...m}=r;return`<trk><name>${x(r.n)}</name><type>${x((TRAI[r.a]||TRA[0])[1])}</type>${r.no?`<desc>${x(r.no)}</desc>`:""}<extensions><montain:meta>${x(JSON.stringify(m))}</montain:meta></extensions>\n${c.map(s=>`<trkseg>${s.map(p=>`<trkpt lat="${p[1]}" lon="${p[0]}">${p[2]!=null?`<ele>${p[2]}</ele>`:""}</trkpt>`).join("")}</trkseg>`).join("\n")}</trk>`}).join("\n")+"\n</gpx>";
+ const fn=slug(nom||"trace")+".gpx",file=new File([t],fn,{type:"application/gpx+xml"});
+ if(save&&navigator.canShare&&navigator.canShare({files:[file]}))return navigator.share({files:[file],title:nom}).catch(()=>{});
+ const u=URL.createObjectURL(file),a=document.createElement("a");a.href=u;a.download=fn;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);
+ toast(save?"Sauvegarde enregistrée dans tes téléchargements : range-la sur ton Drive pour la retrouver.":"GPX enregistré dans tes téléchargements.",6000)}
+/* listes (Explorer, Favoris) */
+const trRow=t=>{const A=TRAI[t.a]||TRA[0];return`<li><button class="srow" data-act="trgo" data-t="${t.id}"><span class="dot" style="background:${A[2]}"></span><span><b>${esc(t.n)}</b><small>${[t.l,"≈ "+fkm(t.k)+" km",t.d!=null?"+"+t.d.toLocaleString("fr-FR")+" m":""].filter(Boolean).map(esc).join(" · ")}</small></span>${SVG(IC.chev,"chev")}</button></li>`};
+function trBlock(L,all){return`<section class="trx"><div class="trh"><h2 class="xh">Mes traces${L.length?" · "+L.length:""}</h2><button class="trimp" data-act="trimp">+ Importer</button></div>
+ ${L.length?`<ul class="slist">${L.slice().sort((a,b)=>(b.t||0)-(a.t||0)).map(trRow).join("")}</ul>`:`<p class="hm-hint">${all?"Pas encore de trace.":"Pas encore de trace pour cette activité."} Importe tes fichiers GPX ou KMZ, depuis le téléphone ou ton Drive : ils restent sur ton téléphone et apparaissent ici et sur la carte.</p>`}
+ ${TR.length?`<button class="hm-link" data-act="trsave">Sauvegarder toutes mes traces (${TR.length})</button>`:""}</section>`}
+function trExp(){const el=$("xtr");if(!el)return;const L=expS==="ete"?TR.filter(t=>/^e-/.test(t.a)):TR.filter(t=>t.a===trDefA());el.innerHTML=trBlock(L)}
+drawTr();
 function render(){const v=HV.v;if(v==="home")drawHome();else if(v==="acc")drawAcc();else if(v==="fav")drawFav();else if(v==="exp")drawExp();else if(v==="dom"){drawDom(HV.d);DOMS[HV.d]&&pref3d(DOMS[HV.d].id)}else if(v==="sta"){const st=HV,on=()=>HV===st;drawSta(HV.i);pref3d(zoneOfSta(HV.i));if(S[HV.i]){fillMeteo(S[HV.i],on);fillWebcams(S[HV.i],on);fillVenir(HV.i,on);fillManger(HV.i,on);fillRqNear(HV.i,on);vacLoad().then(()=>{if(on())vacFill()})}}else if(v==="fond"){const st=HV,on=()=>HV===st;drawFondV(HV.f);const f=FSI[HV.f];if(f){fillMeteo(fsS(f),on);fillWebcams(fsS(f),on)}}else if(v==="raq"){const st=HV,on=()=>HV===st;drawRaqV(HV.q);const f=QSI[HV.q];if(f){fillMeteo(qsS(f),on);fillWebcams(qsS(f),on)}}else if(v==="skr"){const st=HV,on=()=>HV===st;drawSkrV(HV.m);const m=KMI[HV.m];if(m)fillMeteo(kmS(m),on)}}
 function closeHome(){if($("home").hidden)return;if(!zoneNext)startLazy();$("home").hidden=true;document.body.classList.remove("athome");hmEdit=false;requestAnimationFrame(()=>{fitAspect();if(three)three.resize();startHelp()})}
 const openHome=()=>nav({v:"home"});
@@ -2692,15 +2808,16 @@ function drawFav(){const L=favs.map(n=>S.findIndex(s=>s[0]===n)).filter(i=>i>=0)
  <button class="addbtn" data-go="exp">+ Ajouter une station</button>
  <h2 class="xh">Mes points</h2><p class="hm-hint">Tes lieux à toi (chalet, parking, restaurant…), gardés dans ce navigateur.</p>
  <ul class="flist">${mine.map((m,j)=>`<li><button class="frow mrow" data-act="mpt" data-m="${j}"><span class="mdot" style="background:${esc(m.c)}"></span><span class="fx"><b>${esc(m.n)}</b><small>${m.la.toFixed(3)}, ${m.lo.toFixed(3)}</small></span>${hmEdit?`<span class="rmx" data-act="mdel" data-m="${j}" aria-label="Supprimer">×</span>`:SVG(IC.chev,"chev")}</button></li>`).join("")}</ul>
- <button class="addbtn" data-act="madd">+ Ajouter un point sur la carte</button>${srNote()}</div>`}
+ <button class="addbtn" data-act="madd">+ Ajouter un point sur la carte</button>${trBlock(TR,1)}${srNote()}</div>`}
 
 function drawExp(){if(!$("xq")){$("hvExp").innerHTML=`<header class="hv-head"><div class="hvt"><button class="hvb" data-act="back" aria-label="Retour">${SVG(IC.back)}</button><h1>Explorer</h1></div></header><div class="hv-pad">
  <div class="xseg" role="group" aria-label="Saison"><button data-xs="hiver">${SVG2("ic-snow")}Hiver</button><button data-xs="ete">${SVG2("ic-sun")}Été</button></div>
  <div class="xact" id="xact" role="group" aria-label="Activité"></div>
+ <div id="xtr"></div>
  <div id="xwin"><label class="xsearch">${SVG(IC.search)}<input id="xq" type="search" placeholder="Une station, un massif, un domaine" aria-label="Chercher une station, un massif ou un domaine" autocomplete="off"></label>
  <div class="xchips" role="group" aria-label="Département">${[["","Tout"],["73","Savoie"],["74","Haute-Savoie"],["38","Isère"]].map(([k,l])=>`<button data-dp="${k}" aria-pressed="${k===expDp}">${l}</button>`).join("")}</div>
  <div id="xres"></div></div><div class="xete" id="xete" hidden><svg class="xi big" viewBox="0 0 24 24"><use href="#ic-sun"/></svg><h2>L'été arrive bientôt</h2><p>Randonnée, VTT, trail et via ferrata trouveront leur place ici, avec la même logique que l'hiver : une liste par activité, une fiche par itinéraire, la carte qui ne montre que l'activité choisie.</p><button class="xback" data-xs="hiver">${SVG2("ic-snow")}Revenir à l'hiver</button></div><p class="xnote" id="xnote" hidden>Pastille « Bientôt » : l'activité est prévue mais pas encore construite. Rien n'est chargé tant qu'elle n'existe pas.</p></div>`;$("xq").addEventListener("input",e=>{expQ=e.target.value;drawExpRes()})}
- $("xq").value=expQ;$("xq").placeholder=expK==="fond"?"Un domaine nordique, un village":expK==="raq"?"Un village, un secteur, un itinéraire":expK==="rdo"?"Un massif, un itinéraire, une station":"Une station, un massif, un domaine";document.querySelectorAll(".xseg button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.xs===expS));const ete=expS==="ete";$("xact").innerHTML=XACT[expS].map(([k,l,d])=>ete?`<button class="soon" disabled aria-label="${l}, bientôt"><em>Bientôt</em>${XI(d)}${l}</button>`:`<button data-xk="${k}" aria-pressed="${k===expK}">${XI(d)}${l}</button>`).join("");$("xwin").hidden=ete;$("xete").hidden=!ete;$("xnote").hidden=!ete;if(ete)return;document.querySelectorAll(".xchips button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.dp===expDp));drawExpRes()}
+ $("xq").value=expQ;$("xq").placeholder=expK==="fond"?"Un domaine nordique, un village":expK==="raq"?"Un village, un secteur, un itinéraire":expK==="rdo"?"Un massif, un itinéraire, une station":"Une station, un massif, un domaine";document.querySelectorAll(".xseg button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.xs===expS));const ete=expS==="ete";$("xact").innerHTML=XACT[expS].map(([k,l,d])=>ete?`<button class="soon" disabled aria-label="${l}, bientôt"><em>Bientôt</em>${XI(d)}${l}</button>`:`<button data-xk="${k}" aria-pressed="${k===expK}">${XI(d)}${l}</button>`).join("");$("xwin").hidden=ete;$("xete").hidden=!ete;$("xnote").hidden=!ete;trExp();if(ete)return;document.querySelectorAll(".xchips button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.dp===expDp));drawExpRes()}
 const sRow=i=>{const s=S[i];return`<li><button class="srow" data-i="${i}"><span class="dot d-${s[4]}"></span><span><b>${esc(s[0])}</b><small>${esc(s[5])} · ≈ ${s[6]} km</small></span>${etatChip(s[0])}${SVG(IC.chev,"chev")}</button></li>`};
 function drawExpRes(){if(expK==="fond")return drawExpFond();if(expK==="raq")return drawExpRaq();if(expK==="rdo")return drawExpSk();const q=norm(expQ),ok=s=>!expDp||s[8]===expDp,idx=S.map((s,i)=>[s,i]).filter(([s])=>ok(s));
  if(q){const L=idx.filter(([s])=>[s[0],s[3],s[7]].some(x=>norm(x).includes(q))).sort((a,b)=>{const r=s=>norm(s[0])===q?0:norm(s[0]).startsWith(q)?1:norm(s[0]).includes(q)?2:3;return r(a[0])-r(b[0])||a[0][0].localeCompare(b[0][0],"fr")});   /* le nom d'abord (« Les Arcs » avant La Plagne « avec Les Arcs ») */
@@ -2923,6 +3040,9 @@ $("home").addEventListener("click",e=>{const el=e.target.closest("[data-go],[dat
  if(a==="search"){nav({v:"exp"});return}
  if(a==="back"){goBack();return}
  if(a==="smenu"){smToggle();return}
+ if(a==="trimp"){trPick();return}
+ if(a==="trgo"){trGo(ds.t);return}
+ if(a==="trsave"){trGpx(TR,"Mes traces Montain.map",1);return}
  if(a==="hlsave"){hlSave(ds.z,ds.n);return}
  if(a==="hldrop"){const m=HL[ds.z];if(m&&confirm(`Retirer la carte 3D de ${m.n} du téléphone ?`))hlDrop(ds.z);return}
  if(a==="smgo"){smGo(+ds.k);return}
