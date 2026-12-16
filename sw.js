@@ -3,7 +3,7 @@
    - gros fichiers de données versionnés (relief.js?v=…, routes, sentiers…) et three.js : copie gardée servie tout de suite,
      mise à jour en arrière-plan ;
    - le reste (pages, data.js, pistes) : réseau d'abord (2,5 s au plus si une copie existe), sinon copie gardée. */
-const C="montain-map-v1.1w";
+const C="montain-map-v1.1x";
 /* appli installée : les fichiers de base sont gardés dès l'installation, pour s'ouvrir même sans réseau */
 const BASE=["./","index.html","data.js","domaines.js","fond-sites.js","manifest.webmanifest",
  "icones/epingle-192.png","icones/epingle-512.png","icones/epingle-apple-touch.png","icones/epingle-favicon-32.png",
@@ -26,9 +26,11 @@ self.addEventListener("fetch",e=>{const req=e.request,u=new URL(req.url);
  if(/\/(pistes-[a-z0-9]+\.js|zones\/[a-z0-9-]+\.js)$/.test(u.pathname)){
   const key=u.origin+u.pathname;e.respondWith(caches.open(DOM).then(async c=>{const hit=await c.match(key),net=fetch(req).then(r=>{if(r&&r.ok)c.put(key,r.clone());return r});if(hit){e.waitUntil(net.catch(()=>{}));return hit}return net}));return}
  if(u.searchParams.has("v")||u.pathname.includes("/lib/")){
-  e.respondWith(caches.match(req).then(hit=>{const net=fetch(req).then(r=>put(req,r));if(hit){e.waitUntil(net.catch(()=>{}));return hit}return net}));return}
+  e.respondWith(caches.match(req).then(hit=>{const net=fetch(req).then(r=>put(req,r));if(hit){e.waitUntil(net.catch(()=>{}));return hit}
+   /* sans réseau : copie d'une autre version (carte 3D gardée hors ligne, « montain-hl ») */
+   return net.catch(()=>caches.match(req,{ignoreSearch:true}).then(h=>h||Promise.reject(new Error("hors ligne"))))}));return}
  /* réseau d'abord, mais pas plus de 2,5 s quand une copie existe : avec un réseau faible, l'appli s'ouvre avec la copie
     (sinon l'écran de démarrage restait figé), et la nouvelle version se télécharge en arrière-plan pour la prochaine ouverture */
- e.respondWith((async()=>{const net=fetch(req).then(r=>put(req,r)),hit=await caches.match(req);if(!hit)return net;
+ e.respondWith((async()=>{const net=fetch(req).then(r=>put(req,r)),hit=await caches.match(req)||(req.mode==="navigate"&&/(\/|index\.html)$/.test(u.pathname)?await caches.match("index.html"):null);if(!hit)return net;
   const r=await Promise.race([net.catch(()=>null),new Promise(ok=>setTimeout(()=>ok(null),2500))]);
   if(r&&r.ok)return r;e.waitUntil(net.catch(()=>{}));return hit})())});
