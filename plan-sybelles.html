@@ -575,7 +575,7 @@ dialog input[type=text]{width:100%;font:inherit;font-size:16px;min-height:46px;p
 .pmrow{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid rgba(251,247,244,.12)}.pmrow span{flex:1;display:flex;flex-direction:column;min-width:0}.pmrow small{color:#c9b3c4;font-size:12.5px}
 .pmrow button{min-height:42px;border-radius:21px;border:1px solid rgba(251,247,244,.3);background:none;color:#fbf7f4;padding:0 14px;font:600 14px Archivo,Barlow,system-ui,sans-serif}
 .hbar{z-index:250;touch-action:none;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}.hbar button{transition:transform .08s}.hbar button.prs{color:#ffc46b;transform:scale(.92)}
-body:not(.athome)::after{content:"";flex:none;height:calc(62px + max(8px,env(safe-area-inset-bottom)))}
+body:not(.athome)::after{content:"";flex:none;height:var(--barh,calc(62px + max(8px,env(safe-area-inset-bottom))))}
 body:not(.athome) .hbar{max-width:none;justify-content:center}body:not(.athome) .hbar button{max-width:130px}
 .top,.fab,.season,.vfbar,.legend,.zoom,.pop,.sheet,#sug,.toast,.banner,.hint3d,.prog,.load,.bub,#dlg{--panel:#222a48;--bg:#171d33;--ink:#fbf7f4;--mute:#c9b3c4;--line:rgba(251,247,244,.14);--hover:#2c3558;--acc:#ffc46b;--acc-ink:#171d33;--fd:Archivo,"Barlow Condensed",system-ui,sans-serif;color-scheme:dark;color:var(--ink)}
 .top{background:#171d33;border-bottom:1px solid rgba(251,247,244,.1)}
@@ -1552,7 +1552,9 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
 const pth=a=>"M"+a.map(c=>P(c[0],c[1]).map(n=>n.toFixed(2)).join(",")).join("L"); /* 0,01 unité ≈ 2 m : net même au zoom le plus fort */
 const norm=s=>String(s).normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/[-'’.]/g," ").replace(/\bst\b/g,"saint").replace(/\s+/g," ").trim();
-const APPV="1.2i";
+/* hauteur réelle de la barre du bas : sur certains téléphones (texte agrandi) elle dépasse 62 px et cachait le bas des fiches */
+addEventListener("DOMContentLoaded",()=>{const b=document.querySelector("nav.hbar");if(!b||!window.ResizeObserver)return;new ResizeObserver(()=>{const h=Math.ceil(b.getBoundingClientRect().height);if(h)document.documentElement.style.setProperty("--barh",h+"px");if(typeof fitAspect==="function")requestAnimationFrame(()=>{try{fitAspect()}catch(_){}})}).observe(b)});
+const APPV="1.2j";
 const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const desk=()=>matchMedia("(min-width:900px)").matches;
 const calm=matchMedia("(prefers-reduced-motion:reduce)").matches;
@@ -1618,7 +1620,7 @@ buildIndex();set();if(three)build3d();try{if(HV&&HV.v==="fav"&&!$("home").hidden
 
 /* ===== fiche ===== */
 let sheetT=0;
-function openSheet(title,sub,rows,acts,approx){$("capx").textContent="≈ chiffres approximatifs, à vérifier sur le site officiel.";if(!cur||cur.k!=="pk"&&cur.k!=="rk")clearPk();$("cn").innerHTML=title;$("csub").textContent=sub||"";$("csub").hidden=!sub;
+function openSheet(title,sub,rows,acts,approx){$("capx").textContent="≈ chiffres approximatifs, à vérifier sur le site officiel.";if(!cur||cur.k!=="pk"&&cur.k!=="rk")clearPk();$("cn").innerHTML=title;$("csub").textContent=String(sub||"").replace(/&#(\d+);/g,(_,n)=>String.fromCharCode(+n)).replace(/&amp;/g,"&").replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&quot;/g,'"');$("csub").hidden=!sub;
 $("ck").innerHTML=rows.map(([a,b])=>`<span>${a}</span><span>${b}</span>`).join("");$("capx").hidden=!approx;
 $("cacts").innerHTML="";(acts||[]).forEach(([lab,fn,cls])=>{const b=document.createElement("button");b.className=cls||"ghost";b.innerHTML=lab;b.onclick=fn;$("cacts").appendChild(b)});$("cacts").hidden=!(acts&&acts.length);
 const sh=$("sheet");clearTimeout(sheetT);sh.hidden=false;sh.scrollTop=0;sh.style.transform="";void sh.offsetWidth;sh.classList.remove("closed");set();if(three)mark3d()}
