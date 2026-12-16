@@ -257,6 +257,18 @@ select{font:inherit;font-size:16px;min-height:44px;border-radius:12px;padding:0 
 .xseg button{flex:1;min-height:42px;border:0;border-radius:999px;background:none;color:#c9b3c4;font:700 15px Archivo,Barlow,system-ui,sans-serif}
 .xseg button[aria-pressed=true]{background:#ffc46b;color:#171d33}
 .xseg button{display:inline-flex;align-items:center;justify-content:center;gap:8px}.xseg button svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.xi{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.xi .f{fill:currentColor;fill-opacity:.25;stroke:none}.xi .d{stroke-dasharray:1.6 1.9}
+.mbox h2 .xi{width:18px;height:18px;margin-right:6px;vertical-align:-3px;color:var(--acc,#ffc46b)}
+.xin{margin:14px 0 4px;padding:14px 16px;border-radius:14px;background:#222a48;border:1px solid rgba(251,247,244,.12)}.xin h2{margin:0 0 6px;font:800 17px/1.2 Archivo,Barlow,system-ui,sans-serif;font-stretch:112%;color:#fbf7f4}.xin p{margin:0;color:#c9b3c4;font-size:14px;line-height:1.45}
+.xin details{margin-top:10px}.xin summary{cursor:pointer;color:#ffc46b;font-weight:700;font-size:14px;min-height:32px;display:flex;align-items:center}.xin ul{margin:6px 0 0;padding-left:18px;color:#fbf7f4;font-size:14px;line-height:1.45}.xin li{margin:4px 0}.xin li b{color:#f0c9c0}
+.xby{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:14px 0 8px;padding:4px;border-radius:999px;background:#222a48}.xby button{min-height:40px;border:0;border-radius:999px;background:none;color:#c9b3c4;font:700 14px Archivo,Barlow,system-ui,sans-serif}.xby button[aria-pressed=true]{background:#ffc46b;color:#171d33}
+.grow .gic{display:grid;place-items:center;width:38px;height:38px;border-radius:12px;background:color-mix(in srgb,#ffc46b 14%,#222a48);color:#ffc46b;flex:none}.grow b em{font-style:normal;font-weight:500;font-size:12px;color:#c9b3c4;margin-left:4px}
+.mtc{display:flex;flex-direction:column;align-items:flex-end;flex:none;margin-left:auto;padding-left:8px;font-size:13px;color:#fbf7f4;white-space:nowrap}.mtc small{color:#9cc4ff;font-size:11.5px}
+.xtxt{margin:10px 0 4px;line-height:1.5;color:#fbf7f4;font-size:15px}
+.ikpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(70px,1fr));gap:8px;margin:14px 0 6px}.ikpi div{padding:10px 8px;border-radius:12px;background:#222a48;text-align:center}.ikpi b{display:block;font:800 16px/1.2 Archivo,Barlow,system-ui,sans-serif;color:#fbf7f4}.ikpi small{color:#c9b3c4;font-size:12px}
+.ipf{width:100%;height:auto;display:block;overflow:visible}.ipf text{font:600 11px Barlow,system-ui,sans-serif;fill:#c9b3c4}
+.acts.ia2{display:grid;grid-template-columns:1fr 1fr}
+.aic{color:#fff}.dic{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:9px;flex:none;vertical-align:middle;margin-right:2px}.dic .xi{width:19px;height:19px}.dic-raq{color:#d9a8ff;background:rgba(123,63,181,.22)}.dic-rdo{color:#ff7eb3;background:rgba(194,37,92,.2)}.dic-fond{color:#5fd0e8;background:rgba(14,116,144,.24)}
 .xact{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
 .xact button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:68px;padding:8px 2px;border-radius:14px;border:1px solid rgba(251,247,244,.14);background:#222a48;color:#fbf7f4;font:700 13px Archivo,Barlow,system-ui,sans-serif;white-space:nowrap}
 .xact button[aria-pressed=true]{border-color:#ffc46b;color:#ffc46b;background:color-mix(in srgb,#ffc46b 12%,#222a48)}
@@ -578,6 +590,8 @@ body:not(.athome) .hbar{max-width:none;justify-content:center}body:not(.athome) 
  <div class="hm hv" id="hvExp" hidden></div>
  <div class="hm hv" id="hvFond" hidden></div>
  <div class="hm hv" id="hvRaq" hidden></div>
+ <div class="hm hv" id="hvRqm" hidden></div>
+ <div class="hm hv" id="hvIti" hidden></div>
  <div class="hm hv" id="hvSkr" hidden></div>
  <div class="hm hv" id="hvDom" hidden></div>
  <div class="hm hv" id="hvSta" hidden></div>
@@ -2548,7 +2562,7 @@ function need(k){if(lazyP[k])return lazyP[k];const[f,g]=LAZY[k];lazyKo.delete(k)
  const p=window[g]?Promise.resolve():new Promise(ok=>{lazyOn.add(k);progUI();const s=document.createElement("script");s.src=f+"?v="+DV;s.onload=()=>ok();s.onerror=()=>{s.remove();ok()};document.head.appendChild(s)});
  return lazyP[k]=p.then(()=>{lazyOn.delete(k);const ok=!!window[g];if(ok){try{lazyDone[k]&&lazyDone[k]()}catch(e){console.error(e)}}else{lazyKo.add(k);delete lazyP[k]}progUI();return ok})}
 function progUI(){const n=[...lazyOn].map(k=>LAZY[k][2]);$("prog").hidden=!n.length;$("progt").textContent=n.join(", ")+"…";if(typeof swState==="function")swState()}
-const avail=k=>k==="pi"||k==="pn"?!!(window.DOMAINES&&DOMAINES.length):k==="re"?!!(window.RELIEF||hdOK):k==="ra"||k==="rf"?!!window.RANDO:k==="rn"||k==="co"?!!window.ROUTES:k==="sv"?DOMS_POI():k==="fd"?!!window.FOND_RUNS:k==="rq"?!!(window.RQ_RUNS&&window.RQ_SITES):k==="sk"?!!(window.SKR_RUNS&&window.SKR_MASSIFS):k==="cn"?!!(window.RELIEF||Z2&&Z2.bbox):true;
+const avail=k=>k==="pi"||k==="pn"?!!(window.DOMAINES&&DOMAINES.length):k==="re"?!!(window.RELIEF||hdOK):k==="ra"||k==="rf"?!!window.RANDO:k==="rn"||k==="co"?!!window.ROUTES:k==="sv"?DOMS_POI():k==="fd"?!!window.FOND_RUNS:k==="rq"?!!(window.RQ_RUNS&&window.RQ_SITES):k==="sk"?!!(window.SKR_RUNS&&window.SKR_MASSIFS):k==="cn"?!!(window.RELIEF||Z2&&Z2.bbox||(()=>{try{return !!ZONE}catch(_){return false}})()):true;
 
 /* ===== calques fixes ===== */
 $("cols").innerHTML=COLS.map((c,i)=>`<label><input type="radio" name="col" value="${c}" ${i?"":"checked"} aria-label="Couleur ${i+1}"><span style="background:${c}"></span></label>`).join("");
@@ -3066,9 +3080,9 @@ const subOf=s=>{const d=domOf(s[0]);return(d&&d.stations.length>1?d.nom:s[3])+" 
 /* écrans */
 let HV={v:"home"},expQ="",expDp="",expK="alpin",expS="hiver";
 const SVG2=id=>`<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#${id}"/></svg>`;
-const XI=d=>`<svg class="xi" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`,XACT={hiver:[["alpin","Alpin",'<path d="m2 20 7-12 4 6 2-3 7 9z"/>'],["fond","Fond",'<circle cx="14" cy="4.5" r="1.6"/><path d="m8 13 4-5 3 3 3 1M11 10l-1 5M3 18h18M5 21h16"/>'],["raq","Raquettes",'<ellipse cx="8" cy="12" rx="3.5" ry="8"/><ellipse cx="16" cy="12" rx="3.5" ry="8"/><path d="M5 12h6M13 12h6"/>'],["rdo","Ski rando",'<path d="M4 21 20 5M15 5h5v5"/><path d="m3 14 4-4 3 3"/>']],
+const XI=d=>`<svg class="xi" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`,XACT={hiver:[["alpin","Alpin",'<path class="f" d="M10 7 7.4 11.5l1.4 1.1 1.2-1.2 1.3 1.3 1.3-1.2z"/><path d="M2.5 20 10 7l7.5 13M13.6 13.2 16 9l5.5 11h-19"/>'],["fond","Fond",'<circle cx="14.6" cy="4.1" r="1.8"/><path d="M13.7 6.5 11.1 11.7l2.4 2.9.2 4.2M11.1 11.7l-2.6 3.2-2.9 2.4M13.1 7.7l3.3 2.1-1 9M12.6 8.2l-3 2.2-5.1 5.4"/><path d="M9.6 18.9h11.9M2.4 16.4l6.4 2.3"/>'],["raq","Raquettes",'<path class="f" d="M6.5 8h2.6v3H6.5zM15 10h2.6v3H15z"/><path d="M7.8 2.6c2.2 0 3.3 3.1 3.3 6.4 0 3.6-1.6 6.9-3.3 9.8-1.7-2.9-3.3-6.2-3.3-9.8 0-3.3 1.1-6.4 3.3-6.4zM4.9 11.6h5.8M16.3 4.6c2.2 0 3.3 3.1 3.3 6.4 0 3.6-1.6 6.9-3.3 9.8-1.7-2.9-3.3-6.2-3.3-9.8 0-3.3 1.1-6.4 3.3-6.4zM13.4 13.6h5.8"/>'],["rdo","Ski rando",'<path class="f" d="M2.5 20.5 11.5 5.5l9.5 15z"/><path d="M2.5 20.5 11.5 5.5l9.5 15zM11.5 5.5V2.3l3.3 1.2-3.3 1.2"/><path class="d" d="M6.8 18.6 13 16.6l-4.4-2.4 4.7-1.9-2.4-2.3"/>']],
  ete:[["e-ra","Rando",'<circle cx="13" cy="4" r="1.6"/><path d="m11 8-2 6 3 2 1 5M11 8l3 3 3 1M9 14l-3 6M17 8v13"/>'],["e-vtt","VTT",'<circle cx="6" cy="16" r="3.5"/><circle cx="18" cy="16" r="3.5"/><path d="m6 16 4-7h6l2 7M10 9l3 7M9 6h3"/>'],["e-tr","Trail",'<circle cx="15" cy="4" r="1.6"/><path d="m8 21 3-6 3 2 2-5M6 11l4-3 4 1 2 3 3 1"/>'],["e-vf","Via ferrata",'<path d="M8 3v18M16 3v18M8 7h8M8 12h8M8 17h8"/>']]};
-const VIEWS={home:"hvHome",fav:"hvFav",acc:"hvAcc",exp:"hvExp",dom:"hvDom",sta:"hvSta",fond:"hvFond",raq:"hvRaq",skr:"hvSkr"};
+const VIEWS={home:"hvHome",fav:"hvFav",acc:"hvAcc",exp:"hvExp",dom:"hvDom",sta:"hvSta",fond:"hvFond",raq:"hvRaq",skr:"hvSkr",rqm:"hvRqm",iti:"hvIti"};
 const hpush=st=>{try{history.pushState(st,"")}catch(_){}};
 function barSel(tb){document.querySelectorAll(".hbar button").forEach(b=>b.dataset.go===tb?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current"))}
 function nav(st,push=true){if(PLAN)return;if(st.v!=="illu"&&window.Illu)Illu.close();
@@ -3206,7 +3220,7 @@ function trSheet(id){const t=trOf(id);if(!t)return;document.querySelectorAll("#L
  const s0=t.c[0];cur={k:"pt",i:s0[Math.floor(s0.length/2)]};const A=TRAI[t.a]||TRA[0];
  const kv=[["Longueur","≈ "+fkm(t.k)+" km"],...(t.d!=null?[["Dénivelé","≈ +"+t.d.toLocaleString("fr-FR")+" m"]]:[]),...(t.a0!=null?[["Altitude",`${t.a0.toLocaleString("fr-FR")} → ${t.a1.toLocaleString("fr-FR")} m`]]:[]),...(/^e-|raq|rdo/.test(t.a)?[["Durée estimée",qDur(t.k,t.d||0)]]:[]),...(t.lv&&TRLV[t.lv]?[["Niveau",TRLV[t.lv]]]:[]),...(t.no?[["Note",esc(t.no)]]:[]),["Fichier",esc(t.f||"—")]];
  openSheet(`<span class="dot" style="background:${A[2]}"></span>${esc(t.n)}`,`Ma trace · ${A[1]}${t.l?" · "+t.l:""}`,kv,
-  [["Télécharger le GPX",()=>trGpx([t],t.n),"gold"],["Modifier",()=>{trPend={};trForm(t)},"ghost"],["Supprimer",()=>{if(confirm(`Supprimer la trace « ${t.n} » du téléphone ?`)){TR=TR.filter(x=>x!==t);trSv();closeSheet();trChanged();toast("Trace supprimée.")}},"ghost"]],false);
+  [["Télécharger le GPX",()=>trGpx([t],t.n),"gold"],["KMZ",()=>kmzDl(t.n,[{n:t.n,d:t.no,col:A[2],segs:t.c}]),"ghost"],["Modifier",()=>{trPend={};trForm(t)},"ghost"],["Supprimer",()=>{if(confirm(`Supprimer la trace « ${t.n} » du téléphone ?`)){TR=TR.filter(x=>x!==t);trSv();closeSheet();trChanged();toast("Trace supprimée.")}},"ghost"]],false);
  $("capx").hidden=false;$("capx").textContent="Trace importée par toi, gardée seulement sur ce téléphone. Chiffres calculés par l'appli (altitudes du fichier, sinon du relief)."}
 hooks3d.push((dyn,add)=>{if(!TR.length)return;const bb=ZONE&&PLAN3?PLAN3:null;let x0=-1e9,x1=1e9,z0=-1e9,z1=1e9;
  if(bb){const g=bb.grids[0];[x0,z0]=P(g.lon0,g.lat0);[x1,z1]=P(g.lon1,g.lat1);if(z0>z1)[z0,z1]=[z1,z0]}const inq=q=>q[0]>=x0&&q[0]<=x1&&q[2]>=z0&&q[2]<=z1;
@@ -3223,10 +3237,10 @@ function trGpx(L,nom,save){const x=s=>String(s).replace(/[<>&"]/g,c=>({"<":"&lt;
 const trRow=t=>{const A=TRAI[t.a]||TRA[0];return`<li><button class="srow" data-act="trgo" data-t="${t.id}"><span class="dot" style="background:${A[2]}"></span><span><b>${esc(t.n)}</b><small>${[t.l,"≈ "+fkm(t.k)+" km",t.d!=null?"+"+t.d.toLocaleString("fr-FR")+" m":""].filter(Boolean).map(esc).join(" · ")}</small></span>${SVG(IC.chev,"chev")}</button></li>`};
 function trBlock(L,all){return`<section class="trx"><div class="trh"><h2 class="xh">Mes traces${L.length?" · "+L.length:""}</h2><button class="trimp" data-act="trimp">+ Importer</button></div>
  ${L.length?`<ul class="slist">${L.slice().sort((a,b)=>(b.t||0)-(a.t||0)).map(trRow).join("")}</ul>`:`<p class="hm-hint">${all?"Pas encore de trace.":"Pas encore de trace pour cette activité."} Importe tes fichiers GPX ou KMZ, depuis le téléphone ou ton Drive : ils restent sur ton téléphone et apparaissent ici et sur la carte.</p>`}
- ${TR.length?`<button class="hm-link" data-act="trsave">Sauvegarder toutes mes traces (${TR.length})</button>`:""}</section>`}
+ ${TR.length?`<button class="hm-link" data-act="trsave">Sauvegarder toutes mes traces (${TR.length}) · GPX</button><button class="hm-link" data-act="trkmz">Exporter toutes mes traces · KMZ (Google Earth)</button>`:""}</section>`}
 function trExp(){const el=$("xtr");if(!el)return;const L=expS==="ete"?TR.filter(t=>/^e-/.test(t.a)):TR.filter(t=>t.a===trDefA());el.innerHTML=trBlock(L)}
 drawTr();
-function render(){const v=HV.v;if(v==="home")drawHome();else if(v==="acc")drawAcc();else if(v==="fav")drawFav();else if(v==="exp")drawExp();else if(v==="dom"){drawDom(HV.d);DOMS[HV.d]&&pref3d(DOMS[HV.d].id)}else if(v==="sta"){const st=HV,on=()=>HV===st;drawSta(HV.i);pref3d(zoneOfSta(HV.i));if(S[HV.i]){fillMeteo(S[HV.i],on);fillWebcams(S[HV.i],on);fillVenir(HV.i,on);fillManger(HV.i,on);fillRqNear(HV.i,on);vacLoad().then(()=>{if(on())vacFill()})}}else if(v==="fond"){const st=HV,on=()=>HV===st;drawFondV(HV.f);const f=FSI[HV.f];if(f){fillMeteo(fsS(f),on);fillWebcams(fsS(f),on)}}else if(v==="raq"){const st=HV,on=()=>HV===st;drawRaqV(HV.q);const f=QSI[HV.q];if(f){fillMeteo(qsS(f),on);fillWebcams(qsS(f),on)}}else if(v==="skr"){const st=HV,on=()=>HV===st;drawSkrV(HV.m);const m=KMI[HV.m];if(m)fillMeteo(kmS(m),on)}}
+function render(){const v=HV.v;if(v==="home")drawHome();else if(v==="acc")drawAcc();else if(v==="fav")drawFav();else if(v==="exp")drawExp();else if(v==="dom"){drawDom(HV.d);DOMS[HV.d]&&pref3d(DOMS[HV.d].id)}else if(v==="sta"){const st=HV,on=()=>HV===st;drawSta(HV.i);pref3d(zoneOfSta(HV.i));if(S[HV.i]){fillMeteo(S[HV.i],on);fillWebcams(S[HV.i],on);fillVenir(HV.i,on);fillManger(HV.i,on);fillRqNear(HV.i,on);vacLoad().then(()=>{if(on())vacFill()})}}else if(v==="fond"){const st=HV,on=()=>HV===st;drawFondV(HV.f);const f=FSI[HV.f];if(f){fillMeteo(fsS(f),on);fillWebcams(fsS(f),on)}}else if(v==="raq"){const st=HV,on=()=>HV===st;drawRaqV(HV.q);const f=QSI[HV.q];if(f){fillMeteo(qsS(f),on);fillWebcams(qsS(f),on)}}else if(v==="skr"){const st=HV,on=()=>HV===st;drawSkrV(HV.m);const m=KMI[HV.m];if(m){fillMeteo(kmS(m),on);fillWebcams(kmS(m),on)}}else if(v==="rqm"){const st=HV,on=()=>HV===st;drawRqm(HV.k);const g=window.RQ_SITES&&rqGOf(HV.k);if(g){fillMeteo(gS(g),on);fillWebcams(gS(g),on)}}else if(v==="iti"){const st=HV,on=()=>HV===st;drawIti();const x=itiOf(HV);if(x){fillIti(on);fillMeteo(itS(x),on);fillWebcams(itS(x),on)}}}
 function closeHome(){if($("home").hidden)return;if(!zoneNext)startLazy();$("home").hidden=true;document.body.classList.remove("athome");hmEdit=false;requestAnimationFrame(()=>{fitAspect();if(three)three.resize();startHelp()})}
 const openHome=()=>nav({v:"home"});
 
@@ -3507,7 +3521,7 @@ function fondOn(){if(saison!=="hiver")setSaison("hiver");if(!lays.fd){lays.fd=1;
 function drawFond(){const R_=window.FOND_RUNS||[];R_.forEach(r=>r.c||(r.c=dec(r[5])));const ord={"?":0,v:1,b:2,r:3,n:4};
  const bySite=new Map();R_.forEach((r,j)=>{if(!bySite.has(r[0]))bySite.set(r[0],[]);bySite.get(r[0]).push([r,j])});
  $("L-fd").innerHTML=`<g class="fruns">${[...bySite.values()].map(L=>`<g class="fsite" data-bb="${bbSvg(L.map(([r])=>r.c))}">${L.sort((a,b)=>ord[a[0][2]]-ord[b[0][2]]).map(([r,j])=>`<g class="fk" data-r="${j}"><path class="ph" d="${pth(r.c)}"/><path class="fv" style="stroke:${FC[r[2]]||FC["?"]}" d="${pth(r.c)}"/></g>`).join("")}</g>`).join("")}</g>`
- +FS.map(f=>{const[x,y]=P(f.lon,f.lat);return`<g class="fsm" data-f="${f.id}" data-x="${x}" data-y="${y}" data-k="${f.km}"><circle r="7"/><text class="fsk" text-anchor="middle" y="3">F</text><text class="fsn" x="10" y="4">${esc(f.nom)}</text></g>`}).join("");fU=-1;set()}
+ +FS.map(f=>{const[x,y]=P(f.lon,f.lat);return`<g class="fsm" data-f="${f.id}" data-x="${x}" data-y="${y}" data-k="${f.km}"><circle r="7"/><use class="aic" href="#ic-a-fond" x="-5" y="-5" width="10" height="10"/><text class="fsn" x="10" y="4">${esc(f.nom)}</text></g>`}).join("");fU=-1;set()}
 lazyDone.fond=()=>{drawFond();applyLays();if(three)build3d()};
 let fU=-1;onSet.push(u=>{const L=$("L-fd");if(!L||L.style.display==="none")return;const g=L.querySelector(".fruns");if(g)cullKids(g,u<=.8?(V=>s=>bbIn(s,V))(viewBB(.4)):null);if(u===fU)return;fU=u;
  L.querySelectorAll(".fsm").forEach(m=>{m.setAttribute("transform",`translate(${m.dataset.x},${m.dataset.y}) scale(${u})`);const k=+m.dataset.k;m.style.display=u<.5||k>=20&&u<1.3||k>=45?"":"none";m.querySelector(".fsn").style.display=u<.35||k>=30&&u<.9?"":"none"})});
@@ -3522,7 +3536,7 @@ hooks3d.push((dyn,add)=>{if(!LV("fd")||!window.FOND_RUNS)return;const bb=ZONE&&P
  for(const k in seg){const l=new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(seg[k]),new THREE.LineDashedMaterial({color:FC[k],dashSize:.25,gapSize:.12}));l.computeLineDistances();dyn.add(l)}
  FS.forEach(f=>{const[x,z]=P(f.lon,f.lat);if(x<x0||x>x1||z<z0||z>z1)return;const s=mkSprite({text:f.nom,size:20,mk:4,ink:"#0e7490"});s.center.set(.5,0);add(s,yAt(f.lon,f.lat)+.8,x,z,{fn:()=>nav({v:"fond",f:f.id,from:"carte"})},bb?60:25)})});
 function fondNear(n){const L=FS.filter(f=>f.st===n);if(!L.length)return"";return`<section class="mbox" aria-label="Ski de fond à proximité"><h2>${SVG(IC.snow)}Ski de fond à proximité</h2><ul class="slist">${L.map(fRow).join("")}</ul></section>`}
-const fRow=f=>`<li><button class="srow" data-f="${f.id}"><span class="dot d-f"></span><span><b>${esc(f.nom)}</b><small>≈ ${fkm(f.km)} km de pistes${f.n?` · ${f.n} itinéraire${f.n>1?"s":""}`:""}${f.alt?` · ${f.alt[0]}–${f.alt[1]} m`:""}</small></span>${SVG(IC.chev,"chev")}</button></li>`;
+const fRow=f=>`<li><button class="srow" data-f="${f.id}">${dIc("fond")}<span><b>${esc(f.nom)}</b><small>≈ ${fkm(f.km)} km de pistes${f.n?` · ${f.n} itinéraire${f.n>1?"s":""}`:""}${f.alt?` · ${f.alt[0]}–${f.alt[1]} m`:""}</small></span>${SVG(IC.chev,"chev")}</button></li>`;
 function drawExpFond(){const q=norm(expQ),L=FS.filter(f=>(!expDp||f.dep===expDp)&&(!q||[f.nom,f.st||""].some(x=>norm(x).includes(q)))).sort((a,b)=>b.km-a.km);
  if(!L.length){$("xres").innerHTML=`<p class="hm-hint" style="margin-top:16px">Aucun domaine nordique${q?` pour « ${esc(expQ)} »`:""}.</p>`;return}
  const G=expDp||q?[[expDp,L]]:["73","74","38"].map(d=>[d,L.filter(f=>f.dep===d)]).filter(g=>g[1].length);
@@ -3550,7 +3564,7 @@ const qTags=it=>[it[5]&&QDN[it[5]],it[7]&&"Boucle",it[2]?`+${it[2].toLocaleStrin
 function rqOn(){if(saison!=="hiver")setSaison("hiver");if(!lays.rq){lays.rq=1;applyLays()}swState();return need("rqs").then(()=>need("rq"))}
 function drawRq(){const R_=window.RQ_RUNS||[];R_.forEach(r=>r.c||(r.c=dec(r[5])));const by=new Map();R_.forEach((r,j)=>{if(!by.has(r[0]))by.set(r[0],[]);by.get(r[0]).push([r,j])});
  $("L-rq").innerHTML=`<g class="qruns">${[...by.values()].map(L=>`<g class="qsite" data-bb="${bbSvg(L.map(([r])=>r.c))}">${L.map(([r,j])=>`<g class="qk" data-r="${j}"><path class="ph" d="${pth(r.c)}"/><path class="qv" d="${pth(r.c)}"/></g>`).join("")}</g>`).join("")}</g>`
- +QS.map(f=>{const[x,y]=P(f.lon,f.lat);return`<g class="qsm" data-q="${f.id}" data-x="${x}" data-y="${y}" data-k="${f.km}"><circle r="7"/><text class="qsk" text-anchor="middle" y="3">R</text><text class="qsn" x="10" y="4">${esc(f.nom)}</text></g>`}).join("");qU=-1;set()}
+ +QS.map(f=>{const[x,y]=P(f.lon,f.lat);return`<g class="qsm" data-q="${f.id}" data-x="${x}" data-y="${y}" data-k="${f.km}"><circle r="7"/><use class="aic" href="#ic-a-raq" x="-5" y="-5" width="10" height="10"/><text class="qsn" x="10" y="4">${esc(f.nom)}</text></g>`}).join("");qU=-1;set()}
 lazyDone.rq=()=>need("rqs").then(()=>{drawRq();applyLays();if(three)build3d()});
 let qU=-1;onSet.push(u=>{const L=$("L-rq");if(!L||L.style.display==="none")return;const g=L.querySelector(".qruns");if(g)cullKids(g,u<=.8?(V=>s=>bbIn(s,V))(viewBB(.4)):null);if(u===qU)return;qU=u;
  L.querySelectorAll(".qsm").forEach(m=>{m.setAttribute("transform",`translate(${m.dataset.x},${m.dataset.y}) scale(${u})`);const k=+m.dataset.k;m.style.display=u<.5||k>=10&&u<1.3||k>=20?"":"none";m.querySelector(".qsn").style.display=u<.35||k>=15&&u<.9?"":"none"})});
@@ -3563,7 +3577,7 @@ function rqSheet(j){const r=RQ_RUNS[j];if(!r)return;const f=QSI[r[0]],it=f&&r[1]
  cur={k:"pt",i:r.c[Math.floor(r.c.length/2)]};
  const kv=it?[["Longueur","≈ "+fkm(it[1])+" km"],...(it[2]?[["Dénivelé","≈ +"+it[2].toLocaleString("fr-FR")+" m"]]:[]),...(it[3]!=null?[["Altitude",`${it[3].toLocaleString("fr-FR")} → ${it[4].toLocaleString("fr-FR")} m`]]:[]),["Durée estimée",qDur(it[1],it[2]||0)],...(it[7]?[["Forme","Boucle"]]:[]),...(it[5]&&QDN[it[5]]?[["Niveau",QDN[it[5]]]]:[]),...(it[6]&&QGR[it[6]]?[["Trace",QGR[it[6]]]]:[])]
   :[["Longueur du tronçon","≈ "+km(r[4]*1000)],...(r[2]&&QDN[r[2]]?[["Niveau",QDN[r[2]]]]:[]),...(r[3]&&QGR[r[3]]?[["Trace",QGR[r[3]]]]:[])];
- openSheet(`<span class="dot d-q"></span>${esc(r[1]||"Itinéraire raquettes")}`,`Raquettes${f?" · "+esc(f.nom):""}`,kv,
+ openSheet(`${dIc("raq")}${esc(r[1]||"Itinéraire raquettes")}`,`Raquettes${f?" · "+esc(f.nom):""}`,kv,
   [["Télécharger le GPX",()=>gpxDl(r[1]||"Raquettes",RQ_RUNS.filter((q,k)=>k===j||r[1]&&q[0]===r[0]&&q[1]===r[1]).map(q=>q.c||(q.c=dec(q[5]))),"Raquettes"),"gold"],...(f?[["Fiche du secteur",()=>nav({v:"raq",q:f.id,from:"carte"}),"ghost"]]:[])],false);
  $("capx").hidden=false;$("capx").textContent="Tracé OpenStreetMap / OpenSkiMap, chiffres approximatifs, durée estimée par l'appli. Vérifie que l'itinéraire est ouvert ; hors des itinéraires balisés, risque d'avalanche."}
 hooks3d.push((dyn,add)=>{if(!LV("rq")||!window.RQ_RUNS)return;const bb=ZONE&&PLAN3?PLAN3:null;let x0=-1e9,x1=1e9,z0=-1e9,z1=1e9;
@@ -3571,9 +3585,9 @@ hooks3d.push((dyn,add)=>{if(!LV("rq")||!window.RQ_RUNS)return;const bb=ZONE&&PLA
  const seg=[];RQ_RUNS.forEach(r=>{if(!r.c)r.c=dec(r[5]);const inq=q=>q[0]>=x0&&q[0]<=x1&&q[2]>=z0&&q[2]<=z1;if(!r.c.some(m=>{const[mx,mz]=P(...m);return mx>=x0&&mx<=x1&&mz>=z0&&mz<=z1}))return;const pts=drapePts(r.c,.15);for(let q=1;q<pts.length;q++)if(inq(pts[q-1])&&inq(pts[q]))seg.push(new THREE.Vector3(pts[q-1][0],pts[q-1][1]+.1,pts[q-1][2]),new THREE.Vector3(pts[q][0],pts[q][1]+.1,pts[q][2]))});
  if(seg.length){const l=new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(seg),new THREE.LineDashedMaterial({color:QC,dashSize:.08,gapSize:.12}));l.computeLineDistances();dyn.add(l)}
  QS.forEach(f=>{const[x,z]=P(f.lon,f.lat);if(x<x0||x>x1||z<z0||z>z1)return;const s=mkSprite({text:f.nom,size:20,mk:4,ink:QC});s.center.set(.5,0);add(s,yAt(f.lon,f.lat)+.8,x,z,{fn:()=>nav({v:"raq",q:f.id,from:"carte"})},bb?60:25)})});
-const qRow=f=>`<li><button class="srow" data-q="${f.id}"><span class="dot d-q"></span><span><b>${esc(f.nom)}</b><small>≈ ${fkm(f.km)} km${f.n?` · ${f.n} itinéraire${f.n>1?"s":""}`:""}${f.alt?` · ${f.alt[0].toLocaleString("fr-FR")}–${f.alt[1].toLocaleString("fr-FR")} m`:""}</small></span>${SVG(IC.chev,"chev")}</button></li>`;
+const qRow=f=>`<li><button class="srow" data-q="${f.id}">${dIc("raq")}<span><b>${esc(f.nom)}</b><small>≈ ${fkm(f.km)} km${f.n?` · ${f.n} itinéraire${f.n>1?"s":""}`:""}${f.alt?` · ${f.alt[0].toLocaleString("fr-FR")}–${f.alt[1].toLocaleString("fr-FR")} m`:""}</small></span>${SVG(IC.chev,"chev")}</button></li>`;
 const qWait=(el,then)=>{$(el).innerHTML=`<p class="hm-hint" style="margin-top:16px">${lazyKo.has("rqs")?"Itinéraires raquettes pas chargés (hors ligne ?). Réessaie avec du réseau.":"Chargement des itinéraires raquettes…"}</p>`;need("rqs").then(ok=>{if(ok)then()})};
-function drawExpRaq(){if(!window.RQ_SITES)return qWait("xres",()=>{if(HV.v==="exp"&&expK==="raq")drawExpRes()});
+function drawExpRaqS(){
  const q=norm(expQ),L=QS.filter(f=>(!expDp||f.dep===expDp)&&(!q||[f.nom,f.st||"",...f.its.map(x=>x[0])].some(x=>norm(x).includes(q)))).sort((a,b)=>b.km-a.km);
  if(!L.length){$("xres").innerHTML=`<p class="hm-hint" style="margin-top:16px">Aucun secteur raquettes${q?` pour « ${esc(expQ)} »`:""}.</p>`;return}
  const G=expDp||q?[[expDp,L]]:["73","74","38"].map(d=>[d,L.filter(f=>f.dep===d)]).filter(g=>g[1].length);
@@ -3583,7 +3597,7 @@ function drawRaqV(id){if(!window.RQ_SITES)return qWait("hvRaq",()=>{if(HV.v==="r
  $("hvRaq").innerHTML=`<div class="dhero"><img src="${src}" alt=""${pos?` style="${pos}"`:""}><div class="dtop"><button class="dback" data-act="back">${SVG(IC.back)}Retour</button></div></div>
  <div class="hv-pad dbody"><p class="kick">Raquettes · ${DEPN[f.dep]}</p><h1>${esc(f.nom)}</h1><p class="hm-sub">≈ ${fkm(f.km)} km d'itinéraires${f.n?` · ${f.n} itinéraire${f.n>1?"s":""}`:""}${f.alt?` · ${f.alt[0].toLocaleString("fr-FR")}–${f.alt[1].toLocaleString("fr-FR")} m`:""}${f.st&&!f.dom&&norm(f.st)!==norm(f.nom)?` · près de ${esc(f.st)}`:""}</p>
  <div class="acts"><button class="gold" data-act="q2d" data-q="${f.id}">${SVG(IC.map)}Voir les itinéraires</button><button data-act="q3d" data-q="${f.id}">${SVG(IC.cube)}En 3D</button></div>
- <section class="mbox" aria-label="Itinéraires"><h2>${SVG(IC.snow)}Itinéraires</h2>${f.its.length?`<ul class="qit">${f.its.map((it,n)=>`<li><button data-act="qit" data-q="${f.id}" data-n="${n}"><span class="qh"><span>${esc(it[0])}</span><b>${fkm(it[1])} km</b></span><span class="qtags">${qTags(it).map(t=>`<span>${esc(t)}</span>`).join("")}</span></button></li>`).join("")}</ul>`:`<p class="msrc">Les tracés de ce secteur n'ont pas de nom : ouvre la carte pour les voir.</p>`}
+ <section class="mbox" aria-label="Itinéraires"><h2>${SVG(IC.snow)}Itinéraires</h2>${f.its.length?`<ul class="qit">${f.its.map((it,n)=>`<li><button data-act="itq" data-q="${f.id}" data-n="${n}"><span class="qh"><span>${esc(it[0])}</span><b>${fkm(it[1])} km</b></span><span class="qtags">${qTags(it).map(t=>`<span>${esc(t)}</span>`).join("")}</span></button></li>`).join("")}</ul>`:`<p class="msrc">Les tracés de ce secteur n'ont pas de nom : ouvre la carte pour les voir.</p>`}
  <p class="qwarn">Itinéraires tracés par les stations ou les communes : vérifie qu'ils sont ouverts avant de partir. Hors des itinéraires balisés, risque d'avalanche.</p>
  <p class="msrc">Itinéraires © contributeurs OpenStreetMap, OpenSkiMap. Durée estimée par l'appli (≈ 3 km/h, 300 m de montée par heure).</p></section>
  ${meteoBlocks(qsS(f))}
@@ -3593,6 +3607,114 @@ function drawRaqV(id){if(!window.RQ_SITES)return qWait("hvRaq",()=>{if(HV.v==="r
 /* fiche station : secteurs raquettes à proximité (liste chargée à l'ouverture de la fiche, ~30 Ko) */
 function fillRqNear(i,on){need("rqs").then(ok=>{const el=$("rqNear");if(!ok||!on()||!el)return;const n=S[i][0],L=QS.filter(f=>f.st===n);
  el.innerHTML=L.length?`<section class="mbox" aria-label="Raquettes à proximité"><h2>${SVG(IC.snow)}Raquettes à proximité</h2><ul class="slist">${L.map(qRow).join("")}</ul></section>`:""})}
+
+/* ===== raquettes par massif / domaine, fiche massif, fiche itinéraire enrichie, export KMZ (Fi, 16 déc. : maquette Série 3) ===== */
+const RQM_FIX={"Les 3 Vallées":"Vanoise – 3 Vallées","Portes du Soleil":"Chablais","Grand Massif":"Haut-Giffre","Pays du Mont-Blanc":"Mont-Blanc","Annecy":"Genevois – Salève","Tarentaise – Grand Domaine":"Lauzière – Grand Domaine"};
+let RQG=null,rqBy=store.get("montain-rqby","m")==="d"?"d":"m";
+function rqStaOf(n,lo,la){let b=-1,bd=1e9;S.forEach((s,i)=>{const d=n&&s[0]===n?-1:Math.hypot((s[2]-lo)*.7,s[1]-la);if(d<bd){bd=d;b=i}});return b}
+const rqMas=i=>i<0?"":RQM_FIX[S[i][3]]||S[i][3];
+function rqGroups(){if(RQG)return RQG;const mk=by=>{const G=new Map();QS.forEach(f=>{const k=by(f);if(!k)return;let g=G.get(k[0]);if(!g)G.set(k[0],g={id:k[0],nom:k[1],fs:[]});g.fs.push(f)});
+  return[...G.values()].map(g=>{g.fs.sort((a,b)=>b.km-a.km);g.km=g.fs.reduce((a,f)=>a+f.km,0);const al=g.fs.filter(f=>f.alt);g.alt=al.length?[Math.min(...al.map(f=>f.alt[0])),Math.max(...al.map(f=>f.alt[1]))]:null;
+   const dc={};g.fs.forEach(f=>dc[f.dep]=(dc[f.dep]||0)+f.km);g.dep=Object.keys(dc).sort((a,b)=>dc[b]-dc[a])[0];g.lat=g.fs[0].lat;g.lon=g.fs[0].lon;g.n=g.fs.reduce((a,f)=>a+(f.n||0),0);
+   g.bb=[Math.min(...g.fs.map(f=>(f.cb||f.bb)[0])),Math.min(...g.fs.map(f=>(f.cb||f.bb)[1])),Math.max(...g.fs.map(f=>(f.cb||f.bb)[2])),Math.max(...g.fs.map(f=>(f.cb||f.bb)[3]))];return g}).sort((a,b)=>b.km-a.km)};
+ RQG={m:mk(f=>{const n=rqMas(rqStaOf(f.st,f.lon,f.lat));return n?["m-"+slug(n),n]:null}),
+  d:mk(f=>{const d=f.st&&DOMS.find(d=>(d.stations||[]).includes(f.st));return d?["d-"+d.id,d.nom]:["d-autres","Hors des grands domaines"]})};
+ RQG.d.sort((a,b)=>(a.id==="d-autres")-(b.id==="d-autres")||b.km-a.km);return RQG}
+const rqGOf=k=>{const G=rqGroups();return(k&&k[0]==="d"?G.d:G.m).find(g=>g.id===k)};
+const gS=g=>[g.nom,g.lat,g.lon,"","q",g.alt?`${g.alt[0]}–${g.alt[1]} m`:"",g.km,"",g.dep];
+/* pictogramme d'une activité (mêmes dessins que les tuiles d'Explorer) */
+(()=>{const l=document.getElementById("ic-l-ts"),sv=l&&l.parentNode;if(!sv)return;sv.insertAdjacentHTML("beforeend",XACT.hiver.map(([k,,d])=>`<symbol id="ic-a-${k}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">${d.replace(/class="f"/g,'fill="currentColor" fill-opacity=".35" stroke="none"').replace(/class="d"/g,'stroke-dasharray="1.6 1.9"')}</symbol>`).join(""))})();
+const dIc=k=>`<span class="dic dic-${k}">${actIc(k)}</span>`;
+const actIc=k=>{const a=XACT.hiver.find(x=>x[0]===k);return a?XI(a[2]):""};
+/* météo du jour pour une liste (massifs) : un seul appel Open-Meteo pour toutes les positions, gardé 30 min */
+function mtChips(L,on){L=L.slice(0,40);if(!L.length)return;const f3=v=>v.toFixed(3),u=`https://api.open-meteo.com/v1/forecast?latitude=${L.map(g=>f3(g.lat)).join(",")}&longitude=${L.map(g=>f3(g.lon)).join(",")}&elevation=${L.map(g=>g.alt?Math.round((g.alt[0]+g.alt[1])/2):1500).join(",")}&daily=temperature_2m_min,temperature_2m_max,snowfall_sum&timezone=Europe%2FParis&forecast_days=1`;
+ const put=a=>{if(!on())return;(Array.isArray(a)?a:[a]).forEach((o,j)=>{const g=L[j],el=g&&$("home").querySelector(`.mtc[data-k="${g.id}"]`);if(!el||!o||!o.daily||!o.daily.temperature_2m_min)return;const d=o.daily,n=d.snowfall_sum?d.snowfall_sum[0]:0;
+  el.innerHTML=`<b>${Math.round(d.temperature_2m_min[0])}° / ${Math.round(d.temperature_2m_max[0])}°</b>${n>=1?`<small>+${Math.round(n)} cm</small>`:""}`;el.hidden=false})};
+ try{const c=JSON.parse(localStorage.getItem("montain-mtchip")||"{}");if(c.u===u&&Date.now()-c.t<18e5)return put(c.a)}catch(_){}
+ fetch(u).then(r=>r.ok?r.json():Promise.reject()).then(a=>{try{localStorage.setItem("montain-mtchip",JSON.stringify({u,t:Date.now(),a}))}catch(_){}put(a)}).catch(()=>{})}
+const gRow=(g,act,kind)=>`<li><button class="srow grow" data-act="${act}" data-k="${g.id}"><span class="gic">${actIc(kind)}</span><span><b>${esc(g.nom)}${DEPN[g.dep]?` <em>${DEPN[g.dep]}</em>`:""}</b><small>${g.fs?`${g.fs.length} secteur${g.fs.length>1?"s":""} · ≈ ${fkm(g.km)} km · ${g.fs.slice(0,2).map(f=>esc(f.nom)).join(", ")}`:`≈ ${fkm(g.km)} km · ${g.n} itinéraire${g.n>1?"s":""}${g.alt?` · ${g.alt[0].toLocaleString("fr-FR")}–${g.alt[1].toLocaleString("fr-FR")} m`:""}`}</small></span><span class="mtc" data-k="${g.id}" hidden></span>${SVG(IC.chev,"chev")}</button></li>`;
+const RQ_TIPS=[["Des raquettes à crampons","dès que ça monte ou que la neige est dure, et des bâtons réglables."],["Des couches","gants et bonnet de rechange, lunettes de soleil, de l'eau chaude."],["Avant de partir","météo, heure du coucher du soleil, itinéraire ouvert (office de tourisme). Dis à quelqu'un où tu vas."],["Sur place","reste sur les itinéraires balisés. Hors balisage : DVA, pelle, sonde et bulletin d'avalanche."]];
+const SK_TIPS=[["DVA, pelle, sonde","sur toi à chaque sortie, et savoir s'en servir (stages dans les stations)."],["Le bulletin d'avalanche","la veille et le matin. Renonce si le risque est fort ou si la neige a changé."],["Jamais seul","partir à plusieurs, prévenir quelqu'un, prévoir l'heure du retour."],["Pour débuter","les montées balisées en station, ou une sortie avec un guide."]];
+const actIntro=(t,p,tips)=>`<section class="xin"><h2>${t}</h2><p>${p}</p><details><summary>Bien s'équiper · ${tips.length} conseils</summary><ul>${tips.map(([a,b])=>`<li><b>${a}</b> ${b}</li>`).join("")}</ul></details></section>`;
+function drawExpRaq(){if(!window.RQ_SITES)return qWait("xres",()=>{if(HV.v==="exp"&&expK==="raq")drawExpRes()});if(norm(expQ))return drawExpRaqS();
+ const G=rqGroups()[rqBy].filter(g=>!expDp||g.fs.some(f=>f.dep===expDp)),T=QS.filter(f=>!expDp||f.dep===expDp),w=rqBy==="m"?"massif":"domaine";
+ $("xres").innerHTML=actIntro("La raquette, c'est marcher sur la neige","Forêts, alpages, villages : pas besoin de savoir skier, si tu marches, tu peux en faire. Reste sur les itinéraires balisés : en dehors, il y a un risque d'avalanche.",RQ_TIPS)
+ +`<div class="xby" role="group" aria-label="Classer les secteurs"><button data-act="rqby" data-b="m" aria-pressed="${rqBy==="m"}">Par massif</button><button data-act="rqby" data-b="d" aria-pressed="${rqBy==="d"}">Par domaine</button></div>
+ <p class="hm-hint">${G.length} ${w}s · ${T.length} secteurs · ≈ ${Math.round(T.reduce((a,f)=>a+f.km,0))} km balisés. Météo du jour au cœur du ${w}.</p>
+ <ul class="slist">${G.map(g=>gRow(g,"rqm","raq")).join("")}</ul><p class="srnote">Tracés © contributeurs OpenStreetMap, OpenSkiMap · météo Open-Meteo. Tous les itinéraires ne sont pas encore cartographiés.</p>`;
+ const st=HV;mtChips(G,()=>HV===st&&expK==="raq")}
+const trInG=(t,g)=>{const i=S.findIndex(s=>s[0]===t.l);if(g.id[0]==="m"){const p=t.c&&t.c[0]&&t.c[0][0];return rqMas(i>=0?i:p?rqStaOf("",p[0],p[1]):-1)===g.nom}return i>=0&&g.fs.some(f=>f.st===t.l)};
+function gTxt(g,its){const L=its.filter(x=>x.lv&&x.lv!=="?"),fac=L.filter(x=>x.lv==="v"||x.lv==="b").length,dam=its.filter(x=>x.tr==="d").length;
+ return`${g.fs?`${g.fs.length>1?g.fs.length+" secteurs":"Un secteur"} de raquettes, `:""}≈ ${fkm(g.km)} km d'itinéraires${g.alt?` entre ${g.alt[0].toLocaleString("fr-FR")} et ${g.alt[1].toLocaleString("fr-FR")} m`:""}.`
+  +(g.fs&&g.fs.length>1?` Les plus grands : ${g.fs.slice(0,3).map(f=>f.nom).join(", ")}.`:"")
+  +(L.length>=3?(fac/L.length>=.6?" Surtout des balades faciles, idéales pour découvrir.":fac/L.length<=.4?" Des itinéraires plutôt sportifs : vérifie le niveau avant de partir.":" Des balades faciles et des itinéraires plus sportifs."):"")
+  +(dam>=2?` ${dam} itinéraires damés : de simples raquettes suffisent.`:"")}
+function drawRqm(k){if(!window.RQ_SITES)return qWait("hvRqm",()=>{if(HV.v==="rqm")render()});const g=rqGOf(k);if(!g)return nav({v:"home"},false);
+ const[src,pos]=panoSrc(null,g.lon),its=g.fs.flatMap(f=>f.its.map(x=>({lv:x[5],tr:x[6]}))),mine=TR.filter(t=>t.a==="raq"&&trInG(t,g)),w=g.id[0]==="m"?"massif":"domaine";
+ $("hvRqm").innerHTML=`<div class="dhero"><img src="${src}" alt=""${pos?` style="${pos}"`:""}><div class="dtop"><button class="dback" data-act="back">${SVG(IC.back)}Retour</button></div></div>
+ <div class="hv-pad dbody"><p class="kick">Raquettes · ${w==="massif"?"Massif":"Domaine"}${DEPN[g.dep]?" · "+DEPN[g.dep]:""}</p><h1>${esc(g.nom)}</h1><p class="hm-sub">${g.fs.length} secteur${g.fs.length>1?"s":""} · ≈ ${fkm(g.km)} km balisés${g.alt?` · ${g.alt[0].toLocaleString("fr-FR")} – ${g.alt[1].toLocaleString("fr-FR")} m`:""}</p>
+ <p class="xtxt">${esc(gTxt(g,its))}</p>
+ <div class="acts"><button class="gold" data-act="rqmap" data-k="${g.id}">${SVG(IC.map)}Voir sur la carte</button><button data-act="q3d" data-q="${g.fs[0].id}">${SVG(IC.cube)}En 3D</button></div>
+ <section class="mbox" aria-label="Les secteurs"><h2>${actIc("raq")}Les secteurs</h2><ul class="slist">${g.fs.map(qRow).join("")}</ul></section>
+ ${meteoBlocks(gS(g))}
+ <section class="mbox" aria-label="Mes traces"><h2>${SVG(IC.map)}Mes traces dans ce ${w}</h2>${mine.length?`<ul class="slist">${mine.map(trRow).join("")}</ul>`:`<p class="msrc">Aucune de tes traces de raquettes par ici pour l'instant.</p>`}<button class="hm-link" data-act="trimp">+ Importer un GPX, KML ou KMZ</button></section>
+ <p class="srnote">Tracés © contributeurs OpenStreetMap, OpenSkiMap · météo Open-Meteo · webcams Windy. Texte écrit par l'appli à partir des tracés. ≈ chiffres approximatifs.</p></div>`}
+/* fiche d'un itinéraire (raquettes ou ski de rando) : chiffres, texte « En bref », profil d'altitude, météo, webcams, GPX / KMZ, hors ligne */
+function itiOf(st){if(st.t==="q"){const f=window.RQ_SITES&&QSI[st.q],it=f&&f.its[+st.n];if(!it)return null;const g=rqGroups().m.find(g=>g.fs.includes(f));
+  return{t:"q",nom:it[0],kick:`Raquettes · ${g?g.nom:DEPN[f.dep]} · ${f.nom}`,km:it[1],dp:it[1]>=1?it[2]||0:0,a:it[3]!=null?[it[3],it[4]]:null,lv:QDN[it[5]]||"",lvk:it[5],tr:it[6],bo:it[7],z:f.z,lat:f.lat,lon:f.lon,dep:f.dep,dur:qDur(it[1],it[2]||0),col:QC,type:"Raquettes",
+   runs:()=>rqOn().then(()=>(window.RQ_RUNS||[]).filter(r=>r[0]===f.id&&r[1]===it[0]).map(r=>r.c||(r.c=dec(r[5])))),map:()=>rqGoIt(f,it)}}
+ const it=window.SKR_MASSIFS&&KIT[st.k];if(!it)return null;const m=KMI[it.m],[a,b,c,d]=it.bb;
+ return{t:"k",nom:it.nom,kick:`Ski de rando · ${m?m.nom:""}${it.sta?" · près de "+it.sta:""}`,km:it.km,dp:it.dp||0,a:it.alt,lv:it.d!=="?"&&KDN[it.d]||"",st:it.st,z:it.z,lat:(b+d)/2,lon:(a+c)/2,dep:it.dep,dur:it.dp?kDur(it.km,it.dp):"",col:KC,type:"Ski de randonnée",
+  runs:()=>skOn().then(()=>(window.SKR_RUNS||[]).filter(r=>r[0]===it.id).map(r=>r.c||(r.c=dec(r[2])))),map:()=>goKit(it)}}
+const itS=x=>[x.nom,x.lat,x.lon,"",x.t,x.a?`${x.a[0]}–${x.a[1]} m`:"",x.km,"",x.dep];
+function itiTxt(x){const f=n=>n.toLocaleString("fr-FR");
+ if(x.t==="k")return`${x.st?"Montée balisée tracée par la station.":"Course en montagne, hors domaine sécurisé."}${x.lv?` Niveau ${x.lv.toLowerCase()}.`:""} ${fkm(x.km)} km${x.dp?` et ${f(x.dp)} m de montée`:""}${x.a?`, de ${f(x.a[0])} à ${f(x.a[1])} m`:""}.${x.dur?` Compte environ ${x.dur.replace(/^≈ /,"")} de montée sans les pauses.`:""}${x.a&&x.a[1]>=3000?" Haute montagne : glaciers et crevasses possibles, à faire avec un guide si tu ne connais pas.":""}`;
+ return`${x.lv?`Niveau ${x.lv.toLowerCase()}. `:""}${fkm(x.km)} km${x.dp?` et ${f(x.dp)} m de montée`:""}${x.a?`, entre ${f(x.a[0])} et ${f(x.a[1])} m`:""}. Compte environ ${x.dur.replace(/^≈ /,"")} sans les pauses.${x.tr==="d"?" Itinéraire damé : de simples raquettes suffisent.":x.tr==="h"?" Itinéraire non damé : des raquettes avec crampons sont conseillées.":""}${x.bo?" C'est une boucle : tu reviens à ton point de départ.":""}`}
+function drawIti(){const x=itiOf(HV);if(!x){const k=HV.t==="q"?"rqs":"sks";return(HV.t==="q"?qWait:kWait)("hvIti",()=>{if(HV.v==="iti"&&itiOf(HV))render()})}
+ const[src,pos]=panoSrc(null,x.lon),K=[["Longueur",fkm(x.km)+" km"],...(x.dp?[["Montée","+"+x.dp.toLocaleString("fr-FR")+" m"]]:[]),...(x.dur?[[x.t==="k"?"Montée ≈":"Durée",x.dur]]:[]),...(x.lv?[["Niveau",x.lv]]:[])];
+ $("hvIti").innerHTML=`<div class="dhero"><img src="${src}" alt=""${pos?` style="${pos}"`:""}><div class="dtop"><button class="dback" data-act="back">${SVG(IC.back)}Retour</button></div></div>
+ <div class="hv-pad dbody"><p class="kick">${esc(x.kick)}</p><h1>${esc(x.nom)}</h1>
+ <div class="ikpi">${K.map(([l,v])=>`<div><b>${esc(v)}</b><small>${l}</small></div>`).join("")}</div>
+ <section class="mbox" aria-label="En bref"><h2>${actIc(x.t==="q"?"raq":"rdo")}En bref</h2><p class="xtxt">${esc(itiTxt(x))}</p><p class="msrc">Texte écrit par l'appli à partir du tracé, pas une description officielle.</p></section>
+ <section class="mbox" aria-label="Profil"><h2>${SVG(IC.map)}Profil</h2><div id="itPf"><p class="msrc">Calcul du profil…</p></div></section>
+ <div class="acts"><button class="gold" data-act="itmap">${SVG(IC.map)}Ouvrir sur la carte</button></div>
+ <div class="acts ia2"><button data-act="itgpx">Télécharger le GPX</button><button data-act="itkmz">Télécharger le KMZ</button></div>
+ ${hlCard(x.z,x.nom)}
+ ${meteoBlocks(itS(x))}
+ <p class="qwarn">${x.t==="k"&&!x.st?"Hors des domaines skiables, la montagne n'est ni balisée ni sécurisée : lis le bulletin d'avalanche, pars avec DVA, pelle et sonde, et renonce si les conditions sont mauvaises.":"Vérifie que l'itinéraire est ouvert auprès de l'office de tourisme. Hors des itinéraires balisés : DVA, pelle, sonde et lecture du bulletin d'avalanche."}</p>
+ <p class="msrc">Tracé © contributeurs OpenStreetMap, OpenSkiMap${x.t==="k"?" : indicatif, à vérifier sur un topo (Camptocamp, Skitour…)":""}. Chiffres approximatifs.</p></div>`}
+function chainSegs(L0){const L=L0.filter(s=>s&&s.length>1).map(s=>s.slice());if(!L.length)return[];L.sort((a,b)=>b.length-a.length);let c=L.shift();const d2=(p,q)=>((p[0]-q[0])*.7)**2+(p[1]-q[1])**2;
+ while(L.length){let bi=0,bm=0,bd=1e9;L.forEach((s,i)=>{const e=c[c.length-1],b=c[0];[[d2(e,s[0]),0],[d2(e,s[s.length-1]),1],[d2(b,s[s.length-1]),2],[d2(b,s[0]),3]].forEach(([d,m])=>{if(d<bd){bd=d;bi=i;bm=m}})});
+  const s=L.splice(bi,1)[0];c=bm===0?c.concat(s):bm===1?c.concat(s.reverse()):bm===2?s.concat(c):s.reverse().concat(c)}return c}
+let ITC=null;
+function fillIti(on){const x=itiOf(HV);if(!x)return;Promise.all([x.runs(),x.z?needZone(x.z).catch(()=>null):null]).then(([segs])=>{if(!on())return;ITC={x,segs};const el=$("itPf");if(!el)return;
+ const g=x.z&&window.ZONES&&ZONES[x.z]?decG(ZONES[x.z].grid):null,ev=(lo,la)=>{const v=g?sampleG(g,lo,la):null;return v>0?v:eleOf(lo,la)},c=chainSegs(segs||[]),kx=Math.cos(45.5*Math.PI/180)*111.32,P2=[];let D=0;
+ for(let i=0;i<c.length;i++){if(i){const dx=(c[i][0]-c[i-1][0])*kx,dy=(c[i][1]-c[i-1][1])*111.32,s=Math.hypot(dx,dy);if(s>1.5)continue;const n=Math.max(1,Math.ceil(s/.04));for(let k=1;k<=n;k++){const t=k/n,lo=c[i-1][0]+(c[i][0]-c[i-1][0])*t,la=c[i-1][1]+(c[i][1]-c[i-1][1])*t;P2.push([D+s*t,ev(lo,la)])}D+=s}else P2.push([0,ev(c[0][0],c[0][1])])}
+ const Q=P2.filter(p=>p[1]);if(Q.length<5){el.innerHTML=`<p class="msrc">Profil indisponible (relief pas encore chargé ou hors ligne).</p>`;return}
+ if(Q[0][1]>Q[Q.length-1][1]+20){const T=Q[Q.length-1][0];Q.reverse().forEach(p=>p[0]=T-p[0])}
+ const lo=Math.min(...Q.map(p=>p[1])),hi=Math.max(...Q.map(p=>p[1])),W=340,H=120,pad=(hi-lo)*.12+15,y0=lo-pad,y1=hi+pad,X=d=>(d/D*W).toFixed(1),Y=e=>(H-(e-y0)/(y1-y0)*H).toFixed(1),line=Q.map((p,i)=>(i?"L":"M")+X(p[0])+" "+Y(p[1])).join("");
+ const hiP=Q.reduce((a,p)=>p[1]>a[1]?p:a);
+ el.innerHTML=`<svg class="ipf" viewBox="0 0 ${W} ${H+18}" role="img" aria-label="Profil d'altitude : de ${Math.round(Q[0][1])} m à ${Math.round(hi)} m sur ${fkm(D)} km"><path d="${line}L${W} ${H}L0 ${H}Z" fill="${x.col}" fill-opacity=".16"/><path d="${line}" fill="none" stroke="${x.col}" stroke-width="2" stroke-linejoin="round"/><circle cx="${X(hiP[0])}" cy="${Y(hiP[1])}" r="3.5" fill="${x.col}"/>
+  <text x="2" y="${H+14}">${Math.round(Q[0][1]).toLocaleString("fr-FR")} m · départ</text><text x="${W-2}" y="${H+14}" text-anchor="end">${fkm(D)} km</text><text x="${Math.min(W-4,Math.max(4,+X(hiP[0])))}" y="${Math.max(11,+Y(hiP[1])-8)}" text-anchor="${+X(hiP[0])>W*.7?"end":+X(hiP[0])<W*.3?"start":"middle"}">${Math.round(hi).toLocaleString("fr-FR")} m</text></svg>
+  <p class="msrc">Altitudes lues dans le relief de l'appli (≈ 30 à 80 m de précision).</p>`}).catch(()=>{const el=$("itPf");if(el&&on())el.innerHTML=`<p class="msrc">Profil indisponible (pas de réseau ?).</p>`})}
+function itSegs(){const x=itiOf(HV);if(!x)return Promise.resolve(null);return ITC&&ITC.x.nom===x.nom&&ITC.segs?Promise.resolve([x,ITC.segs]):x.runs().then(s=>[x,s])}
+/* carte d'un itinéraire raquettes (ancienne action « qit ») */
+function rqGoIt(f,it){zoneNext=false;nav({v:"carte",z:f.z,act:"rq"});rqOn().then(()=>requestAnimationFrame(()=>{if(is3d)go3d(false);const js=(window.RQ_RUNS||[]).map((r,j)=>[r,j]).filter(([r])=>r[0]===f.id&&r[1]===it[0]);if(!js.length)return;
+  const pts=js.flatMap(([r])=>r.c||(r.c=dec(r[5]))),xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]);const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys),wide=innerWidth>=900,m=(y1-y0)*.15;vb=domFrame({bbox:wide?[x0-(x1-x0)*1.1,y0-m,x1,y1+m]:[x0,y0-(y1-y0)*1.3,x1,y1+m]});fitAspect();set();rqSheet(js[0][1])}))}
+/* KMZ : un fichier KML rangé dans un zip (sans compression), lu par Google Earth, My Maps et l'import de l'appli */
+const CRCT=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+function crc32(b){let c=~0;for(let i=0;i<b.length;i++)c=CRCT[(c^b[i])&255]^(c>>>8);return(~c)>>>0}
+function zipOne(name,data){const n=new TextEncoder().encode(name),cr=crc32(data),L=data.length,h=new Uint8Array(30+n.length),hv=new DataView(h.buffer);
+ hv.setUint32(0,0x04034b50,true);hv.setUint16(4,20,true);hv.setUint16(6,0x0800,true);hv.setUint32(14,cr,true);hv.setUint32(18,L,true);hv.setUint32(22,L,true);hv.setUint16(26,n.length,true);h.set(n,30);
+ const c=new Uint8Array(46+n.length),cv=new DataView(c.buffer);cv.setUint32(0,0x02014b50,true);cv.setUint16(4,20,true);cv.setUint16(6,20,true);cv.setUint16(8,0x0800,true);cv.setUint32(16,cr,true);cv.setUint32(20,L,true);cv.setUint32(24,L,true);cv.setUint16(28,n.length,true);c.set(n,46);
+ const e=new Uint8Array(22),ev=new DataView(e.buffer);ev.setUint32(0,0x06054b50,true);ev.setUint16(8,1,true);ev.setUint16(10,1,true);ev.setUint32(12,c.length,true);ev.setUint32(16,h.length+L,true);
+ return new Blob([h,data,c,e],{type:"application/vnd.google-earth.kmz"})}
+function kmzDl(nom,T,save){const x=s=>String(s).replace(/[<>&"]/g,c=>({"<":"&lt;",">":"&gt;","&":"&amp;",'"':"&quot;"}[c])),ab=h=>"ff"+h.slice(5,7)+h.slice(3,5)+h.slice(1,3);
+ const kml=`<?xml version="1.0" encoding="UTF-8"?>\n<kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>${x(nom)}</name><description>Montain.map</description>\n`+T.map((t,i)=>`<Style id="s${i}"><LineStyle><color>${ab(t.col||"#7b3fb5")}</color><width>4</width></LineStyle></Style><Placemark><name>${x(t.n)}</name>${t.d?`<description>${x(t.d)}</description>`:""}<styleUrl>#s${i}</styleUrl><MultiGeometry>${t.segs.map(s=>`<LineString><tessellate>1</tessellate><coordinates>${s.map(p=>{const e=p[2]!=null?p[2]:eleOf(p[0],p[1]);return`${(+p[0]).toFixed(6)},${(+p[1]).toFixed(6)}${e?","+Math.round(e):""}`}).join(" ")}</coordinates></LineString>`).join("")}</MultiGeometry></Placemark>`).join("\n")+"\n</Document></kml>";
+ const fn=slug(nom||"trace")+".kmz",file=new File([zipOne("doc.kml",new TextEncoder().encode(kml))],fn,{type:"application/vnd.google-earth.kmz"});
+ if(save&&navigator.canShare&&navigator.canShare({files:[file]}))return navigator.share({files:[file],title:nom}).catch(()=>{});
+ const u=URL.createObjectURL(file),a=document.createElement("a");a.href=u;a.download=fn;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);
+ toast("KMZ enregistré dans tes téléchargements : il s'ouvre avec Google Earth, My Maps ou ton appli GPS.",6000)}
 /* ===== GPX : itinéraire téléchargé pour une montre ou une appli GPS (altitudes lues dans le relief chargé) ===== */
 function eleOf(lo,la){try{if(Z2&&window.ZONES&&ZONES[Z2.id]){const v=sampleG(decG(ZONES[Z2.id].grid),lo,la);if(v)return v}const v=elevAt(lo,la);return v>0?v:null}catch(_){return null}}
 function gpxDl(nom,segs,type){const x=s=>String(s).replace(/[<>&"]/g,c=>({"<":"&lt;",">":"&gt;","&":"&amp;",'"':"&quot;"}[c]));
@@ -3613,6 +3735,20 @@ function cnBuild(){const L=$("L-cn"),g=cnSrc();if(!L||g===CN.src)return;CN.src=g
  const[X0,Y0]=P(g.lon0,g.lat0),[X1,Y1]=P(g.lon1,g.lat1);Object.assign(CN,{s,nx,ny,X0,Y0,dx:(X1-X0)/(nx-1),dy:(Y1-Y0)/(ny-1)});
  const T=CN.T,h=[];for(let j=0;j<ny-1;j+=T)for(let i=0;i<nx-1;i+=T)h.push(`<g class="cnt" data-i="${i}" data-j="${j}" data-bb="${X0+i*CN.dx},${Y0+j*CN.dy},${X0+Math.min(nx-1,i+T)*CN.dx},${Y0+Math.min(ny-1,j+T)*CN.dy}"></g>`);
  L.innerHTML=h.join("");cnU=-1}
+/* courbes de niveau en 3D (Fi, 16 déc. : elles n'existaient qu'en 2D) : segments depuis la grille de la 3D, gardés par grille */
+const CN3=new WeakMap();
+function cn3Seg(g){let r=CN3.get(g);if(r)return r;const nx=g.nx,ny=g.ny,a=g.a,s=new Float32Array(nx*ny);
+ for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){let t=0,w=0;for(let dj=-1;dj<=1;dj++){const jj=j+dj;if(jj<0||jj>=ny)continue;for(let di=-1;di<=1;di++){const ii=i+di;if(ii<0||ii>=nx)continue;const k=di&&dj?1:di||dj?2:4;t+=a[jj*nx+ii]*k;w+=k}}s[j*nx+i]=t/w}
+ const fine=nx*ny<700000&&(g.lon1-g.lon0)<.6,ST=fine?100:200,MJ=fine?500:1000,[X0,Y0]=P(g.lon0,g.lat0),[X1,Y1]=P(g.lon1,g.lat1),dx=(X1-X0)/(nx-1),dy=(Y1-Y0)/(ny-1),mi=[],mj=[];
+ const ed=(i,j,va,vb,ii,jj,v)=>{const f=(v-va)/(vb-va);return[X0+(i+(ii-i)*f)*dx,Y0+(j+(jj-j)*f)*dy]};
+ for(let j=0;j<ny-1;j++)for(let i=0;i<nx-1;i++){const A=s[j*nx+i],B=s[j*nx+i+1],C=s[(j+1)*nx+i+1],D=s[(j+1)*nx+i],lo=Math.min(A,B,C,D),hi=Math.max(A,B,C,D);if(lo<150)continue;
+  for(let v=Math.ceil(lo/ST)*ST;v<hi;v+=ST){const pts=[];if((A<v)!==(B<v))pts.push(ed(i,j,A,B,i+1,j,v));if((B<v)!==(C<v))pts.push(ed(i+1,j,B,C,i+1,j+1,v));if((C<v)!==(D<v))pts.push(ed(i+1,j+1,C,D,i,j+1,v));if((D<v)!==(A<v))pts.push(ed(i,j+1,D,A,i,j,v));
+   const o=v%MJ?mi:mj;for(let q=0;q+1<pts.length;q+=2)o.push(pts[q][0],pts[q][1],v,pts[q+1][0],pts[q+1][1],v)}}
+ r={mi:new Float32Array(mi),mj:new Float32Array(mj)};CN3.set(g,r);return r}
+hooks3d.push(dyn=>{if(!LV("cn"))return;const g=ZONE?ZONE.g:REL;if(!g)return;const r=cn3Seg(g);
+ if(r.zs!==ZS){r.zs=ZS;r.y=[r.mi,r.mj].map(f=>{const o=new Float32Array(f.length);for(let k=0;k<f.length;k+=3){const x=f[k],z=f[k+1],[lo,la]=UNP(x,z);o[k]=x;o[k+1]=yAt(lo,la)+.12;o[k+2]=z}return o})}
+ [[r.y[0],.32],[r.y[1],.6]].forEach(([o,op])=>{if(!o.length)return;
+  const gm=new THREE.BufferGeometry();gm.setAttribute("position",new THREE.BufferAttribute(o,3));dyn.add(new THREE.LineSegments(gm,new THREE.LineBasicMaterial({color:0x6b4a2a,transparent:true,opacity:op,depthWrite:false})))})});
 function cnFill(t){if(t._f)return;t._f=1;const{s,nx,X0,Y0,dx,dy,T}=CN,i0=+t.dataset.i,j0=+t.dataset.j,i1=Math.min(CN.nx-1,i0+T),j1=Math.min(CN.ny-1,j0+T),per=new Map();
  const add=(v,k1,p1,k2,p2)=>{let o=per.get(v);if(!o)per.set(v,o={p:new Map(),a:new Map()});o.p.set(k1,p1);o.p.set(k2,p2);(o.a.get(k1)||o.a.set(k1,[]).get(k1)).push(k2);(o.a.get(k2)||o.a.set(k2,[]).get(k2)).push(k1)};
  for(let j=j0;j<j1;j++)for(let i=i0;i<i1;i++){const A=s[j*nx+i],B=s[j*nx+i+1],C=s[(j+1)*nx+i+1],D=s[(j+1)*nx+i],lo=Math.min(A,B,C,D),hi=Math.max(A,B,C,D);if(lo<150)continue;
@@ -3643,7 +3779,7 @@ function skOn(){if(saison!=="hiver")setSaison("hiver");if(!lays.sk){lays.sk=1;ap
 function drawSk(){const R_=window.SKR_RUNS||[];R_.forEach(r=>r.c||(r.c=dec(r[2])));const by=new Map();R_.forEach((r,j)=>{if(!by.has(r[0]))by.set(r[0],[]);by.get(r[0]).push([r,j])});
  const L=$("L-sk");L._all=null;L._vis=null;
  L.innerHTML=`<g class="kruns">${[...by.entries()].map(([id,R])=>`<g class="ksite" data-bb="${bbSvg(R.map(([r])=>r.c))}">${R.map(([r,j])=>`<g class="kk${KIT[id]&&KIT[id].st?" kst":""}" data-r="${j}"><path class="ph" d="${pth(r.c)}"/><path class="kv" d="${pth(r.c)}"/></g>`).join("")}</g>`).join("")}</g>`
- +KM.map(m=>{const[x,y]=P(m.lon,m.lat);return`<g class="ksm" data-m="${m.id}" data-x="${x}" data-y="${y}"><circle r="7"/><text class="ksk" text-anchor="middle" y="3">K</text><text class="ksn" x="10" y="4">${esc(m.nom)}</text></g>`}).join("");kU=-1;set()}
+ +KM.map(m=>{const[x,y]=P(m.lon,m.lat);return`<g class="ksm" data-m="${m.id}" data-x="${x}" data-y="${y}"><circle r="7"/><use class="aic" href="#ic-a-rdo" x="-5" y="-5" width="10" height="10"/><text class="ksn" x="10" y="4">${esc(m.nom)}</text></g>`}).join("");kU=-1;set()}
 lazyDone.sk=()=>need("sks").then(()=>{drawSk();applyLays();if(three)build3d()});
 let kU=-1;onSet.push(u=>{const L=$("L-sk");if(!L||L.style.display==="none")return;const g=L.querySelector(".kruns");if(g)cullKids(g,u<=1.2?(V=>s=>bbIn(s,V))(viewBB(.4)):null);if(u===kU)return;kU=u;
  L.querySelectorAll(".ksm").forEach(m=>{m.setAttribute("transform",`translate(${m.dataset.x},${m.dataset.y}) scale(${u})`);m.style.display=u>.25?"":"none"})});
@@ -3654,7 +3790,7 @@ function skSheet(j){const r=SKR_RUNS[j];if(!r)return;const it=KIT[r[0]],m=it&&KM
  SKR_RUNS.forEach((q,k)=>{if(q[0]===r[0]){const e=$("L-sk").querySelector(`.kk[data-r="${k}"]`);if(e)e.classList.add("sel")}});
  cur={k:"pt",i:r.c[Math.floor(r.c.length/2)]};
  const kv=it?[["Type",it.st?"Montée balisée en station":"Course en montagne"],["Longueur","≈ "+fkm(it.km)+" km"],...(it.dp?[["Dénivelé","≈ +"+it.dp.toLocaleString("fr-FR")+" m"]]:[]),...(it.alt?[["Altitude",`${it.alt[0].toLocaleString("fr-FR")} → ${it.alt[1].toLocaleString("fr-FR")} m`]]:[]),...(it.dp?[["Montée estimée",kDur(it.km,it.dp)]]:[]),...(it.d!=="?"&&KDN[it.d]?[["Niveau",KDN[it.d]]]:[])]:[["Longueur du tronçon","≈ "+km(r[1]*1000)]];
- openSheet(`<span class="dot d-k"></span>${esc(it?it.nom:"Itinéraire de ski de rando")}`,`Ski de rando${m?" · "+esc(m.nom):""}`,kv,
+ openSheet(`${dIc("rdo")}${esc(it?it.nom:"Itinéraire de ski de rando")}`,`Ski de rando${m?" · "+esc(m.nom):""}`,kv,
   [["Télécharger le GPX",()=>gpxDl(it?it.nom:"Ski de rando",SKR_RUNS.filter(q=>q[0]===r[0]).map(q=>q.c||(q.c=dec(q[2]))),"Ski de randonnée"),"gold"],...(m?[["Fiche du massif",()=>nav({v:"skr",m:m.id,from:"carte"}),"ghost"]]:[])],false);
  $("capx").hidden=false;$("capx").textContent=it&&it.st?"Montée balisée tracée par la station : respecte ses horaires et ses consignes. Tracé OpenStreetMap / OpenSkiMap, chiffres approximatifs.":"Course en montagne, hors domaine sécurisé : bulletin d'avalanche, DVA, pelle, sonde. Tracé OpenStreetMap / OpenSkiMap indicatif, chiffres approximatifs."}
 hooks3d.push((dyn,add)=>{if(!LV("sk")||!window.SKR_RUNS)return;const bb=ZONE&&PLAN3?PLAN3:null;let x0=-1e9,x1=1e9,z0=-1e9,z1=1e9;
@@ -3662,22 +3798,25 @@ hooks3d.push((dyn,add)=>{if(!LV("sk")||!window.SKR_RUNS)return;const bb=ZONE&&PL
  const seg=[],inq=q=>q[0]>=x0&&q[0]<=x1&&q[2]>=z0&&q[2]<=z1;SKR_RUNS.forEach(r=>{if(!r.c)r.c=dec(r[2]);if(!r.c.some(m=>{const[mx,mz]=P(...m);return mx>=x0&&mx<=x1&&mz>=z0&&mz<=z1}))return;const pts=drapePts(r.c,.15);for(let q=1;q<pts.length;q++)if(inq(pts[q-1])&&inq(pts[q]))seg.push(new THREE.Vector3(pts[q-1][0],pts[q-1][1]+.1,pts[q-1][2]),new THREE.Vector3(pts[q][0],pts[q][1]+.1,pts[q][2]))});
  if(seg.length){const l=new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(seg),new THREE.LineDashedMaterial({color:KC,dashSize:.14,gapSize:.08}));l.computeLineDistances();dyn.add(l)}});
 const kWait=(el,then)=>{$(el).innerHTML=`<p class="hm-hint" style="margin-top:16px">${lazyKo.has("sks")?"Itinéraires de ski de rando pas chargés (hors ligne ?). Réessaie avec du réseau.":"Chargement des itinéraires de ski de rando…"}</p>`;need("sks").then(ok=>{if(ok)then()})};
-const kRow=m=>`<li><button class="srow" data-km="${m.id}"><span class="dot d-k"></span><span><b>${esc(m.nom)}</b><small>≈ ${fkm(m.km)} km · ${m.n} itinéraire${m.n>1?"s":""}${m.alt?` · ${m.alt[0].toLocaleString("fr-FR")}–${m.alt[1].toLocaleString("fr-FR")} m`:""}</small></span>${SVG(IC.chev,"chev")}</button></li>`;
+const kRow=m=>`<li><button class="srow" data-km="${m.id}">${dIc("rdo")}<span><b>${esc(m.nom)}</b><small>≈ ${fkm(m.km)} km · ${m.n} itinéraire${m.n>1?"s":""}${m.alt?` · ${m.alt[0].toLocaleString("fr-FR")}–${m.alt[1].toLocaleString("fr-FR")} m`:""}</small></span>${SVG(IC.chev,"chev")}</button></li>`;
 function drawExpSk(){if(!window.SKR_MASSIFS)return kWait("xres",()=>{if(HV.v==="exp"&&expK==="rdo")drawExpRes()});
  const q=norm(expQ),L=KM.filter(m=>(!expDp||m.dep===expDp||m.its.some(it=>it.dep===expDp))&&(!q||[m.nom,...m.its.map(x=>x.nom),...m.its.map(x=>x.sta||"")].some(x=>norm(x).includes(q)))).sort((a,b)=>b.km-a.km);
  if(!L.length){$("xres").innerHTML=`<p class="hm-hint" style="margin-top:16px">Aucun massif${q?` pour « ${esc(expQ)} »`:""}.</p>`;return}
- $("xres").innerHTML=`<p class="hm-hint" style="margin-top:12px">Le ski de rando se pratique hors des pistes : les itinéraires sont rangés par massif montagneux. Touche un massif pour ses itinéraires, la météo et le bulletin d'avalanche.</p><h2 class="xh">Massifs</h2><ul class="slist">${L.map(kRow).join("")}</ul><p class="srnote">Itinéraires © contributeurs OpenStreetMap, OpenSkiMap. Kilomètres approximatifs. Peu d'itinéraires sont encore cartographiés.</p>`}
+ $("xres").innerHTML=(q?"":actIntro("Le ski de rando : monter à peaux, descendre hors des pistes","On monte avec des peaux collées sous les skis, puis on redescend dans la neige naturelle. Hors des pistes, la montagne n'est ni balisée ni sécurisée : la sécurité passe avant tout.",SK_TIPS))+`<p class="hm-hint">${L.length} massif${L.length>1?"s":""} · ${L.reduce((a,m)=>a+m.n,0)} itinéraires. Météo du jour au cœur du massif.</p><ul class="slist">${L.map(m=>gRow(m,"skr","rdo")).join("")}</ul><p class="srnote">Itinéraires © contributeurs OpenStreetMap, OpenSkiMap. Kilomètres approximatifs. Peu d'itinéraires sont encore cartographiés.</p>`;const st=HV;mtChips(L,()=>HV===st&&expK==="rdo")}
 function drawSkrV(id){if(!window.SKR_MASSIFS)return kWait("hvSkr",()=>{if(HV.v==="skr")render()});
  const m=KMI[id];if(!m)return nav({v:"home"},false);const[src,pos]=panoSrc(null,m.lon),G=[["Courses en montagne",m.its.filter(it=>!it.st)],["Montées balisées en station",m.its.filter(it=>it.st)]].filter(g=>g[1].length);
  $("hvSkr").innerHTML=`<div class="dhero"><img src="${src}" alt=""${pos?` style="${pos}"`:""}><div class="dtop"><button class="dback" data-act="back">${SVG(IC.back)}Retour</button></div></div>
  <div class="hv-pad dbody"><p class="kick">Ski de rando · Massif</p><h1>${esc(m.nom)}</h1><p class="hm-sub">≈ ${fkm(m.km)} km d'itinéraires · ${m.n} itinéraire${m.n>1?"s":""}${m.alt?` · ${m.alt[0].toLocaleString("fr-FR")}–${m.alt[1].toLocaleString("fr-FR")} m`:""}</p>
+ <p class="xtxt">${esc(skTxt(m))}</p>
  <a class="mlink kbra" href="${BRA}" target="_blank" rel="noopener"><span>Bulletin d'avalanche du jour<small>Météo-France · à lire avant chaque sortie</small></span><em aria-hidden="true">↗</em></a>
- <div class="acts"><button class="gold" data-act="k2d" data-km="${m.id}">${SVG(IC.map)}Voir les itinéraires</button></div>
- ${G.map(([t,l])=>`<section class="mbox" aria-label="${t}"><h2>${SVG(IC.snow)}${t}</h2><ul class="qit">${l.map(it=>`<li><button data-act="kit" data-k="${it.id}"><span class="qh"><span>${esc(it.nom)}</span><b>${fkm(it.km)} km</b></span><span class="qtags">${kTags(it).slice(1).map(x=>`<span>${esc(x)}</span>`).join("")}${it.sta?`<span>près de ${esc(it.sta)}</span>`:""}</span></button></li>`).join("")}</ul></section>`).join("")}
+ <div class="acts"><button class="gold" data-act="k2d" data-km="${m.id}">${SVG(IC.map)}Voir sur la carte</button>${m.its.find(it=>it.z)?`<button data-act="k3d" data-k="${m.its.find(it=>it.z).id}">${SVG(IC.cube)}En 3D</button>`:""}</div>
+ ${G.map(([t,l])=>`<section class="mbox" aria-label="${t}"><h2>${actIc("rdo")}${t}</h2><ul class="qit">${l.map(it=>`<li><button data-act="itk" data-k="${it.id}"><span class="qh"><span>${esc(it.nom)}</span><b>${fkm(it.km)} km</b></span><span class="qtags">${kTags(it).slice(1).map(x=>`<span>${esc(x)}</span>`).join("")}${it.sta?`<span>près de ${esc(it.sta)}</span>`:""}</span></button></li>`).join("")}</ul></section>`).join("")}
  <p class="qwarn">Hors des domaines skiables, la montagne n'est ni balisée ni sécurisée : lis le bulletin d'avalanche, pars avec DVA, pelle et sonde, et renonce si les conditions sont mauvaises. Les montées en station suivent les règles de la station (horaires, itinéraire balisé).</p>
  <p class="msrc">Itinéraires © contributeurs OpenStreetMap, OpenSkiMap : tracés indicatifs, à vérifier sur un topo (Camptocamp, Skitour…). Durée de montée estimée par l'appli (≈ 350 m de dénivelé par heure).</p>
  ${meteoBlocks(kmS(m))}
  <p class="srnote">≈ chiffres approximatifs. Massifs découpés par Montain.map, limites approximatives.</p></div>`}
+function skTxt(m){const c=m.its.filter(it=>!it.st),st=m.its.length-c.length,hm=m.its.filter(it=>it.alt&&it.alt[1]>=3000).length,f=n=>n.toLocaleString("fr-FR");
+ return`${m.n} itinéraire${m.n>1?"s":""} cartographié${m.n>1?"s":""}, ≈ ${fkm(m.km)} km${m.alt?` entre ${f(m.alt[0])} et ${f(m.alt[1])} m`:""}.`+(c.length?` ${c.length} course${c.length>1?"s":""} en montagne`:"")+(st?`${c.length?" et":""} ${st} montée${st>1?"s":""} balisée${st>1?"s":""} en station, pour débuter en sécurité`:"")+"."+(hm?` ${hm} en haute montagne (au-dessus de 3 000 m) : glaciers, à faire avec un guide si tu ne connais pas.`:"")}
 function goKit(it){if(!it)return;zoneNext=false;nav({v:"carte",z:it.z,act:"sk"});Promise.all([skOn(),it.z?needZone(it.z):0]).then(()=>setTimeout(()=>{if(is3d)go3d(false);const js=(window.SKR_RUNS||[]).map((r,j)=>[r,j]).filter(([r])=>r[0]===it.id);if(!js.length)return;
  const[x0,y0,x1,y1]=it.bb,wide=innerWidth>=900,mg=(y1-y0)*.15;vb=domFrame({bbox:wide?[x0-(x1-x0)*1.1,y0-mg,x1,y1+mg]:[x0,y0-(y1-y0)*1.3,x1,y1+mg]});fitAspect();set();skSheet(js[0][1])},60))}
 /* plan illustré (vue de face, façon plan papier) : illustre.js + plans/<id>-illustre.* */
@@ -4031,7 +4170,12 @@ $("home").addEventListener("click",e=>{const el=e.target.closest("[data-go],[dat
  if(a==="qit"){const f=QSI[ds.q],it=f&&f.its[+ds.n];if(!it)return;zoneNext=false;nav({v:"carte",z:f.z,act:"rq"});rqOn().then(()=>requestAnimationFrame(()=>{if(is3d)go3d(false);const js=(window.RQ_RUNS||[]).map((r,j)=>[r,j]).filter(([r])=>r[0]===f.id&&r[1]===it[0]);if(!js.length)return;
   const pts=js.flatMap(([r])=>r.c||(r.c=dec(r[5]))),xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]);const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys),wide=innerWidth>=900,m=(y1-y0)*.15;vb=domFrame({bbox:wide?[x0-(x1-x0)*1.1,y0-m,x1,y1+m]:[x0,y0-(y1-y0)*1.3,x1,y1+m]});fitAspect();set();rqSheet(js[0][1])}));return}
  if(a==="k2d"){const m=KMI[ds.km];if(!m)return;skOn();zoneNext=false;nav({v:"carte",act:"sk"});requestAnimationFrame(()=>{closeSheet();cur=null;if(is3d)go3d(false);vb=domFrame({bbox:m.bb});fitAspect();set()});return}
- if(a==="kit"){goKit(KIT[ds.k]);return}
+ if(a==="kit"){goKit(KIT[ds.k]);return}if(a==="k3d"){const it=KIT[ds.k];if(!it||!it.z)return;skOn();zoneNext=true;nav({v:"carte",d3:1,act:"sk"});requestAnimationFrame(()=>{closeSheet();cur=null;go3d(true,it.z)});return}
+ if(a==="itq"){nav({v:"iti",t:"q",q:ds.q,n:+ds.n});return}if(a==="itk"){nav({v:"iti",t:"k",k:ds.k});return}
+ if(a==="itmap"){const x=itiOf(HV);if(x)x.map();return}if(a==="itgpx"||a==="itkmz"){itSegs().then(r=>{if(!r||!r[1]||!r[1].length)return toast("Tracé pas encore chargé : réessaie dans un instant.");const[x,sg]=r;if(a==="itgpx")gpxDl(x.nom,sg,x.type);else kmzDl(x.nom,[{n:x.nom,d:x.type+" · tracé © contributeurs OpenStreetMap, OpenSkiMap",col:x.col,segs:sg}])});return}
+ if(a==="rqby"){rqBy=ds.b;store.set("montain-rqby",rqBy);drawExp();return}if(a==="rqm"){nav({v:"rqm",k:ds.k});return}if(a==="skr"){nav({v:"skr",m:ds.k});return}
+ if(a==="rqmap"){const g=rqGOf(ds.k);if(!g)return;rqOn();zoneNext=false;nav({v:"carte",act:"rq"});requestAnimationFrame(()=>{closeSheet();cur=null;if(is3d)go3d(false);vb=domFrame({bbox:g.bb});fitAspect();set()});return}
+ if(a==="trkmz"){kmzDl("Mes traces Montain.map",TR.map(t=>({n:t.n,d:[(TRAI[t.a]||TRA[0])[1],t.l,t.no].filter(Boolean).join(" · "),col:(TRAI[t.a]||TRA[0])[2],segs:t.c})),1);return}
  if(a==="web")return;
  if(a==="install"){instGo();return}
  if(a==="instx"){store.set("montain-install-plus-tard",Date.now());instUI();return}
