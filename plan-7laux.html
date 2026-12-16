@@ -435,7 +435,7 @@ body.plan .hbtn{display:none}
 .season{display:flex;margin:0 6px 10px;background:var(--panel);border:1px solid var(--line);border-radius:24px;padding:3px}
 .season button{flex:1;justify-content:center;height:38px;padding:0 12px;border:0;border-radius:20px;background:none;display:inline-flex;align-items:center;gap:6px;font-weight:600;color:var(--mute)}
 .season button svg.i{width:20px;height:20px}
-#L-ign image{transition:opacity .25s}body.ign-plan #L-cn,body.ign-plan #L-au,body.ign-plan #L-rn,body.ign-plan #L-ro,body.ign-plan #L-la{display:none}#L-ign .iveil{fill:#dde5ec;opacity:.55;pointer-events:none}@media(prefers-color-scheme:dark){#L-ign .iveil{fill:#08121c;opacity:.6}}body.plan .season.fdcs{display:flex!important}.fdcs button{font-size:14px}
+#L-ign image{transition:opacity .25s}body.ign-plan #L-cn,body.ign-plan #L-au,body.ign-plan #L-rn,body.ign-plan #L-ro,body.ign-plan #L-la,body.ign-plan #L-vi,body.ign-plan #leman{display:none}#L-ign .iveil{fill:#dde5ec;opacity:.55;pointer-events:none}@media(prefers-color-scheme:dark){#L-ign .iveil{fill:#08121c;opacity:.6}}body.plan .season.fdcs{display:flex!important}.fdcs button{font-size:14px}
 .season button[aria-pressed=true]{background:var(--acc);color:var(--acc-ink)}
 /* ---------- panneau des calques ---------- */
 .lhead{display:flex;align-items:center;justify-content:space-between;padding:0 4px 8px 6px}.lhead h3{margin:0;padding:0!important}.lx{width:34px;height:34px;border:0;border-radius:50%;background:none;color:inherit;font-size:22px;line-height:1}.lgrp h4{margin:10px 6px 4px;font:700 11px/1.2 Archivo,Barlow,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}.lgrp[hidden]{display:none}.pop{position:absolute;right:12px;top:68px;width:min(340px,calc(100% - 24px));background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:12px 8px 8px;z-index:30;max-height:calc(100% - 80px);overflow:auto}
@@ -719,7 +719,7 @@ body:not(.athome) .hbar{max-width:none;justify-content:center}body:not(.athome) 
    <button class="fbtn" id="bLoc" aria-pressed="false" aria-label="Me localiser"><svg class="i"><use href="#ic-loc"/></svg></button>
    <button class="fbtn b3d" id="b3d" aria-pressed="false"><svg class="i"><use href="#ic-cube"/></svg><span id="b3t">3D</span></button>
   </div>
-  <div class="pop" id="layp" role="dialog" aria-label="Calques" hidden><div class="lhead"><h3>Calques</h3><button class="lx" id="layx" aria-label="Fermer les calques">×</button></div><div class="season" role="group" aria-label="Saison"><button data-s="hiver" aria-pressed="true"><svg class="i"><use href="#ic-snow"/></svg>Hiver</button><button data-s="ete" aria-pressed="false"><svg class="i"><use href="#ic-sun"/></svg>Été</button></div><div class="season fdcs" role="group" aria-label="Fond de carte"><button data-fdc="plan" aria-pressed="false">Plan IGN</button><button data-fdc="photo" aria-pressed="false">Photo</button><button data-fdc="relief" aria-pressed="false">Relief</button></div><div id="layl"></div><div class="vfbar" id="vfbar" role="group" aria-label="Que montrer sur le plan"></div><div class="poif" id="poif" hidden></div></div>
+  <div class="pop" id="layp" role="dialog" aria-label="Calques" hidden><div class="lhead"><h3>Calques</h3><button class="lx" id="layx" aria-label="Fermer les calques">×</button></div><div class="season" role="group" aria-label="Saison"><button data-s="hiver" aria-pressed="true"><svg class="i"><use href="#ic-snow"/></svg>Hiver</button><button data-s="ete" aria-pressed="false"><svg class="i"><use href="#ic-sun"/></svg>Été</button></div><div class="season fdcs" role="group" aria-label="Fond de carte"><button data-fdc="plan" aria-pressed="false">Plan IGN</button><button data-fdc="photo" aria-pressed="false">Photo IGN</button></div><div id="layl"></div><div class="vfbar" id="vfbar" role="group" aria-label="Que montrer sur le plan"></div><div class="poif" id="poif" hidden></div></div>
 
   <button id="bAll" class="ball" hidden>Voir toute la carte</button>
   <div class="sbar" id="sbar" aria-hidden="true"><span></span><i></i></div>
@@ -1233,7 +1233,7 @@ const saveMine=()=>store.set("savoie-points",mine);
 const LAYS=[["st","Stations","var(--m)"],["pi","Pistes","#2e9e44"],["pn","Noms des pistes","#1f6fd1"],["fd","Ski de fond","#0e7490"],["rq","Raquettes","#7b3fb5"],["sk","Ski de rando","#c2255c"],["ra","Sentiers de randonnée","#c2255c"],["rf","Refuges","#8a3b12"],["so","Sommets","#7a5c3e"],["vi","Villes","var(--ink)"],["au","Autoroutes","var(--road)"],["rn","Routes nationales","var(--sec)"],["ro","Départementales","var(--dep2)"],["co","Cols","#3b5b7a"],["la","Lacs","var(--lake)"],["sv","Services (restos, WC, secours…)","#c2410c"],["mi","Mes points","var(--mine)"],["re","Relief","#9a8a74"],["cn","Courbes de niveau (50 m)","#8a6a4a"]];
 let lays=Object.assign({cn:1,sk:0,rq:0,fd:1,sv:1,rn:1,co:1,ra:1,rf:1,pn:1,so:1,st:1,pi:1,vi:1,au:1,ro:1,la:1,mi:1,re:1},store.get("savoie-lays",{}));
 let saison=store.get("savoie-saison","hiver")==="ete"?"ete":"hiver";const SEASON={pi:"hiver",pn:"hiver",fd:"hiver",rq:"hiver",sk:"hiver",ra:"ete",rf:"ete"};
-const IGNDUP={au:1,rn:1,ro:1,la:1,cn:1},LV=k=>!!lays[k]&&avail(k)&&(!SEASON[k]||SEASON[k]===saison)&&!(IGNDUP[k]&&document.body.classList.contains("ign-plan"));
+const IGNDUP={au:1,rn:1,ro:1,la:1,cn:1,vi:1},LV=k=>!!lays[k]&&avail(k)&&(!SEASON[k]||SEASON[k]===saison)&&!(IGNDUP[k]&&document.body.classList.contains("ign-plan"));
 const DOMS_POI=()=>!!(window.DOMAINES||[]).length;
 /* ===== chargement progressif : la carte s'affiche tout de suite, les gros fichiers arrivent ensuite, un par un ===== */
 const DV="1.2"; /* à changer quand un fichier de données change : le navigateur reprend alors la nouvelle version */
@@ -1325,7 +1325,7 @@ function applyLays(){$("leman").style.display=lays.la?"":"none";if(typeof fillLe
 let back=false;for(const[k]of LAYS){const L=$("L-"+k),on=LV(k);L.style.display=on?"":"none";if(!on&&L._all){cullKids(L,null)}else if(!on&&L.childNodes.length){L._off=[...L.childNodes];L.replaceChildren()}else if(on&&L._off){if(!L.childNodes.length){L.replaceChildren(...L._off);back=true}L._off=null}}
 if(back)[()=>rdU=-1,()=>fU=-1,()=>qU=-1,()=>kU=-1,()=>cnU=-1,()=>pU=-1,()=>svU=-1,()=>rfU=-1,()=>soU=-1].forEach(f=>{try{f()}catch(_){}});swState();
 store.set("savoie-lays",lays);if(tab==="map"&&!is3d)set();if(three)build3d()}
-function swState(){for(const[k]of LAYS){const ok=avail(k),z=LAZYOF[k],b=document.querySelector(`.sw[data-l=${k}]`);b.hidden=!!SEASON[k]&&SEASON[k]!==saison||!!PLAN&&(k==="fd"||k==="rq"||k==="sk");b.setAttribute("aria-checked",LV(k));b.disabled=!ok&&k!=="rq"&&k!=="sk";
+function swState(){for(const[k]of LAYS){const ok=avail(k),z=LAZYOF[k],b=document.querySelector(`.sw[data-l=${k}]`);b.hidden=!!SEASON[k]&&SEASON[k]!==saison||k==="re"||!!IGNDUP[k]&&store.get("montain-fdc","plan")!=="photo"||!!PLAN&&(k==="fd"||k==="rq"||k==="sk");b.setAttribute("aria-checked",LV(k));b.disabled=!ok&&k!=="rq"&&k!=="sk";
  b.querySelector("small").textContent=k==="pn"?"aussi dans le domaine skiable":ok?"":z&&lazyKo.has(z)?"pas chargé (hors ligne ?)":k==="rq"?(lazyOn.has("rq")||lazyOn.has("rqs")?"chargement…":"touche pour afficher"):k==="sk"?(lazyOn.has("sk")||lazyOn.has("sks")?"chargement…":"touche pour afficher"):k==="cn"?"visibles en zoomant":z?"chargement…":"bientôt disponible"}
  {const h=document.querySelector("#lg-ski h4");if(h)h.textContent=saison==="ete"?"Stations":"Domaine skiable"}document.querySelectorAll("#layl .lgrp").forEach(g=>g.hidden=![...g.querySelectorAll(".sw")].some(b=>!b.hidden)&&$("vfbar").hidden);const pn=document.querySelector(".sw[data-l=pn]");if(pn&&!$("vfbar").hidden)pn.hidden=true}
 $("layl").addEventListener("click",e=>{const b=e.target.closest(".sw");if(!b||b.disabled)return;const k=b.dataset.l;lays[k]=(k==="rq"||k==="sk")&&!avail(k)?1:lays[k]?0:1;applyLays();if(k==="rq"&&lays.rq)rqOn();if(k==="sk"&&lays.sk)skOn()});
@@ -1500,7 +1500,7 @@ $("L-re").innerHTML=`<defs><mask id="mdep" maskUnits="userSpaceOnUse" x="-500" y
 
 /* ===== Fond de carte IGN (Géoplateforme, Licence Ouverte) : Plan IGN ou photo aérienne, tuiles posées sous les tracés ===== */
 const IGNL={plan:["GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2","png",19],photo:["HR.ORTHOIMAGERY.ORTHOPHOTOS","jpeg",19]};
-let FDC=store.get("montain-fdc","plan");if(!IGNL[FDC]&&FDC!=="relief")FDC="plan";
+let FDC=store.get("montain-fdc","plan");if(!IGNL[FDC]){FDC="plan";store.set("montain-fdc",FDC)}
 const ignURL=(l,z,x,y)=>`https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=${IGNL[l][0]}&STYLE=normal&TILEMATRIXSET=PM&TILEMATRIX=${z}&TILEROW=${y}&TILECOL=${x}&FORMAT=image/${IGNL[l][1]}`;
 const tLon=(x,z)=>x/2**z*360-180,tLat=(y,z)=>Math.atan(Math.sinh(Math.PI*(1-2*y/2**z)))*180/Math.PI;
 const lonT=(lo,z)=>(lo+180)/360*2**z,latT=(la,z)=>{const r=la*Math.PI/180;return(1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*2**z};
@@ -1523,7 +1523,7 @@ function ignUpd(u){const g=$("L-ign");if(!g)return;const L=IGN.on()?FDC:"";
 function ignPrune(){const need=IGN.need;if(!need)return;let all=true;need.forEach(k=>{const e=IGN.t.get(k);if(e&&!e._ok)all=false});
  IGN.t.forEach((e,k)=>{if(need.has(k))return;if(all||e.dataset.z==IGN.z||IGN.t.size>500){e.remove();IGN.t.delete(k)}})}
 onSet.push(u=>ignUpd(u));
-function setFdc(v){FDC=v;store.set("montain-fdc",v);document.querySelectorAll(".fdcs button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.fdc===v));set();if(three&&!three.zone&&!PLAN&&LIGHT3!==IGN.on()){kill3d();go3d(true);return}if(three){ign3d();build3d()}}
+function setFdc(v){FDC=v;store.set("montain-fdc",v);document.querySelectorAll(".fdcs button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.fdc===v));set();applyLays();if(three&&!three.zone&&!PLAN&&LIGHT3!==IGN.on()){kill3d();go3d(true);return}if(three){ign3d();build3d()}}
 /* 3D d'une zone : la carte IGN plaquée sur le relief (le relief colorié reste dessous pour les tuiles manquantes) */
 let I3={k:"",c:null,busy:0};
 function ignImg(u){return new Promise(ok=>{const i=new Image();i.crossOrigin="anonymous";i.onload=()=>ok(i);i.onerror=()=>ok(null);i.src=u})}
