@@ -431,6 +431,7 @@ body.plan .hbtn{display:none}
 .season{display:flex;margin:0 6px 10px;background:var(--panel);border:1px solid var(--line);border-radius:24px;padding:3px}
 .season button{flex:1;justify-content:center;height:38px;padding:0 12px;border:0;border-radius:20px;background:none;display:inline-flex;align-items:center;gap:6px;font-weight:600;color:var(--mute)}
 .season button svg.i{width:20px;height:20px}
+#L-ign image{transition:opacity .25s}body.ign-plan #L-cn,body.ign-plan #L-au,body.ign-plan #L-rn,body.ign-plan #L-ro,body.ign-plan #L-la{display:none}#L-ign .iveil{fill:#dde5ec;opacity:.55;pointer-events:none}@media(prefers-color-scheme:dark){#L-ign .iveil{fill:#08121c;opacity:.6}}body.plan .season.fdcs{display:flex!important}.fdcs button{font-size:14px}
 .season button[aria-pressed=true]{background:var(--acc);color:var(--acc-ink)}
 /* ---------- panneau des calques ---------- */
 .lhead{display:flex;align-items:center;justify-content:space-between;padding:0 4px 8px 6px}.lhead h3{margin:0;padding:0!important}.lx{width:34px;height:34px;border:0;border-radius:50%;background:none;color:inherit;font-size:22px;line-height:1}.lgrp h4{margin:10px 6px 4px;font:700 11px/1.2 Archivo,Barlow,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}.lgrp[hidden]{display:none}.pop{position:absolute;right:12px;top:68px;width:min(340px,calc(100% - 24px));background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:12px 8px 8px;z-index:30;max-height:calc(100% - 80px);overflow:auto}
@@ -701,7 +702,7 @@ body:not(.athome) .hbar{max-width:none;justify-content:center}body:not(.athome) 
  <div id="box">
   <svg id="map" viewBox="0 0 1000 1023" role="img" aria-label="Carte de la Savoie, de la Haute-Savoie et de l'Isère">
    <g id="vp">
-    <g id="nbs"></g><path class="lake" id="leman"/><g id="deps"></g><g id="L-re"></g><g id="dlab"></g>
+    <g id="nbs"></g><path class="lake" id="leman"/><g id="deps"></g><g id="L-re"></g><g id="L-ign"></g><g id="dlab"></g>
     <g id="L-cn"></g><g id="L-la"></g><g id="L-ro"></g><g id="L-rn"></g><g id="L-au"></g><g id="L-ra"></g><g id="L-fd"></g><g id="L-rq"></g><g id="L-sk"></g><g id="L-tr"></g><g id="L-it"></g><g id="L-pi"></g><g id="L-pn"></g><g id="regs"></g><g id="L-so"></g><g id="L-rf"></g><g id="L-co"></g><g id="L-vi"></g><g id="L-st"></g><g id="L-sv"></g><g id="L-mi"></g><g id="L-me"></g>
    </g>
   </svg>
@@ -714,7 +715,7 @@ body:not(.athome) .hbar{max-width:none;justify-content:center}body:not(.athome) 
    <button class="fbtn" id="bLoc" aria-pressed="false" aria-label="Me localiser"><svg class="i"><use href="#ic-loc"/></svg></button>
    <button class="fbtn b3d" id="b3d" aria-pressed="false"><svg class="i"><use href="#ic-cube"/></svg><span id="b3t">3D</span></button>
   </div>
-  <div class="pop" id="layp" role="dialog" aria-label="Calques" hidden><div class="lhead"><h3>Calques</h3><button class="lx" id="layx" aria-label="Fermer les calques">×</button></div><div class="season" role="group" aria-label="Saison"><button data-s="hiver" aria-pressed="true"><svg class="i"><use href="#ic-snow"/></svg>Hiver</button><button data-s="ete" aria-pressed="false"><svg class="i"><use href="#ic-sun"/></svg>Été</button></div><div id="layl"></div><div class="vfbar" id="vfbar" role="group" aria-label="Que montrer sur le plan"></div><div class="poif" id="poif" hidden></div></div>
+  <div class="pop" id="layp" role="dialog" aria-label="Calques" hidden><div class="lhead"><h3>Calques</h3><button class="lx" id="layx" aria-label="Fermer les calques">×</button></div><div class="season" role="group" aria-label="Saison"><button data-s="hiver" aria-pressed="true"><svg class="i"><use href="#ic-snow"/></svg>Hiver</button><button data-s="ete" aria-pressed="false"><svg class="i"><use href="#ic-sun"/></svg>Été</button></div><div class="season fdcs" role="group" aria-label="Fond de carte"><button data-fdc="plan" aria-pressed="false">Plan IGN</button><button data-fdc="photo" aria-pressed="false">Photo</button><button data-fdc="relief" aria-pressed="false">Relief</button></div><div id="layl"></div><div class="vfbar" id="vfbar" role="group" aria-label="Que montrer sur le plan"></div><div class="poif" id="poif" hidden></div></div>
 
   <button id="bAll" class="ball" hidden>Voir toute la carte</button>
   <div class="sbar" id="sbar" aria-hidden="true"><span></span><i></i></div>
@@ -1868,6 +1869,60 @@ x.putImageData(im,0,0);return c.toDataURL()}
 function draw2dRelief(){if(!REL)return;if(hdOK)return draw2dHD();const im=(g,fe)=>{const[x0,y0]=P(g.lon0,g.lat0),[x1,y1]=P(g.lon1,g.lat1);return`<image href="${shadeURL(g,fe)}" x="${x0}" y="${y0}" width="${x1-x0}" height="${y1-y0}" preserveAspectRatio="none"/>`};
 $("L-re").innerHTML=`<defs><mask id="mdep" maskUnits="userSpaceOnUse" x="-500" y="-500" width="2000" height="2100"><rect x="-500" y="-500" width="2000" height="2100" fill="#555"/>${Object.values(DEPS).map(o=>`<path d="${o.d}" fill="#fff"/>`).join("")}</mask></defs><g mask="url(#mdep)">${im(REL)}${FINE.map(f=>im(f,24)).join("")}</g>`}
 
+/* ===== Fond de carte IGN (Géoplateforme, Licence Ouverte) : Plan IGN ou photo aérienne, tuiles posées sous les tracés ===== */
+const IGNL={plan:["GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2","png",19],photo:["HR.ORTHOIMAGERY.ORTHOPHOTOS","jpeg",19]};
+let FDC=store.get("montain-fdc","plan");if(!IGNL[FDC]&&FDC!=="relief")FDC="plan";
+const ignURL=(l,z,x,y)=>`https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=${IGNL[l][0]}&STYLE=normal&TILEMATRIXSET=PM&TILEMATRIX=${z}&TILEROW=${y}&TILECOL=${x}&FORMAT=image/${IGNL[l][1]}`;
+const tLon=(x,z)=>x/2**z*360-180,tLat=(y,z)=>Math.atan(Math.sinh(Math.PI*(1-2*y/2**z)))*180/Math.PI;
+const lonT=(lo,z)=>(lo+180)/360*2**z,latT=(la,z)=>{const r=la*Math.PI/180;return(1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*2**z};
+const IGN={on:()=>FDC!=="relief",t:new Map(),z:-1,l:""};
+function ignVeil(){const g=$("L-ign");if(g.querySelector(".iveil"))return;const p=document.createElementNS("http://www.w3.org/2000/svg","path");p.setAttribute("class","iveil");p.style.display="none";p.setAttribute("fill-rule","evenodd");p.setAttribute("d",`M-2000 -2000H3000V3000H-2000Z`+Object.values(DEPS).map(o=>o.d).join(""));g.appendChild(p)}
+function ignUpd(u){const g=$("L-ign");if(!g)return;const L=IGN.on()?FDC:"";
+ if(L!==IGN.l){IGN.t.forEach(e=>e.remove());IGN.t.clear();IGN.l=L;IGN.z=-1;document.body.classList.toggle("ign",!!L);document.body.classList.toggle("ign-plan",L==="plan");attrTxt()}
+ if(!L){const v=g.querySelector(".iveil");v&&v.remove();return}ignVeil();
+ const mpp=u*(PROJ.lon1-PROJ.lon0)*K*111320/1000,[clo,cla]=UNP(vb.x+vb.w/2,vb.y+vb.h/2),dpr=Math.min(2,devicePixelRatio||1);
+ const z=Math.max(6,Math.min(IGNL[L][2],Math.round(Math.log2(156543*Math.cos(cla*Math.PI/180)*dpr/mpp)+.25)));
+ const[lo0,la0]=UNP(vb.x,vb.y),[lo1,la1]=UNP(vb.x+vb.w,vb.y+vb.h),n=2**z;
+ const x0=Math.max(0,Math.floor(lonT(lo0,z))),x1=Math.min(n-1,Math.floor(lonT(lo1,z))),y0=Math.max(0,Math.floor(latT(la0,z))),y1=Math.min(n-1,Math.floor(latT(la1,z)));
+ if((x1-x0+1)*(y1-y0+1)>400)return;IGN.z=z;const need=new Set(),veil=g.querySelector(".iveil");
+ for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const k=z+"/"+x+"/"+y;need.add(k);if(IGN.t.has(k))continue;
+  const[a,b]=P(tLon(x,z),tLat(y,z)),[c,d]=P(tLon(x+1,z),tLat(y+1,z)),e=(c-a)*.004,im=document.createElementNS("http://www.w3.org/2000/svg","image");
+  im.setAttribute("x",a-e);im.setAttribute("y",b-e);im.setAttribute("width",c-a+2*e);im.setAttribute("height",d-b+2*e);im.setAttribute("preserveAspectRatio","none");im.setAttribute("crossorigin","anonymous");im.dataset.z=z;
+  im.style.opacity=0;im.onload=()=>{im.style.opacity="";im._ok=1;const v=g.querySelector(".iveil");if(v)v.style.display="";ignPrune()};im.onerror=()=>{im._ok=1;im.style.display="none";ignPrune()};im.setAttribute("href",ignURL(L,z,x,y));IGN.t.set(k,im);g.insertBefore(im,veil)}
+ /* les tuiles du zoom actuel passent devant celles de l'ancien zoom */
+ IGN.need=need;need.forEach(k=>{const e=IGN.t.get(k);if(e.dataset.z==z&&e.nextSibling!==veil)g.insertBefore(e,veil)});ignPrune()}
+function ignPrune(){const need=IGN.need;if(!need)return;let all=true;need.forEach(k=>{const e=IGN.t.get(k);if(e&&!e._ok)all=false});
+ IGN.t.forEach((e,k)=>{if(need.has(k))return;if(all||e.dataset.z==IGN.z||IGN.t.size>500){e.remove();IGN.t.delete(k)}})}
+onSet.push(u=>ignUpd(u));
+function setFdc(v){FDC=v;store.set("montain-fdc",v);document.querySelectorAll(".fdcs button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.fdc===v));set();if(three){ign3d();build3d()}}
+/* 3D d'une zone : la carte IGN plaquée sur le relief (le relief colorié reste dessous pour les tuiles manquantes) */
+let I3={k:"",c:null,busy:0};
+function ignImg(u){return new Promise(ok=>{const i=new Image();i.crossOrigin="anonymous";i.onload=()=>ok(i);i.onerror=()=>ok(null);i.src=u})}
+async function ignCanvas(L,T,S,base,prog,dz,shade){const dlon=T.lon1-T.lon0;let z=Math.min(17,Math.floor(Math.log2(S*360/(256*dlon))))-(dz||0);z=Math.max(10,z);
+ const c=document.createElement("canvas");c.width=c.height=S;const x=c.getContext("2d");if(base)x.drawImage(base,0,0,S,S);else{x.fillStyle="#e8ebe6";x.fillRect(0,0,S,S)}
+ const X0=Math.floor(lonT(T.lon0,z)),X1=Math.floor(lonT(T.lon1,z)),Y0=Math.floor(latT(T.lat0,z)),Y1=Math.floor(latT(T.lat1,z)),q=[];
+ for(let ty=Y0;ty<=Y1;ty++)for(let tx=X0;tx<=X1;tx++)q.push([tx,ty]);let ok=0;
+ let lastP=performance.now();q.sort((p,r)=>Math.hypot(p[0]-(X0+X1)/2,p[1]-(Y0+Y1)/2)-Math.hypot(r[0]-(X0+X1)/2,r[1]-(Y0+Y1)/2));
+ const px=lo=>(lo-T.lon0)/dlon*S,py=la=>(T.lat0-la)/(T.lat0-T.lat1)*S;
+ await Promise.all(Array.from({length:8},async()=>{while(q.length){const[tx,ty]=q.shift(),im=await ignImg(ignURL(L,z,tx,ty));if(!im)continue;ok++;if(prog&&performance.now()-lastP>700){lastP=performance.now();prog(c)}
+  /* chaque tuile Mercator découpée en bandes : placement exact en latitude */
+  const a=px(tLon(tx,z)),b=px(tLon(tx+1,z));for(let s=0;s<8;s++){const la0=tLat(ty+s/8,z),la1=tLat(ty+(s+1)/8,z);x.drawImage(im,0,s*32,256,32,a,py(la0),b-a+.5,py(la1)-py(la0)+.5)}}}));
+ if(ok&&shade){x.globalCompositeOperation="multiply";x.globalAlpha=L==="plan"?.5:.3;x.drawImage(shade,0,0,S,S);x.globalCompositeOperation="source-over";x.globalAlpha=1}
+ return ok?c:null}
+/* carte gardée hors ligne : morceaux IGN de la zone (zooms 11 au zoom de la 3D), rangés par sw.js */
+async function ignWarm(L,T){const S=COARSE?2048:4096,zm=Math.max(10,Math.min(17,Math.floor(Math.log2(S*360/(256*(T.lon1-T.lon0)))))),q=[];let o=0;
+ for(let z=11;z<=zm;z++)for(let y=Math.floor(latT(T.lat0,z));y<=Math.floor(latT(T.lat1,z));y++)for(let x=Math.floor(lonT(T.lon0,z));x<=Math.floor(lonT(T.lon1,z));x++)q.push(ignURL(L,z,x,y));
+ await Promise.all(Array.from({length:6},async()=>{while(q.length){try{const r=await fetch(q.shift(),{mode:"cors"});if(r.ok)o+=(await r.blob()).size}catch(_){}}}));return o}
+async function ign3d(){if(!three||!ZONE||!PLAN3||!three.terr.length)return;const L=IGN.on()?FDC:"",m=three.terr[0],T=PLAN3.tex||PLAN3.grids[0];
+ if(!m._hd)m._hd=m.material.map;const key=L+"|"+ZONE.id;
+ if(!L){if(m._hd&&m.material.map!==m._hd){m.material.map=m._hd;m.material.needsUpdate=true;three.dirty=1}return}
+ if(I3.k===key&&I3.c){apply(I3.c);return}if(I3.busy===key)return;I3.busy=key;const me=three;
+ const S=Math.min(COARSE?2048:4096,three.rd.capabilities.maxTextureSize||2048),live=()=>me===three&&!me.dead&&ZONE&&ZONE.id===key.split("|")[1]&&(IGN.on()?FDC:"")===L,pr=cv=>{if(!live())return;if(!I3.p||I3.p.cv!==cv)I3.p={cv};if(I3.p.tx)I3.p.tx.needsUpdate=true;apply(I3.p)},
+  sh=m._hd&&m._hd.image,c1=await ignCanvas(L,T,S,sh,pr,2,sh);if(c1&&live())pr(c1);const c=live()?await ignCanvas(L,T,S,c1||sh,pr,0,sh)||c1:null;
+ if(I3.busy===key)I3.busy=0;if(!c||!live())return;
+ if(I3.c&&I3.c.tx)I3.c.tx.dispose();const o2=I3.p&&I3.p.cv===c?I3.p:{cv:c};if(o2.tx)o2.tx.needsUpdate=true;I3={k:key,c:o2,busy:0};apply(o2);build3d();
+ function apply(o){if(!o.tx){o.tx=new THREE.CanvasTexture(o.cv);o.tx.anisotropy=Math.min(8,three.rd.capabilities.getMaxAnisotropy())}const mm=three.terr[0];if(!mm._hd)mm._hd=mm.material.map;mm.material.map=o.tx;mm.material.needsUpdate=true;three.dirty=1}}
+
 /* ===== 2D / 3D ===== */
 const loadJs=src=>new Promise((ok,ko)=>{const s=document.createElement("script");s.src=src;s.onload=ok;s.onerror=ko;document.head.appendChild(s)});
 async function need3d(){const emb=document.getElementById("three-src");if(!window.THREE&&emb){const t=document.createElement("script");t.textContent=emb.textContent;document.head.appendChild(t)}if(!window.THREE)await loadJs("lib/three.min.js").catch(()=>loadJs("https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"));
@@ -1894,7 +1949,7 @@ if(on&&!three){$("load").hidden=false;await new Promise(r=>setTimeout(r,30));try
  let z=null;if(want){[,z]=await Promise.all([need3d(),needZone(want)]);if(z)await prepHD(z.hd);else{if(navigator.onLine===false){$("load").hidden=true;toast("Pas de réseau : la 3D de cette station n'est pas gardée sur le téléphone. Avec du réseau, touche « Garder la carte 3D hors ligne » sur sa fiche.",9000);return go3d(false)}want=null}}
  if(z){const g=decG(z.grid),D=(window.DOMAINES||[]).find(d=>d.id===want),[x0,z0]=P(g.lon0,g.lat0),[x1,z1]=P(g.lon1,g.lat1);ZONE={id:want,g,hd:z.hd};PLAN3={grids:[g],x0,x1,z0,z1,bbox:D?D.bbox:FSI[want.replace(/^fond-/,"")]&&/^fond-/.test(want)?(FSI[want.slice(5)].cb||FSI[want.slice(5)].bb):/^raq-/.test(want)&&QSI[want.slice(4)]?(QSI[want.slice(4)].cb||QSI[want.slice(4)].bb):[g.lon0,g.lat1,g.lon1,g.lat0],tex:z.hd.ok?z.hd:null};need("sommets");if(saison==="hiver"){need("fond");if(lays.rq)rqOn();if(lays.sk)skOn()}}
  else{ZONE=null;startLazy();await Promise.all([need3d(),need("relief"),need("hd")]);await hdLoad();PLAN3=PLAN?mkPlan3():null}
- init3d();three.zone=want;const T=three;T.rd.domElement.addEventListener("webglcontextlost",e=>{e.preventDefault();if(three===T&&!T.dead){toast("La 3D a manqué de mémoire sur ce téléphone. Retour à la carte 2D.",9000);kill3d();if(is3d)go3d(false)}})}catch(err){console.error(err);try{kill3d()}catch(_){}three=null;$("load").hidden=true;toast("La vue 3D n'a pas pu s'ouvrir sur ce téléphone ("+String(err&&err.message||err).slice(0,80)+"). Retour à la carte 2D.",9000);return go3d(false)}$("load").hidden=!!three}
+ init3d();three.zone=want;ign3d();const T=three;T.rd.domElement.addEventListener("webglcontextlost",e=>{e.preventDefault();if(three===T&&!T.dead){toast("La 3D a manqué de mémoire sur ce téléphone. Retour à la carte 2D.",9000);kill3d();if(is3d)go3d(false)}})}catch(err){console.error(err);try{kill3d()}catch(_){}three=null;$("load").hidden=true;toast("La vue 3D n'a pas pu s'ouvrir sur ce téléphone ("+String(err&&err.message||err).slice(0,80)+"). Retour à la carte 2D.",9000);return go3d(false)}$("load").hidden=!!three}
 set();$("h3d").hidden=!on||store.get("savoie-aide-3d",0)>=3;if(on){$("h3t").textContent=COARSE?"Glisse un doigt pour te déplacer, deux doigts pour tourner et zoomer.":"Glisse pour te déplacer, clic droit pour tourner, molette pour zoomer.";if(!$("h3d").hidden)store.set("savoie-aide-3d",store.get("savoie-aide-3d",0)+1)}
 if(on&&three){three.resize();three.dirty=1;if(cur){const[lo,la]=where(cur.k,cur.i);focus3d(...P(lo,la))}else if(!three.zone)view2dTo3d()}}
 /* passage en 3D : garder l'endroit regardé en 2D (station, domaine…) au lieu de montrer toutes les Alpes */
@@ -1963,7 +2018,7 @@ const tg=new THREE.Group();g.add(tg);const tmat=new THREE.MeshLambertMaterial({v
 const texFor=f=>hdOK?HDS.slice(1).find(t=>t.lon0<=f.lon0+1e-6&&t.lon1>=f.lon1-1e-6&&t.lat0>=f.lat0-1e-6&&t.lat1<=f.lat1+1e-6)||HDS[0]:null;
 const mesh=(geo,t)=>{if(!t)return new THREE.Mesh(geo,tmat);return new THREE.Mesh(geo,new THREE.MeshBasicMaterial({map:hdTex(t)}))};
 const mkTerr=()=>{terr.forEach(m=>{tg.remove(m);m.geometry.dispose();if(m.material!==tmat){m.material.map&&m.material.map.dispose();m.material.dispose()}});terr.length=0;
- if(REL||PLAN3){if(PLAN3)PLAN3.grids.forEach(f=>{const t=PLAN3.tex||texFor(f);terr.push(mesh(terrainGeo(f,1,[],null,t),t))});else{const t0=hdOK?HDS[0]:null;terr.push(mesh(terrainGeo(REL,1,FINE,null,t0),t0));FINE.forEach(f=>{const t=texFor(f);terr.push(mesh(terrainGeo(f,1,[],REL,t),t))})}}terr.forEach(m=>tg.add(m))};mkTerr();
+ if(REL||PLAN3){if(PLAN3)PLAN3.grids.forEach(f=>{const t=PLAN3.tex||texFor(f);terr.push(mesh(terrainGeo(f,1,[],null,t),t))});else{const t0=hdOK?HDS[0]:null;terr.push(mesh(terrainGeo(REL,1,FINE,null,t0),t0));FINE.forEach(f=>{const t=texFor(f);terr.push(mesh(terrainGeo(f,1,[],REL,t),t))})}}terr.forEach(m=>tg.add(m));if(three&&three.terr===terr)setTimeout(ign3d,0)};mkTerr();
 /* contours des départements */
 const bmat=new THREE.LineBasicMaterial({color:0x12324f,transparent:true,opacity:.85});
 Object.values(DEPS).forEach(o=>ring(o.d).forEach(r=>{const pts=[];for(let i=0;i<r.length;i++){const a=r[i],b=r[(i+1)%r.length],n=Math.max(1,Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/1.5));for(let k=0;k<n;k++){const x=a[0]+(b[0]-a[0])*k/n,z=a[1]+(b[1]-a[1])*k/n;pts.push(new THREE.Vector3(x,yXY(x,z)+.5,z))}}
@@ -2177,6 +2232,7 @@ async function hlSave(zid,nom){if(!poOK){toast("La carte hors ligne marche avec 
   for(const[u,dom]of all){const r=await fetch(u);if(!r.ok){if(dom)throw new Error(u);n++;continue}
    o+=(await r.clone().blob()).size;await(dom?cD.put(hlKey(u),r):cH.put(new URL(u,location.href).href,r));
    hlBusy[zid]=Math.round(++n/all.length*100);hlUI(zid)}
+  if(IGN.on())o+=await ignWarm(FDC,{lon0:g.lon0,lon1:g.lon1,lat0:g.lat0,lat1:g.lat1});
   HL[zid]={n:nom,t:Date.now(),o,f:own};hlSv();try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(_){}
   delete hlBusy[zid];hlUI(zid);toast(`Carte 3D de ${nom} gardée sur le téléphone (${moS(o)}). Elle s'ouvre même sans réseau.`,6000)}
  catch(e){console.warn(e);delete hlBusy[zid];hlUI(zid);toast("La carte n'a pas pu être gardée (réseau coupé ?). Réessaie avec du réseau.",6000)}}
@@ -2943,7 +2999,7 @@ function cn3Seg(g){let r=CN3.get(g);if(r)return r;const nx=g.nx,ny=g.ny,a=g.a,s=
   for(let v=Math.ceil(lo/ST)*ST;v<hi;v+=ST){const pts=[];if((A<v)!==(B<v))pts.push(ed(i,j,A,B,i+1,j,v));if((B<v)!==(C<v))pts.push(ed(i+1,j,B,C,i+1,j+1,v));if((C<v)!==(D<v))pts.push(ed(i+1,j+1,C,D,i,j+1,v));if((D<v)!==(A<v))pts.push(ed(i,j+1,D,A,i,j,v));
    const o=v%MJ?mi:mj;for(let q=0;q+1<pts.length;q+=2)o.push(pts[q][0],pts[q][1],v,pts[q+1][0],pts[q+1][1],v)}}
  r={mi:new Float32Array(mi),mj:new Float32Array(mj)};CN3.set(g,r);return r}
-hooks3d.push(dyn=>{if(!LV("cn"))return;const g=ZONE?ZONE.g:REL;if(!g)return;const r=cn3Seg(g);
+hooks3d.push(dyn=>{if(!LV("cn")||(ZONE&&IGN.on()&&FDC==="plan"))return;const g=ZONE?ZONE.g:REL;if(!g)return;const r=cn3Seg(g);
  if(r.zs!==ZS){r.zs=ZS;r.y=[r.mi,r.mj].map(f=>{const o=new Float32Array(f.length);for(let k=0;k<f.length;k+=3){const x=f[k],z=f[k+1],[lo,la]=UNP(x,z);o[k]=x;o[k+1]=yAt(lo,la)+.12;o[k+2]=z}return o})}
  [[r.y[0],.32],[r.y[1],.6]].forEach(([o,op])=>{if(!o.length)return;
   const gm=new THREE.BufferGeometry();gm.setAttribute("position",new THREE.BufferAttribute(o,3));dyn.add(new THREE.LineSegments(gm,new THREE.LineBasicMaterial({color:0x6b4a2a,transparent:true,opacity:op,depthWrite:false})))})});
@@ -3389,7 +3445,8 @@ $("home").addEventListener("click",e=>{const el=e.target.closest("[data-go],[dat
 addEventListener("popstate",e=>{if(hshBack){const f=hshBack;hshBack=null;f();return}if(!$("hsh").hidden){hshClose(true);return}if(WV.skip){WV.skip=false;return}if($("wcv")&&!$("wcv").hidden){wvClose(true);return}if(pvSkip){pvSkip=false;return}if(!$("pv").hidden){pvClose(true);return}if(!$("pmod").hidden)pmClose();if(PLAN)return;const st=e.state&&e.state.v?e.state:{v:"home"};nav(st,false)});
 $("bHome").onclick=goBack;
 /* légende repliable */
-function legendVis(v){$("leg").hidden=!v;$("attr").textContent=v?"© contributeurs OpenStreetMap, OpenSkiMap · IGN · INSEE":"Contours IGN · Population INSEE · Données indicatives"}
+function legendVis(v){$("leg").hidden=!v;attrTxt()}
+function attrTxt(){const a=$("attr");if(a)a.textContent=(IGN.l?"Fond de carte © IGN · ":"")+($("leg").hidden?"Contours IGN · Population INSEE · Données indicatives":"© contributeurs OpenStreetMap, OpenSkiMap · IGN · INSEE")}
 function fillLeg(){$("legb").innerHTML=saison==="ete"?`<span><i style="background:${RIC.r};height:5px;opacity:.6"></i>Randonnée balisée</span><span><i style="background:${RIC.v};height:5px;opacity:.6"></i>Itinéraire VTT</span>`+[[1,"Randonnée (T1)"],[2,"Montagne (T2)"],[3,"Montagne exigeante (T3)"],[4,"Alpin (T4 à T6)"]].map(([k,n])=>`<span><i class="dash" style="background:repeating-linear-gradient(90deg,${RDC[k]} 0 5px,transparent 5px 9px)"></i>${n}</span>`).join("")+`<span><b class="lt" style="background:#8a3b12">⌂</b>Refuge</span>`:["v","b","r","n"].map(k=>`<span><i style="background:${PC[k]}"></i>${PN[k][0].toUpperCase()+PN[k].slice(1)}</span>`).join("")+`<span><i class="dash"></i>Hors-piste, itinéraire</span>`+(LV("fd")?`<span><i class="dash" style="background:repeating-linear-gradient(90deg,#0e7490 0 6px,transparent 6px 9px)"></i>Ski de fond (couleur = difficulté)</span>`:"")+(LV("rq")?`<span><i class="dash" style="background:repeating-linear-gradient(90deg,#7b3fb5 0 3px,transparent 3px 7px)"></i>Raquettes</span>`:"")+(LV("sk")?`<span><i class="dash" style="background:repeating-linear-gradient(90deg,#c2255c 0 7px,transparent 7px 10px)"></i>Ski de rando</span>`:"")+["ts","tc","tp","tk","tapis"].map(k=>`<span>${lti(k)}${LT[k][0]}</span>`).join("")}
 $("leg").open=false;document.addEventListener("pointerdown",e=>{if($("leg").open&&!e.target.closest("#leg"))$("leg").open=false});
 /* pistes en 3D : traits posés sur le relief */
@@ -3494,9 +3551,9 @@ hooks3d.push((dyn,add)=>{if(LV("rf"))RD.ref.forEach((r,i)=>{const[x,z]=P(r[3],r[
  groups.forEach((o,col)=>{const gm=new THREE.BufferGeometry();gm.setAttribute("position",new THREE.Float32BufferAttribute(o.p,3));const l=new THREE.LineSegments(gm,new THREE.LineBasicMaterial({color:col,transparent:col===RIC.r||col===RIC.v,opacity:.6}));
   l.userData={fn:h=>{const k=Math.floor((h.index||0)/2);selR(o.m[2*k],o.m[2*k+1])},pl:1};dyn.add(l);three.pick.push(l)})});
 /* ===== saison : hiver (pistes) / été (randonnée, sommets, refuges) ===== */
-function setSaison(v){saison=v;if(v==="ete")need("rando");SNOW=v==="ete"?2950:1450;store.set("savoie-saison",v);document.querySelectorAll(".season button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.s===v));document.body.dataset.saison=v;
+function setSaison(v){saison=v;if(v==="ete")need("rando");SNOW=v==="ete"?2950:1450;store.set("savoie-saison",v);document.querySelectorAll(".season:not(.fdcs) button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.s===v));document.body.dataset.saison=v;
 if(pSel&&v==="ete"||rSel&&v==="hiver")closeSheet();fillLeg();draw2dRelief();applyLays();set();if(three){three.mkTerr();three.dirty=1}}
-document.querySelectorAll(".season button").forEach(b=>b.onclick=()=>setSaison(b.dataset.s));
+document.querySelectorAll(".season:not(.fdcs) button").forEach(b=>b.onclick=()=>setSaison(b.dataset.s));document.querySelectorAll(".fdcs button").forEach(b=>{b.onclick=()=>setFdc(b.dataset.fdc);b.setAttribute("aria-pressed",b.dataset.fdc===FDC)});
 /* ===== aide de première visite (3 bulles) ===== */
 const HELP=[
  {t:`<svg class="i"><use href="#ic-hand"/></svg><span>Touche une station pour ouvrir sa fiche.</span>`,at:()=>{const i=S.findIndex(s=>s[0]==="Courchevel"),g=document.querySelector(`.st[data-i="${i}"] .pt`);if(!g||is3d)return null;const r=g.getBoundingClientRect(),B=$("box").getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;if(x<B.left+20||x>B.right-20||y<B.top+20||y>B.bottom-20)return null;return{x,y,ping:1}}},
@@ -3528,7 +3585,7 @@ async function instGo(){if(instEv){instEv.prompt();try{await instEv.userChoice}c
  $("instT").innerHTML="Dans Safari : touche <b>Partager</b> (carré avec une flèche ↑), puis <b>« Sur l'écran d'accueil »</b>, puis <b>Ajouter</b>.";$("instB").hidden=true}
 instUI();
 if("serviceWorker"in navigator&&location.protocol==="https:")try{navigator.serviceWorker.register("sw.js").catch(()=>{})}catch(_){}
-document.body.dataset.saison=saison;document.querySelectorAll(".season button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.s===saison));
+document.body.dataset.saison=saison;document.querySelectorAll(".season:not(.fdcs) button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.s===saison));
 if(PLAN&&PLAN.lite)needDom(PLAN.id).catch(e=>toast(e.message));draw2dRelief();drawPistes();drawPisteNames();drawRefuges();drawSommets();drawPoi();applyVF(false);fillLeg();fillVa();applyLays();filt();drawMine();
 new ResizeObserver(()=>fitAspect()).observe(svg);
 /* puis, une fois la carte affichée : relief, sommets, routes, (sentiers en été), relief détaillé */
