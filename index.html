@@ -787,6 +787,8 @@ let mine=store.get("savoie-points",[]);if(!Array.isArray(mine))mine=[];
 const saveMine=()=>store.set("savoie-points",mine);
 const LAYS=[["st","Stations","var(--m)"],["pi","Pistes","#2e9e44"],["pn","Noms des pistes","#1f6fd1"],["fd","Ski de fond","#0e7490"],["rq","Raquettes","#7b3fb5"],["sk","Ski de rando","#c2255c"],["ra","Sentiers de randonnée","#c2255c"],["rf","Refuges","#8a3b12"],["so","Sommets","#7a5c3e"],["vi","Villes","var(--ink)"],["au","Autoroutes","var(--road)"],["rn","Routes nationales","var(--sec)"],["ro","Départementales","var(--dep2)"],["co","Cols","#3b5b7a"],["la","Lacs","var(--lake)"],["sv","Services (restos, WC, secours…)","#c2410c"],["mi","Mes points","var(--mine)"],["re","Relief","#9a8a74"],["cn","Courbes de niveau (50 m)","#8a6a4a"]];
 let lays=Object.assign({cn:1,sk:0,rq:0,fd:1,sv:1,rn:1,co:1,ra:1,rf:1,pn:1,so:1,st:1,pi:1,vi:1,au:1,ro:1,la:1,mi:1,re:1},store.get("savoie-lays",{}));
+/* Fi (16 déc.) : calques du fond de carte masqués et éteints pour l'instant (carte plus légère, l'IGN montre déjà tout cela) */
+const FDOFF=["cn","so","vi","la","au","rn","ro","co"];FDOFF.forEach(k=>lays[k]=0);
 let saison=store.get("savoie-saison","hiver")==="ete"?"ete":"hiver";const SEASON={pi:"hiver",pn:"hiver",fd:"hiver",rq:"hiver",sk:"hiver",ra:"ete",rf:"ete"};
 const IGNDUP={au:1,rn:1,ro:1,la:1,cn:1,vi:1},LV=k=>!!lays[k]&&avail(k)&&(!SEASON[k]||SEASON[k]===saison)&&!(IGNDUP[k]&&document.body.classList.contains("ign-plan"));
 const DOMS_POI=()=>!!(window.DOMAINES||[]).length;
@@ -874,13 +876,13 @@ $("rst").onclick=()=>{resetFilters();fit()};
 $("grid").addEventListener("click",e=>{const b=e.target.closest(".it");if(b)goTo("s",+b.dataset.i)});
 
 /* ===== calques ===== */
-const LGRP=[["ski","Domaine skiable",["st","pi","sv"]],["act","Autres activités",["fd","rq","sk","ra","rf"]],["fdc","Fond de carte",["cn","re","so","vi","la","au","rn","ro","co","mi","pn"]]],LYN={pi:"Tout le domaine skiable"};
+const LGRP=[["ski","Domaine skiable",["st","pi","sv"]],["act","Autres activités",["fd","rq","sk","ra","rf"]],["fdc","Sur la carte",["cn","re","so","vi","la","au","rn","ro","co","mi","pn"]]],LYN={pi:"Tout le domaine skiable"};
 $("layl").innerHTML=LGRP.map(([g,t,ks])=>`<div class="lgrp" id="lg-${g}"><h4>${t}</h4>${g==="ski"?'<div id="vfslot"></div>':""}${ks.map(k=>{const[,n,c]=LAYS.find(l=>l[0]===k);return`<button class="sw" role="switch" data-l="${k}" aria-checked="false"><i style="background:${c}"></i><span>${LYN[k]||n}<small></small></span><b class="tog"></b></button>`}).join("")}</div>`).join("");$("vfslot").replaceWith($("vfbar"));
 function applyLays(){$("leman").style.display=lays.la?"":"none";if(typeof fillLeg==="function")fillLeg();
 let back=false;for(const[k]of LAYS){const L=$("L-"+k),on=LV(k);L.style.display=on?"":"none";if(!on&&L._all){cullKids(L,null)}else if(!on&&L.childNodes.length){L._off=[...L.childNodes];L.replaceChildren()}else if(on&&L._off){if(!L.childNodes.length){L.replaceChildren(...L._off);back=true}L._off=null}}
 if(back)[()=>rdU=-1,()=>fU=-1,()=>qU=-1,()=>kU=-1,()=>cnU=-1,()=>pU=-1,()=>svU=-1,()=>rfU=-1,()=>soU=-1].forEach(f=>{try{f()}catch(_){}});swState();
 store.set("savoie-lays",lays);if(tab==="map"&&!is3d)set();if(three)build3d()}
-function swState(){for(const[k]of LAYS){const ok=avail(k),z=LAZYOF[k],b=document.querySelector(`.sw[data-l=${k}]`);b.hidden=!!SEASON[k]&&SEASON[k]!==saison||k==="re"||!!IGNDUP[k]&&store.get("montain-fdc","plan")!=="photo"||!!PLAN&&(k==="fd"||k==="rq"||k==="sk");b.setAttribute("aria-checked",LV(k));b.disabled=!ok&&k!=="rq"&&k!=="sk";
+function swState(){for(const[k]of LAYS){const ok=avail(k),z=LAZYOF[k],b=document.querySelector(`.sw[data-l=${k}]`);b.hidden=!!SEASON[k]&&SEASON[k]!==saison||k==="re"||FDOFF.includes(k)||!!IGNDUP[k]&&store.get("montain-fdc","plan")!=="photo"||!!PLAN&&(k==="fd"||k==="rq"||k==="sk");b.setAttribute("aria-checked",LV(k));b.disabled=!ok&&k!=="rq"&&k!=="sk";
  b.querySelector("small").textContent=k==="pn"?"aussi dans le domaine skiable":ok?"":z&&lazyKo.has(z)?"pas chargé (hors ligne ?)":k==="rq"?(lazyOn.has("rq")||lazyOn.has("rqs")?"chargement…":"touche pour afficher"):k==="sk"?(lazyOn.has("sk")||lazyOn.has("sks")?"chargement…":"touche pour afficher"):k==="cn"?"visibles en zoomant":z?"chargement…":"bientôt disponible"}
  {const h=document.querySelector("#lg-ski h4");if(h)h.textContent=saison==="ete"?"Stations":"Domaine skiable"}document.querySelectorAll("#layl .lgrp").forEach(g=>g.hidden=![...g.querySelectorAll(".sw")].some(b=>!b.hidden)&&$("vfbar").hidden);const pn=document.querySelector(".sw[data-l=pn]");if(pn&&!$("vfbar").hidden)pn.hidden=true}
 $("layl").addEventListener("click",e=>{const b=e.target.closest(".sw");if(!b||b.disabled)return;const k=b.dataset.l;lays[k]=(k==="rq"||k==="sk")&&!avail(k)?1:lays[k]?0:1;applyLays();if(k==="rq"&&lays.rq)rqOn();if(k==="sk"&&lays.sk)skOn()});
@@ -953,7 +955,7 @@ function tapItem(g){if(g.classList.contains("st"))show(+g.dataset.i);else if(g.c
 
 /* ===== aller à un lieu (recherche, listes) ===== */
 function where(k,i){if(k==="rk"&&rSel)return rMid();if(k==="pt")return i;if(k==="pk"&&pSel){const d=DOMS[pSel.di],c=(pSel.t==="p"?d.pistes:d.remontees)[pSel.i].c;return c[Math.floor(c.length/2)]}return k==="s"?[S[i][2],S[i][1]]:k==="v"?[V[i][2],V[i][1]]:[mine[i].lo,mine[i].la]}
-function goTo(k,i,q){ /* q : venir d'un menu (pas d'ancienne fiche, zoom serré) */if(k==="s"){if(!vis(S[i]))resetFilters();if(!lays.st){lays.st=1;applyLays()}}if(k==="v"&&!lays.vi){lays.vi=1;applyLays()}if(k==="m"&&!lays.mi){lays.mi=1;applyLays()}
+function goTo(k,i,q){ /* q : venir d'un menu (pas d'ancienne fiche, zoom serré) */if(k==="s"){if(!vis(S[i]))resetFilters();if(!lays.st){lays.st=1;applyLays()}}if(k==="m"&&!lays.mi){lays.mi=1;applyLays()}
 setTab("map");if(!q)(k==="s"?show:k==="v"?showV:showM)(i);const[lo,la]=where(k,i),[x,y]=P(lo,la);
 requestAnimationFrame(()=>{flyTo(around(x,y,q?85:rect().w*(k==="v"?.5:.36)));if(three&&is3d)focus3d(x,y)})}
 
@@ -1166,7 +1168,7 @@ let zoneNext=false;
 let Z2=null;
 async function zone2d(id){if(PLAN||!id)return;if(lazyGo){Z2=null;$("bAll").hidden=true;return}const me=Z2={id,bbox:null};$("bAll").hidden=false;const z=await needZone(id);if(Z2!==me)return;if(!z){Z2=null;$("bAll").hidden=true;startLazy();return}
  const g=z.grid;Z2.bbox=[g.lon0,g.lat1,g.lon1,g.lat0];domsIn(Z2.bbox);
- if(!lazyGo){need("sommets");need("routes");if(saison==="hiver"){need("fond");if(lays.rq)rqOn();if(lays.sk)skOn()}await prepHD(z.hd);if(z.hd.ok&&!lazyGo&&Z2===me){z.hd.zone=1;HDS=[z.hd];hdOK=true;await draw2dHD();applyLays()}}
+ if(!lazyGo){if(lays.so)need("sommets");if(lays.co||lays.au||lays.rn||lays.ro)need("routes");if(saison==="hiver"){need("fond");if(lays.rq)rqOn();if(lays.sk)skOn()}await prepHD(z.hd);if(z.hd.ok&&!lazyGo&&Z2===me){z.hd.zone=1;HDS=[z.hd];hdOK=true;await draw2dHD();applyLays()}}
  set()}
 function leaveZ2(){if(!Z2)return;Z2=null;$("bAll").hidden=true;startLazy();const cx=vb.x+vb.w/2,cy=vb.y+vb.h/2,w=Math.min(1000,vb.w*3);flyTo({x:cx-w/2,y:cy-w*vb.h/vb.w/2,w,h:w*vb.h/vb.w})}
 async function go3d(on,zid){is3d=on;$("b3d").setAttribute("aria-pressed",on);$("b3t").textContent=on?"2D":"3D";$("b3d").setAttribute("aria-label",on?"Revenir à la carte 2D":"Passer en vue 3D");$("box").classList.toggle("is3d",on);if(adding)setAdding(true);
@@ -2835,7 +2837,7 @@ document.body.dataset.saison=saison;document.querySelectorAll(".season:not(.fdcs
 if(PLAN&&PLAN.lite)needDom(PLAN.id).catch(e=>toast(e.message));draw2dRelief();drawPistes();drawPisteNames();drawRefuges();drawSommets();drawPoi();applyVF(false);fillLeg();fillVa();applyLays();filt();drawMine();
 new ResizeObserver(()=>fitAspect()).observe(svg);
 /* puis, une fois la carte affichée : relief, sommets, routes, (sentiers en été), relief détaillé */
-let lazyGo=false;function startLazy(){if(lazyGo)return;lazyGo=true;requestAnimationFrame(()=>setTimeout(async()=>{for(const k of["relief","sommets","routes",...(saison==="ete"&&!PLAN?["rando"]:[]),...(saison==="hiver"&&!PLAN?["fond"]:[]),...(saison==="hiver"&&!PLAN&&lays.rq?["rqs","rq"]:[]),...(saison==="hiver"&&!PLAN&&lays.sk?["sks","sk"]:[]),"hd"])await need(k)},60))}
+let lazyGo=false;function startLazy(){if(lazyGo)return;lazyGo=true;requestAnimationFrame(()=>setTimeout(async()=>{for(const k of["relief",...(lays.so?["sommets"]:[]),...(lays.co||lays.au||lays.rn||lays.ro?["routes"]:[]),...(saison==="ete"&&!PLAN?["rando"]:[]),...(saison==="hiver"&&!PLAN?["fond"]:[]),...(saison==="hiver"&&!PLAN&&lays.rq?["rqs","rq"]:[]),...(saison==="hiver"&&!PLAN&&lays.sk?["sks","sk"]:[]),"hd"])await need(k)},60))}
 if(PLAN)startLazy();
 vb=home();fitAspect();vb=home();set();setTab(desk()?"map":"map");
 function startHelp(){if(!store.get("savoie-aide-vue",0)&&$("home").hidden&&$("help").hidden)setTimeout(()=>{if(tab!=="map"||!$("home").hidden)return;hs=0;$("help").hidden=false;helpStep()},500)}

@@ -367,3 +367,7 @@
 - `geoFetch(raw,loc,done)` (attente 280 ms, requête précédente annulée, cache `GEO.c` en mémoire), seulement les lieux dont le nom contient les mots tapés (sinon 4 premiers), doublons commune / lieu-dit retirés, communes d'abord. Rien sans réseau ni en mode plan (`geoCan`).
 - Barre de la carte : nos résultats d'abord, puis « Villes, villages et lieux-dits (IGN) » (`sugDraw`, `k:"g"`). Explorer (alpin) : section sous les stations (`#xgeo`, `EXG`, boutons `.xgp`). Toucher = `goPlace(o)` : carte complète (quitte la zone `Z2`), zoom sur le lieu, repère rose avec le nom (`#L-gq`, `drawGeoPin`, effacé par ×).
 - sw.js ne garde plus que les tuiles (`/wmts`) dans `montain-ign`, pas les réponses de recherche. Cache `montain-map-v1.2d`.
+
+## Calques du fond de carte masqués (16 déc. 2026)
+- Fi : « cache ces filtres et désélectionne-les par défaut pour le moment, pour alléger la carte et fluidifier ». `FDOFF` = courbes, sommets, villes, lacs, autoroutes, nationales, départementales, cols : forcés à 0 à chaque ouverture (même si `savoie-lays` les avait allumés) et interrupteurs cachés. Le groupe s'appelle « Sur la carte » (reste : Mes points ; Noms des pistes quand la puce Noms n'est pas là). Relief gardé allumé mais caché (secours sous l'IGN sans réseau).
+- `sommets-savoie.js` et `routes-osm.js` ne sont plus chargés tant que ces calques sont éteints (startLazy, zone2d). Choisir une ville dans la recherche n'allume plus le calque Villes. Pour les remettre : retirer la clé de `FDOFF`. Cache `montain-map-v1.2e`.
