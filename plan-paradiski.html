@@ -2383,7 +2383,7 @@ const saveMine=()=>store.set("savoie-points",mine);
 const LAYS=[["st","Stations","var(--m)"],["pi","Pistes","#2e9e44"],["pn","Noms des pistes","#1f6fd1"],["fd","Ski de fond","#0e7490"],["rq","Raquettes","#7b3fb5"],["sk","Ski de rando","#c2255c"],["ra","Sentiers de randonnée","#c2255c"],["rf","Refuges","#8a3b12"],["so","Sommets","#7a5c3e"],["vi","Villes","var(--ink)"],["au","Autoroutes","var(--road)"],["rn","Routes nationales","var(--sec)"],["ro","Départementales","var(--dep2)"],["co","Cols","#3b5b7a"],["la","Lacs","var(--lake)"],["sv","Services (restos, WC, secours…)","#c2410c"],["mi","Mes points","var(--mine)"],["re","Relief","#9a8a74"],["cn","Courbes de niveau (50 m)","#8a6a4a"]];
 let lays=Object.assign({cn:1,sk:0,rq:0,fd:1,sv:1,rn:1,co:1,ra:1,rf:1,pn:1,so:1,st:1,pi:1,vi:1,au:1,ro:1,la:1,mi:1,re:1},store.get("savoie-lays",{}));
 let saison=store.get("savoie-saison","hiver")==="ete"?"ete":"hiver";const SEASON={pi:"hiver",pn:"hiver",fd:"hiver",rq:"hiver",sk:"hiver",ra:"ete",rf:"ete"};
-const LV=k=>!!lays[k]&&avail(k)&&(!SEASON[k]||SEASON[k]===saison);
+const IGNDUP={au:1,rn:1,ro:1,la:1,cn:1},LV=k=>!!lays[k]&&avail(k)&&(!SEASON[k]||SEASON[k]===saison)&&!(IGNDUP[k]&&document.body.classList.contains("ign-plan"));
 const DOMS_POI=()=>!!(window.DOMAINES||[]).length;
 /* ===== chargement progressif : la carte s'affiche tout de suite, les gros fichiers arrivent ensuite, un par un ===== */
 const DV="1.2"; /* à changer quand un fichier de données change : le navigateur reprend alors la nouvelle version */
@@ -2588,8 +2588,9 @@ let REL=null,FINE=[];
 lazyDone.relief=()=>{REL=decG(window.RELIEF);FINE=(window.RELIEF_FINE||[]).map(decG);if(!(three&&three.zone))PLAN3=mkPlan3();draw2dRelief();applyLays();set()};
 function sampleG(g,lo,la){const fx=(lo-g.lon0)/(g.lon1-g.lon0)*(g.nx-1),fy=(g.lat0-la)/(g.lat0-g.lat1)*(g.ny-1);if(!(fx>=0&&fy>=0&&fx<=g.nx-1&&fy<=g.ny-1))return null;
 const x0=Math.min(g.nx-2,fx|0),y0=Math.min(g.ny-2,fy|0),dx=fx-x0,dy=fy-y0,a=g.a,i=y0*g.nx+x0;return a[i]*(1-dx)*(1-dy)+a[i+1]*dx*(1-dy)+a[i+g.nx]*(1-dx)*dy+a[i+g.nx+1]*dx*dy}
+let LIGHT3=false; /* 3D de toute la carte avec le fond IGN : relief ~200 m, sans le relief détaillé (plus léger pour le téléphone) */
 let ZONE=null; /* 3D d'une seule zone (zones/<id>.js) : {id,g,hd} */
-function elevAt(lo,la){if(ZONE){const v=sampleG(ZONE.g,lo,la);if(v!=null)return v}for(const f of FINE){const v=sampleG(f,lo,la);if(v!=null){const e=Math.min((lo-f.lon0)/(f.lon1-f.lon0)*(f.nx-1),(f.lat0-la)/(f.lat0-f.lat1)*(f.ny-1),(f.lon1-lo)/(f.lon1-f.lon0)*(f.nx-1),(la-f.lat1)/(f.lat0-f.lat1)*(f.ny-1)),w=Math.min(1,e/12);return w<1?v*w+((REL&&sampleG(REL,lo,la))||v)*(1-w):v}}const v=REL&&sampleG(REL,lo,la);return v||0}
+function elevAt(lo,la){if(ZONE){const v=sampleG(ZONE.g,lo,la);if(v!=null)return v}for(const f of(LIGHT3?[]:FINE)){const v=sampleG(f,lo,la);if(v!=null){const e=Math.min((lo-f.lon0)/(f.lon1-f.lon0)*(f.nx-1),(f.lat0-la)/(f.lat0-f.lat1)*(f.ny-1),(f.lon1-lo)/(f.lon1-f.lon0)*(f.nx-1),(la-f.lat1)/(f.lat0-f.lat1)*(f.ny-1)),w=Math.min(1,e/12);return w<1?v*w+((REL&&sampleG(REL,lo,la))||v)*(1-w):v}}const v=REL&&sampleG(REL,lo,la);return v||0}
 /* masque des 3 départements (1 dedans, 0 dehors, bord adouci) */
 function depMask(g,nx,ny,blur){const c=document.createElement("canvas");c.width=nx;c.height=ny;const x=c.getContext("2d"),[x0,y0]=P(g.lon0,g.lat0),[x1,y1]=P(g.lon1,g.lat1),sx=(nx-1)/(x1-x0),sy=(ny-1)/(y1-y0);
 if(blur)x.filter=`blur(${blur}px)`;x.setTransform(sx,0,0,sy,-x0*sx,-y0*sy);x.fillStyle="#fff";Object.values(DEPS).forEach(o=>x.fill(new Path2D(o.d)));
@@ -2672,7 +2673,7 @@ function ignUpd(u){const g=$("L-ign");if(!g)return;const L=IGN.on()?FDC:"";
 function ignPrune(){const need=IGN.need;if(!need)return;let all=true;need.forEach(k=>{const e=IGN.t.get(k);if(e&&!e._ok)all=false});
  IGN.t.forEach((e,k)=>{if(need.has(k))return;if(all||e.dataset.z==IGN.z||IGN.t.size>500){e.remove();IGN.t.delete(k)}})}
 onSet.push(u=>ignUpd(u));
-function setFdc(v){FDC=v;store.set("montain-fdc",v);document.querySelectorAll(".fdcs button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.fdc===v));set();if(three){ign3d();build3d()}}
+function setFdc(v){FDC=v;store.set("montain-fdc",v);document.querySelectorAll(".fdcs button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.fdc===v));set();if(three&&!three.zone&&!PLAN&&LIGHT3!==IGN.on()){kill3d();go3d(true);return}if(three){ign3d();build3d()}}
 /* 3D d'une zone : la carte IGN plaquée sur le relief (le relief colorié reste dessous pour les tuiles manquantes) */
 let I3={k:"",c:null,busy:0};
 function ignImg(u){return new Promise(ok=>{const i=new Image();i.crossOrigin="anonymous";i.onload=()=>ok(i);i.onerror=()=>ok(null);i.src=u})}
@@ -2691,16 +2692,40 @@ async function ignCanvas(L,T,S,base,prog,dz,shade){const dlon=T.lon1-T.lon0;let 
 async function ignWarm(L,T){const S=COARSE?2048:4096,zm=Math.max(10,Math.min(17,Math.floor(Math.log2(S*360/(256*(T.lon1-T.lon0)))))),q=[];let o=0;
  for(let z=11;z<=zm;z++)for(let y=Math.floor(latT(T.lat0,z));y<=Math.floor(latT(T.lat1,z));y++)for(let x=Math.floor(lonT(T.lon0,z));x<=Math.floor(lonT(T.lon1,z));x++)q.push(ignURL(L,z,x,y));
  await Promise.all(Array.from({length:6},async()=>{while(q.length){try{const r=await fetch(q.shift(),{mode:"cors"});if(r.ok)o+=(await r.blob()).size}catch(_){}}}));return o}
-async function ign3d(){if(!three||!ZONE||!PLAN3||!three.terr.length)return;const L=IGN.on()?FDC:"",m=three.terr[0],T=PLAN3.tex||PLAN3.grids[0];
- if(!m._hd)m._hd=m.material.map;const key=L+"|"+ZONE.id;
- if(!L){if(m._hd&&m.material.map!==m._hd){m.material.map=m._hd;m.material.needsUpdate=true;three.dirty=1}return}
+/* ombrage gris d'une grille (base et « multiply » de la texture IGN de la 3D de toute la carte) */
+let SHC=null;function shadeCv(g){if(SHC&&SHC.g===g)return SHC.c;const{nx,ny,a}=g,c=document.createElement("canvas");c.width=nx;c.height=ny;const x=c.getContext("2d"),im=x.createImageData(nx,ny),d=im.data,
+ mx=(g.lon1-g.lon0)/(nx-1)*111320*K,my=(g.lat0-g.lat1)/(ny-1)*111320,L=[-1,-1,1.6],ln=Math.hypot(...L);
+ for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const k=j*nx+i,gx=(a[j*nx+Math.min(nx-1,i+1)]-a[j*nx+Math.max(0,i-1)])/(2*mx)*1.5,gy=(a[Math.min(ny-1,j+1)*nx+i]-a[Math.max(0,j-1)*nx+i])/(2*my)*1.5,s=(-gx*L[0]-gy*L[1]+L[2])/(Math.hypot(gx,gy,1)*ln),v=Math.max(70,Math.min(255,s*290));d[4*k]=d[4*k+1]=v;d[4*k+2]=Math.min(255,v+6);d[4*k+3]=255}
+ x.putImageData(im,0,0);SHC={g,c};return c}
+async function ign3d(){if(!three||!three.terr.length||(ZONE?!PLAN3:!LIGHT3))return;const L=IGN.on()?FDC:"",m=three.terr[0],T=ZONE?(PLAN3.tex||PLAN3.grids[0]):REL,key=L+"|"+(ZONE?ZONE.id:"*");
+ if(!m._mat0)m._mat0=m.material;
+ if(!L){if(m.material!==m._mat0){m.material=m._mat0;three.dirty=1}ignPatchDrop();return}
  if(I3.k===key&&I3.c){apply(I3.c);return}if(I3.busy===key)return;I3.busy=key;const me=three;
- const S=Math.min(COARSE?2048:4096,three.rd.capabilities.maxTextureSize||2048),live=()=>me===three&&!me.dead&&ZONE&&ZONE.id===key.split("|")[1]&&(IGN.on()?FDC:"")===L,pr=cv=>{if(!live())return;if(!I3.p||I3.p.cv!==cv)I3.p={cv};if(I3.p.tx)I3.p.tx.needsUpdate=true;apply(I3.p)},
-  sh=m._hd&&m._hd.image,c1=await ignCanvas(L,T,S,sh,pr,2,sh);if(c1&&live())pr(c1);const c=live()?await ignCanvas(L,T,S,c1||sh,pr,0,sh)||c1:null;
+ const S=Math.min(COARSE?2048:4096,three.rd.capabilities.maxTextureSize||2048),live=()=>me===three&&!me.dead&&(ZONE?ZONE.id:"*")===key.split("|")[1]&&(IGN.on()?FDC:"")===L,pr=cv=>{if(!live())return;if(!I3.p||I3.p.cv!==cv)I3.p={cv};if(I3.p.tx)I3.p.tx.needsUpdate=true;apply(I3.p)},
+  sh=ZONE?m._mat0.map&&m._mat0.map.image:shadeCv(REL),c1=await ignCanvas(L,T,S,sh,pr,2,sh);if(c1&&live())pr(c1);const c=live()?await ignCanvas(L,T,S,c1||sh,pr,0,sh)||c1:null;
  if(I3.busy===key)I3.busy=0;if(!c||!live())return;
- if(I3.c&&I3.c.tx)I3.c.tx.dispose();const o2=I3.p&&I3.p.cv===c?I3.p:{cv:c};if(o2.tx)o2.tx.needsUpdate=true;I3={k:key,c:o2,busy:0};apply(o2);build3d();
- function apply(o){if(!o.tx){o.tx=new THREE.CanvasTexture(o.cv);o.tx.anisotropy=Math.min(8,three.rd.capabilities.getMaxAnisotropy())}const mm=three.terr[0];if(!mm._hd)mm._hd=mm.material.map;mm.material.map=o.tx;mm.material.needsUpdate=true;three.dirty=1}}
-
+ if(I3.c&&I3.c.tx&&I3.c!==I3.p)I3.c.tx.dispose();const o2=I3.p&&I3.p.cv===c?I3.p:{cv:c};if(o2.tx)o2.tx.needsUpdate=true;I3={k:key,c:o2,busy:0};apply(o2);build3d();if(!ZONE)ignPatchSoon();
+ function apply(o){if(!o.tx){o.tx=new THREE.CanvasTexture(o.cv);o.tx.anisotropy=Math.min(8,three.rd.capabilities.getMaxAnisotropy())}const mm=three.terr[0];if(!mm._mat0)mm._mat0=mm.material;if(!mm._ignMat)mm._ignMat=new THREE.MeshBasicMaterial({map:o.tx});else if(mm._ignMat.map!==o.tx){mm._ignMat.map=o.tx;mm._ignMat.needsUpdate=true}mm.material=mm._ignMat;three.dirty=1}}
+/* 3D de toute la carte : en s'approchant, un morceau détaillé (carte IGN nette) est posé sous la caméra */
+let IP={m:null,k:"",t:0,busy:0};
+function ignPatchDrop(){if(IP.m&&three){three.tg.remove(IP.m);IP.m.geometry.dispose();IP.m.material.map&&IP.m.material.map.dispose();IP.m.material.dispose();three.dirty=1}IP.m=null;IP.k=""}
+function ignPatchSoon(){clearTimeout(IP.t);IP.t=setTimeout(ignPatch,450)}
+async function ignPatch(){if(!three||ZONE||!LIGHT3||!IGN.on()||!REL||!I3.c)return;const me=three,L=FDC,t=me.ctl.target,cd=me.cam.position.distanceTo(t);
+ if(cd>260){ignPatchDrop();return}
+ const side=Math.max(12,Math.min(170,cd*3)),cx=t.x+500,cz=t.z+H/2,[lo0,la0]=UNP(cx-side/2,cz-side/2),[lo1,la1]=UNP(cx+side/2,cz+side/2),g=REL;
+ const i0=Math.max(0,Math.floor((lo0-g.lon0)/(g.lon1-g.lon0)*(g.nx-1))),i1=Math.min(g.nx-1,Math.ceil((lo1-g.lon0)/(g.lon1-g.lon0)*(g.nx-1))),j0=Math.max(0,Math.floor((g.lat0-la0)/(g.lat0-g.lat1)*(g.ny-1))),j1=Math.min(g.ny-1,Math.ceil((g.lat0-la1)/(g.lat0-g.lat1)*(g.ny-1)));
+ if(i1-i0<3||j1-j0<3)return;const key=[L,i0,i1,j0,j1].join(",");if(key===IP.k||IP.busy===key)return;
+ /* déjà couvert par un morceau aussi détaillé : rien à refaire */
+ if(IP.m&&IP.b&&i0>=IP.b[0]&&i1<=IP.b[1]&&j0>=IP.b[2]&&j1<=IP.b[3]&&IP.b[1]-IP.b[0]<=(i1-i0)*1.6&&IP.L===L)return;
+ IP.busy=key;const nx=i1-i0+1,ny=j1-j0+1,a=new Float32Array(nx*ny);for(let j=0;j<ny;j++)for(let i=0;i<nx;i++)a[j*nx+i]=g.a[(j0+j)*g.nx+i0+i];
+ const sg={nx,ny,a,lon0:g.lon0+(g.lon1-g.lon0)*i0/(g.nx-1),lon1:g.lon0+(g.lon1-g.lon0)*i1/(g.nx-1),lat0:g.lat0-(g.lat0-g.lat1)*j0/(g.ny-1),lat1:g.lat0-(g.lat0-g.lat1)*j1/(g.ny-1)};
+ const S=COARSE?2048:4096,base=document.createElement("canvas");base.width=base.height=512;const full=I3.c.cv,fw=full.width,bx=base.getContext("2d");
+ bx.drawImage(full,(sg.lon0-g.lon0)/(g.lon1-g.lon0)*fw,(g.lat0-sg.lat0)/(g.lat0-g.lat1)*fw,(sg.lon1-sg.lon0)/(g.lon1-g.lon0)*fw,(sg.lat0-sg.lat1)/(g.lat0-g.lat1)*fw,0,0,512,512);
+ let mesh=null;const live=()=>me===three&&!me.dead&&IP.busy===key&&IGN.on()&&FDC===L;
+ const show=cv=>{if(!live())return;if(!mesh){const tx=new THREE.CanvasTexture(cv);tx.anisotropy=Math.min(8,me.rd.capabilities.getMaxAnisotropy());
+  mesh=new THREE.Mesh(terrainGeo(sg,1,[],null,sg),new THREE.MeshBasicMaterial({map:tx,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-2}));mesh.renderOrder=1;
+  ignPatchDrop();IP.m=mesh;IP.k=key;IP.b=[i0,i1,j0,j1];IP.L=L;me.tg.add(mesh)}else mesh.material.map.needsUpdate=true;me.dirty=1};
+ const c=await ignCanvas(L,sg,S,base,show,0,null);if(c)show(c);if(IP.busy===key)IP.busy=0}
 /* ===== 2D / 3D ===== */
 const loadJs=src=>new Promise((ok,ko)=>{const s=document.createElement("script");s.src=src;s.onload=ok;s.onerror=ko;document.head.appendChild(s)});
 async function need3d(){const emb=document.getElementById("three-src");if(!window.THREE&&emb){const t=document.createElement("script");t.textContent=emb.textContent;document.head.appendChild(t)}if(!window.THREE)await loadJs("lib/three.min.js").catch(()=>loadJs("https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"));
@@ -2708,7 +2733,7 @@ if(!THREE.OrbitControls)await loadJs("lib/OrbitControls.js").catch(()=>loadJs("h
 /* zone 3D : le domaine d'une station, ou un carré autour d'elle (zones/<id>.js, fabriqué par outils/zones.py) */
 const slug=s=>String(s).normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"");
 function zoneOfSta(i){const d=(window.DOMAINES||[]).find(d=>d.stations.includes(S[i][0]));return d?d.id:slug(S[i][0])}
-function autoZone(){if(PLAN)return null;if(cur&&cur.k==="s")return zoneOfSta(cur.i);if(Z2&&Z2.id)return Z2.id;if(vb.w>160&&!COARSE)return null;const cx=vb.x+vb.w/2,cy=vb.y+vb.h/2;let b=null,bd=vb.w>160?1e9:40;S.forEach((s,i)=>{const[x,y]=P(s[2],s[1]),d=Math.hypot(x-cx,y-cy);if(d<bd){bd=d;b=i}});if(b!=null&&vb.w>160)toast("Vue 3D autour de "+S[b][0]+". Zoome sur une autre station pour la voir en 3D.",6000);return b==null?null:zoneOfSta(b)}
+function autoZone(){if(PLAN)return null;if(Z2&&Z2.id)return Z2.id;if(IGN.on())return null;if(cur&&cur.k==="s")return zoneOfSta(cur.i);if(vb.w>160&&!COARSE)return null;const cx=vb.x+vb.w/2,cy=vb.y+vb.h/2;let b=null,bd=vb.w>160?1e9:40;S.forEach((s,i)=>{const[x,y]=P(s[2],s[1]),d=Math.hypot(x-cx,y-cy);if(d<bd){bd=d;b=i}});if(b!=null&&vb.w>160)toast("Vue 3D autour de "+S[b][0]+". Zoome sur une autre station pour la voir en 3D.",6000);return b==null?null:zoneOfSta(b)}
 function needZone(id){const Z=()=>window.ZONES&&window.ZONES[id];return(Z()?Promise.resolve(Z()):loadJs(`zones/${id}.js?v=${DV}`).then(Z,()=>null)).then(z=>{if(!z||PLAN)return z;const g=z.grid;return domsIn([g.lon0,g.lat1,g.lon1,g.lat0]).then(()=>z)})}
 function kill3d(){if(!three)return;three.dead=1;try{three.ctl.dispose();three.rd.dispose();three.rd.forceContextLoss()}catch(_){}const o=$("gl"),n=o.cloneNode(false);o.replaceWith(n);three=null}
 let zoneNext=false;
@@ -2725,8 +2750,8 @@ let want=on?(PLAN?null:(zid!==undefined?zid:autoZone())):null;
 if(on&&three&&(three.zone||null)!==want)kill3d();
 if(on&&!three){$("load").hidden=false;await new Promise(r=>setTimeout(r,30));try{
  let z=null;if(want){[,z]=await Promise.all([need3d(),needZone(want)]);if(z)await prepHD(z.hd);else{if(navigator.onLine===false){$("load").hidden=true;toast("Pas de réseau : la 3D de cette station n'est pas gardée sur le téléphone. Avec du réseau, touche « Garder la carte 3D hors ligne » sur sa fiche.",9000);return go3d(false)}want=null}}
- if(z){const g=decG(z.grid),D=(window.DOMAINES||[]).find(d=>d.id===want),[x0,z0]=P(g.lon0,g.lat0),[x1,z1]=P(g.lon1,g.lat1);ZONE={id:want,g,hd:z.hd};PLAN3={grids:[g],x0,x1,z0,z1,bbox:D?D.bbox:FSI[want.replace(/^fond-/,"")]&&/^fond-/.test(want)?(FSI[want.slice(5)].cb||FSI[want.slice(5)].bb):/^raq-/.test(want)&&QSI[want.slice(4)]?(QSI[want.slice(4)].cb||QSI[want.slice(4)].bb):[g.lon0,g.lat1,g.lon1,g.lat0],tex:z.hd.ok?z.hd:null};need("sommets");if(saison==="hiver"){need("fond");if(lays.rq)rqOn();if(lays.sk)skOn()}}
- else{ZONE=null;startLazy();await Promise.all([need3d(),need("relief"),need("hd")]);await hdLoad();PLAN3=PLAN?mkPlan3():null}
+ if(z){LIGHT3=false;const g=decG(z.grid),D=(window.DOMAINES||[]).find(d=>d.id===want),[x0,z0]=P(g.lon0,g.lat0),[x1,z1]=P(g.lon1,g.lat1);ZONE={id:want,g,hd:z.hd};PLAN3={grids:[g],x0,x1,z0,z1,bbox:D?D.bbox:FSI[want.replace(/^fond-/,"")]&&/^fond-/.test(want)?(FSI[want.slice(5)].cb||FSI[want.slice(5)].bb):/^raq-/.test(want)&&QSI[want.slice(4)]?(QSI[want.slice(4)].cb||QSI[want.slice(4)].bb):[g.lon0,g.lat1,g.lon1,g.lat0],tex:z.hd.ok?z.hd:null};need("sommets");if(saison==="hiver"){need("fond");if(lays.rq)rqOn();if(lays.sk)skOn()}}
+ else{ZONE=null;startLazy();LIGHT3=IGN.on()&&!PLAN;if(LIGHT3)await Promise.all([need3d(),need("relief")]);else{await Promise.all([need3d(),need("relief"),need("hd")]);await hdLoad()}PLAN3=PLAN?mkPlan3():null}
  init3d();three.zone=want;ign3d();const T=three;T.rd.domElement.addEventListener("webglcontextlost",e=>{e.preventDefault();if(three===T&&!T.dead){toast("La 3D a manqué de mémoire sur ce téléphone. Retour à la carte 2D.",9000);kill3d();if(is3d)go3d(false)}})}catch(err){console.error(err);try{kill3d()}catch(_){}three=null;$("load").hidden=true;toast("La vue 3D n'a pas pu s'ouvrir sur ce téléphone ("+String(err&&err.message||err).slice(0,80)+"). Retour à la carte 2D.",9000);return go3d(false)}$("load").hidden=!!three}
 set();$("h3d").hidden=!on||store.get("savoie-aide-3d",0)>=3;if(on){$("h3t").textContent=COARSE?"Glisse un doigt pour te déplacer, deux doigts pour tourner et zoomer.":"Glisse pour te déplacer, clic droit pour tourner, molette pour zoomer.";if(!$("h3d").hidden)store.set("savoie-aide-3d",store.get("savoie-aide-3d",0)+1)}
 if(on&&three){three.resize();three.dirty=1;if(cur){const[lo,la]=where(cur.k,cur.i);focus3d(...P(lo,la))}else if(!three.zone)view2dTo3d()}}
@@ -2789,14 +2814,14 @@ const ctl=new THREE.OrbitControls(cam,cv);ctl.enableDamping=true;ctl.dampingFact
 ctl.mouseButtons={LEFT:THREE.MOUSE.PAN,MIDDLE:THREE.MOUSE.DOLLY,RIGHT:THREE.MOUSE.ROTATE};ctl.touches={ONE:THREE.TOUCH.PAN,TWO:THREE.TOUCH.DOLLY_ROTATE};ctl.keyPanSpeed=20;ctl.listenToKeyEvents&&ctl.listenToKeyEvents(window);
 cv.addEventListener("contextmenu",e=>e.preventDefault());
 ctl.addEventListener("start",()=>{if(!$("h3d").hidden)setTimeout(()=>$("h3d").hidden=true,2500)});
-ctl.addEventListener("end",()=>{const t=ctl.target,l=g.worldToLocal(t.clone()),y=yXY(l.x,l.z);if(Math.abs(t.y-y)>1){const d=y-t.y;t.y+=d;cam.position.y+=d;three.dirty=1}});
+ctl.addEventListener("end",()=>{if(LIGHT3)ignPatchSoon();const t=ctl.target,l=g.worldToLocal(t.clone()),y=yXY(l.x,l.z);if(Math.abs(t.y-y)>1){const d=y-t.y;t.y+=d;cam.position.y+=d;three.dirty=1}});
 sc.add(new THREE.HemisphereLight(0xf4f8ff,0x3a4a3a,.55));const sun=new THREE.DirectionalLight(0xfff1dc,1.05);sun.position.set(-420,520,-360);sc.add(sun);sc.add(new THREE.AmbientLight(0xffffff,.12));
 const g=new THREE.Group();g.position.set(-500,0,-H/2);sc.add(g);
 const tg=new THREE.Group();g.add(tg);const tmat=new THREE.MeshLambertMaterial({vertexColors:true});const terr=[];
 const texFor=f=>hdOK?HDS.slice(1).find(t=>t.lon0<=f.lon0+1e-6&&t.lon1>=f.lon1-1e-6&&t.lat0>=f.lat0-1e-6&&t.lat1<=f.lat1+1e-6)||HDS[0]:null;
 const mesh=(geo,t)=>{if(!t)return new THREE.Mesh(geo,tmat);return new THREE.Mesh(geo,new THREE.MeshBasicMaterial({map:hdTex(t)}))};
-const mkTerr=()=>{terr.forEach(m=>{tg.remove(m);m.geometry.dispose();if(m.material!==tmat){m.material.map&&m.material.map.dispose();m.material.dispose()}});terr.length=0;
- if(REL||PLAN3){if(PLAN3)PLAN3.grids.forEach(f=>{const t=PLAN3.tex||texFor(f);terr.push(mesh(terrainGeo(f,1,[],null,t),t))});else{const t0=hdOK?HDS[0]:null;terr.push(mesh(terrainGeo(REL,1,FINE,null,t0),t0));FINE.forEach(f=>{const t=texFor(f);terr.push(mesh(terrainGeo(f,1,[],REL,t),t))})}}terr.forEach(m=>tg.add(m));if(three&&three.terr===terr)setTimeout(ign3d,0)};mkTerr();
+const mkTerr=()=>{terr.forEach(m=>{tg.remove(m);m.geometry.dispose();[m.material,m._mat0].forEach(mt=>{if(mt&&mt!==tmat&&mt!==m._ignMat){mt.map&&mt.map.dispose();mt.dispose()}});if(m._ignMat)m._ignMat.dispose()});terr.length=0;
+ if(REL||PLAN3){if(PLAN3)PLAN3.grids.forEach(f=>{const t=PLAN3.tex||texFor(f);terr.push(mesh(terrainGeo(f,1,[],null,t),t))});else if(LIGHT3)terr.push(new THREE.Mesh(terrainGeo(REL,COARSE?2:1,[],null,REL),tmat));else{const t0=hdOK?HDS[0]:null;terr.push(mesh(terrainGeo(REL,1,FINE,null,t0),t0));FINE.forEach(f=>{const t=texFor(f);terr.push(mesh(terrainGeo(f,1,[],REL,t),t))})}}terr.forEach(m=>tg.add(m));if(three&&three.terr===terr)setTimeout(ign3d,0)};mkTerr();
 /* contours des départements */
 const bmat=new THREE.LineBasicMaterial({color:0x12324f,transparent:true,opacity:.85});
 Object.values(DEPS).forEach(o=>ring(o.d).forEach(r=>{const pts=[];for(let i=0;i<r.length;i++){const a=r[i],b=r[(i+1)%r.length],n=Math.max(1,Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/1.5));for(let k=0;k<n;k++){const x=a[0]+(b[0]-a[0])*k/n,z=a[1]+(b[1]-a[1])*k/n;pts.push(new THREE.Vector3(x,yXY(x,z)+.5,z))}}
@@ -2822,7 +2847,7 @@ if(!h){if(sheetOpen())closeSheet();return}const u=h.object.userData;u.k==="s"?sh
 new ResizeObserver(()=>{if(three&&three.rd===rd)three.resize()}).observe(cv);three.resize();build3dNow();const me=three;
 const wp=new THREE.Vector3();
 (function loop(now){if(me.dead)return;requestAnimationFrame(loop);
- if(tw.a){const k=Math.min(1,(now-tw.t0)/700),e=1-Math.pow(1-k,3);ctl.target.lerpVectors(tw.a,tw.b,e);cam.position.lerpVectors(tw.pa,tw.pb,e);if(k>=1)tw.a=null;three.dirty=1}
+ if(tw.a){const k=Math.min(1,(now-tw.t0)/700),e=1-Math.pow(1-k,3);ctl.target.lerpVectors(tw.a,tw.b,e);cam.position.lerpVectors(tw.pa,tw.pb,e);if(k>=1){tw.a=null;if(LIGHT3)ignPatchSoon()}three.dirty=1}
  const ch=ctl.update();if(!ch&&!three.dirty)return;three.dirty=0;
  /* garder la caméra au-dessus du relief */
  const l=g.worldToLocal(cam.position.clone()),cd=cam.position.distanceTo(ctl.target),gy=yXY(l.x,l.z)+Math.min(6,Math.max(.35,cd*.25));if(cam.position.y<gy)cam.position.y=gy;
@@ -2844,14 +2869,14 @@ function build3dNow(){if(!three)return;clearTimeout(b3T);b3T=0;const{dyn}=three;
 dyn.traverse(o=>{o.geometry&&o.geometry.dispose();if(o.material){o.material.map&&!o.material.map._keep&&o.material.map.dispose();o.material.dispose()}});while(dyn.children.length)dyn.remove(dyn.children[0]);three.pick=[];three.spr=[];
 three.tg.scale.y=lays.re?1:.04;ZS=EXA/UM*(lays.re?1:.04);
 const add=(s,y,x,z,ud,lod,alt)=>{if(PLAN3&&(x<PLAN3.x0||x>PLAN3.x1||z<PLAN3.z0||z>PLAN3.z1))return;s.position.set(x,y,z);Object.assign(s.userData,ud,{lod});dyn.add(s);three.pick.push(s);three.spr.push(s);if(alt){alt.position.copy(s.position);Object.assign(alt.userData,ud);s.userData.alt=alt;dyn.add(alt);three.pick.push(alt)}};
-if(lays.la&&!PLAN3)LK.forEach(l=>{const s=new THREE.Shape();l.forEach(([lo,la],i)=>{const[x,y]=P(lo,la);i?s.lineTo(x,y):s.moveTo(x,y)});const c=l.reduce((a,p)=>[a[0]+p[0]/l.length,a[1]+p[1]/l.length],[0,0]);
+if(LV("la")&&!PLAN3)LK.forEach(l=>{const s=new THREE.Shape();l.forEach(([lo,la],i)=>{const[x,y]=P(lo,la);i?s.lineTo(x,y):s.moveTo(x,y)});const c=l.reduce((a,p)=>[a[0]+p[0]/l.length,a[1]+p[1]/l.length],[0,0]);
  const m=new THREE.Mesh(new THREE.ShapeGeometry(s),flatMat(0x5f9fd3));m.rotation.x=Math.PI/2;m.position.y=yAt(...c)+.4;dyn.add(m)});
 const road=(arr,col,w)=>{const mt=flatMat(col);arr.forEach(([,c])=>{const r=ribbon(drapePts(c,1.2),w,.45,mt);r&&dyn.add(r)})};
 if(PLAN3){}else if(RT){const fl=k=>RT[k].flatMap(r=>r.c.map(c=>[0,c]));
- if(lays.ro){const o=[];fl("ro").forEach(([,c])=>{const d=drapePts(c,1);for(let k=0;k<d.length-1;k++)o.push(d[k][0],d[k][1]+.25,d[k][2],d[k+1][0],d[k+1][1]+.25,d[k+1][2])});const gm=new THREE.BufferGeometry();gm.setAttribute("position",new THREE.Float32BufferAttribute(o,3));dyn.add(new THREE.LineSegments(gm,new THREE.LineBasicMaterial({color:0x9c8452})))}
- if(lays.rn)road(fl("rn"),0xd9a400,.8);if(lays.au)road(fl("au"),0xe8590c,1.4);
+ if(LV("ro")){const o=[];fl("ro").forEach(([,c])=>{const d=drapePts(c,1);for(let k=0;k<d.length-1;k++)o.push(d[k][0],d[k][1]+.25,d[k][2],d[k+1][0],d[k+1][1]+.25,d[k+1][2])});const gm=new THREE.BufferGeometry();gm.setAttribute("position",new THREE.Float32BufferAttribute(o,3));dyn.add(new THREE.LineSegments(gm,new THREE.LineBasicMaterial({color:0x9c8452})))}
+ if(LV("rn"))road(fl("rn"),0xd9a400,.8);if(LV("au"))road(fl("au"),0xe8590c,1.4);
  if(lays.co)RT.cols.forEach(([n,e],i)=>{const[,,lo,la]=RT.cols[i],[x,z]=P(lo,la);if(out3(x,z))return;const s=mkSprite({dot:"#3b5b7a",r:8,text:n+(e?` ${e.toLocaleString("fr-FR")} m`:""),size:20,ink:"#23384d"});add(s,yAt(lo,la)+.8,x,z,{fn:()=>tapHandlers.co({dataset:{i}})},260)})}
-else{if(lays.ro)road(RO,0xd9a400,.9);if(lays.au)road(AU,0xe8590c,1.5)}
+else{if(LV("ro"))road(RO,0xd9a400,.9);if(LV("au"))road(AU,0xe8590c,1.5)}
 hooks3d.forEach(f=>f(dyn,add));
 if(lays.vi)V.forEach(([n,la,lo,p],i)=>{const[x,z]=P(lo,la);if(out3(x,z))return;const big=p>100000,s=mkSprite({square:"#10202f",text:n,size:big?26:22,bold:big}),a=mkSprite({square:"#10202f",mk:24});a.userData.px=[12,12];a.center.set(.5,.5);
  add(s,yAt(lo,la)+.8,x,z,{k:"v",i,pr:1},big?5000:p>25000?520:240,a)});
