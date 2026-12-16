@@ -3613,7 +3613,11 @@ addEventListener("appinstalled",()=>{instEv=null;$("inst").hidden=true;toast("Mo
 async function instGo(){if(instEv){instEv.prompt();try{await instEv.userChoice}catch(_){}instEv=null;instUI();return}
  $("instT").innerHTML="Dans Safari : touche <b>Partager</b> (carré avec une flèche ↑), puis <b>« Sur l'écran d'accueil »</b>, puis <b>Ajouter</b>.";$("instB").hidden=true}
 instUI();
-if("serviceWorker"in navigator&&location.protocol==="https:")try{navigator.serviceWorker.register("sw.js").catch(()=>{})}catch(_){}
+/* mise à jour de l'appli : la nouvelle version se charge toute seule (au lancement, ou au retour sur l'appli) */
+if("serviceWorker"in navigator&&location.protocol==="https:")try{const sw=navigator.serviceWorker,had=!!sw.controller,t0=Date.now();let done=0;
+ sw.register("sw.js").then(r=>{document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")r.update().catch(()=>{})})}).catch(()=>{});
+ sw.addEventListener("controllerchange",()=>{if(!had||done)return;done=1;const home=!$("home").hidden;if(Date.now()-t0<25e3||home&&!is3d){toast("Nouvelle version de Montain.map : chargement…",3000);setTimeout(()=>location.reload(),700)}else toast("Nouvelle version de Montain.map prête : elle s'ouvrira au prochain retour à l'accueil.",7000);
+  document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&!is3d&&!$("home").hidden)location.reload()})})}catch(_){}
 document.body.dataset.saison=saison;document.querySelectorAll(".season:not(.fdcs) button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.s===saison));
 if(PLAN&&PLAN.lite)needDom(PLAN.id).catch(e=>toast(e.message));draw2dRelief();drawPistes();drawPisteNames();drawRefuges();drawSommets();drawPoi();applyVF(false);fillLeg();fillVa();applyLays();filt();drawMine();
 new ResizeObserver(()=>fitAspect()).observe(svg);
