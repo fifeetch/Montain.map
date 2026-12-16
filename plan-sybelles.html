@@ -1552,7 +1552,7 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
 const pth=a=>"M"+a.map(c=>P(c[0],c[1]).map(n=>n.toFixed(2)).join(",")).join("L"); /* 0,01 unité ≈ 2 m : net même au zoom le plus fort */
 const norm=s=>String(s).normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/[-'’.]/g," ").replace(/\bst\b/g,"saint").replace(/\s+/g," ").trim();
-const APPV="1.2g";
+const APPV="1.2h";
 const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const desk=()=>matchMedia("(min-width:900px)").matches;
 const calm=matchMedia("(prefers-reduced-motion:reduce)").matches;
@@ -1879,13 +1879,14 @@ function setFdc(v){FDC=v;store.set("montain-fdc",v);document.querySelectorAll(".
 /* 3D d'une zone : la carte IGN plaquée sur le relief (le relief colorié reste dessous pour les tuiles manquantes) */
 let I3={k:"",c:null,busy:0};
 function ignImg(u){return new Promise(ok=>{const i=new Image();i.crossOrigin="anonymous";i.onload=()=>ok(i);i.onerror=()=>ok(null);i.src=u})}
-async function ignCanvas(L,T,S,base,prog,dz,shade){const dlon=T.lon1-T.lon0;let z=Math.min(17,Math.floor(Math.log2(S*360/(256*dlon))))-(dz||0);z=Math.max(10,z);
+const ignZ=(T,S,dz)=>Math.max(10,Math.min(17,Math.floor(Math.log2(S*360/(256*(T.lon1-T.lon0)))))-(dz||0));
+async function ignCanvas(L,T,S,base,prog,dz,shade,every){const dlon=T.lon1-T.lon0,z=ignZ(T,S,dz);
  const c=document.createElement("canvas");c.width=c.height=S;const x=c.getContext("2d");if(base)x.drawImage(base,0,0,S,S);else{x.fillStyle="#e8ebe6";x.fillRect(0,0,S,S)}
  const X0=Math.floor(lonT(T.lon0,z)),X1=Math.floor(lonT(T.lon1,z)),Y0=Math.floor(latT(T.lat0,z)),Y1=Math.floor(latT(T.lat1,z)),q=[];
  for(let ty=Y0;ty<=Y1;ty++)for(let tx=X0;tx<=X1;tx++)q.push([tx,ty]);let ok=0;
  let lastP=performance.now();q.sort((p,r)=>Math.hypot(p[0]-(X0+X1)/2,p[1]-(Y0+Y1)/2)-Math.hypot(r[0]-(X0+X1)/2,r[1]-(Y0+Y1)/2));
  const px=lo=>(lo-T.lon0)/dlon*S,py=la=>(T.lat0-la)/(T.lat0-T.lat1)*S;
- await Promise.all(Array.from({length:8},async()=>{while(q.length){const[tx,ty]=q.shift(),im=await ignImg(ignURL(L,z,tx,ty));if(!im)continue;ok++;if(prog&&performance.now()-lastP>700){lastP=performance.now();prog(c)}
+ await Promise.all(Array.from({length:8},async()=>{while(q.length){const[tx,ty]=q.shift(),im=await ignImg(ignURL(L,z,tx,ty));if(!im)continue;ok++;if(prog&&performance.now()-lastP>(every||700)){lastP=performance.now();prog(c)}
   /* chaque tuile Mercator découpée en bandes : placement exact en latitude */
   const a=px(tLon(tx,z)),b=px(tLon(tx+1,z));for(let s=0;s<8;s++){const la0=tLat(ty+s/8,z),la1=tLat(ty+(s+1)/8,z);x.drawImage(im,0,s*32,256,32,a,py(la0),b-a+.5,py(la1)-py(la0)+.5)}}}));
  if(ok&&shade){x.globalCompositeOperation="multiply";x.globalAlpha=L==="plan"?.5:.3;x.drawImage(shade,0,0,S,S);x.globalCompositeOperation="source-over";x.globalAlpha=1}
@@ -1904,7 +1905,7 @@ async function ign3d(){if(!three||!three.terr.length||(ZONE?!PLAN3:!LIGHT3))retu
  if(!L){if(m.material!==m._mat0){m.material=m._mat0;three.dirty=1}ignPatchDrop();return}
  if(I3.k===key&&I3.c){apply(I3.c);return}if(I3.busy===key)return;I3.busy=key;const me=three;
  const S=Math.min(COARSE?2048:4096,three.rd.capabilities.maxTextureSize||2048),live=()=>me===three&&!me.dead&&(ZONE?ZONE.id:"*")===key.split("|")[1]&&(IGN.on()?FDC:"")===L,pr=cv=>{if(!live())return;if(!I3.p||I3.p.cv!==cv)I3.p={cv};if(I3.p.tx)I3.p.tx.needsUpdate=true;apply(I3.p)},
-  sh=ZONE?m._mat0.map&&m._mat0.map.image:shadeCv(REL),c1=await ignCanvas(L,T,S,sh,pr,2,sh);if(c1&&live())pr(c1);const c=live()?await ignCanvas(L,T,S,c1||sh,pr,0,sh)||c1:null;
+  sh=ZONE?m._mat0.map&&m._mat0.map.image:shadeCv(REL),two=ignZ(T,S,2)<ignZ(T,S,0),c1=await ignCanvas(L,T,S,sh,pr,two?2:0,sh,two?900:COARSE?2500:1500);if(c1&&live()&&two)pr(c1);const c=two&&live()?await ignCanvas(L,T,S,c1||sh,pr,0,sh,COARSE?3000:1500)||c1:c1;   /* toute la carte : les deux passes tombaient au même zoom (10), une seule suffit */
  if(I3.busy===key)I3.busy=0;if(!c||!live())return;
  if(I3.c&&I3.c.tx&&I3.c!==I3.p)I3.c.tx.dispose();const o2=I3.p&&I3.p.cv===c?I3.p:{cv:c};if(o2.tx)o2.tx.needsUpdate=true;I3={k:key,c:o2,busy:0};apply(o2);build3d();if(!ZONE)ignPatchSoon();
  function apply(o){if(!o.tx){o.tx=new THREE.CanvasTexture(o.cv);o.tx.anisotropy=Math.min(8,three.rd.capabilities.getMaxAnisotropy())}const mm=three.terr[0];if(!mm._mat0)mm._mat0=mm.material;if(!mm._ignMat)mm._ignMat=new THREE.MeshBasicMaterial({map:o.tx});else if(mm._ignMat.map!==o.tx){mm._ignMat.map=o.tx;mm._ignMat.needsUpdate=true}mm.material=mm._ignMat;three.dirty=1}}
@@ -1927,7 +1928,7 @@ async function ignPatch(){if(!three||ZONE||!LIGHT3||!IGN.on()||!REL||!I3.c)retur
  const show=cv=>{if(!live())return;if(!mesh){const tx=new THREE.CanvasTexture(cv);tx.anisotropy=Math.min(8,me.rd.capabilities.getMaxAnisotropy());
   mesh=new THREE.Mesh(terrainGeo(sg,1,[],null,sg),new THREE.MeshBasicMaterial({map:tx,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-2}));mesh.renderOrder=1;
   ignPatchDrop();IP.m=mesh;IP.k=key;IP.b=[i0,i1,j0,j1];IP.L=L;me.tg.add(mesh)}else mesh.material.map.needsUpdate=true;me.dirty=1};
- const c=await ignCanvas(L,sg,S,base,show,0,null);if(c)show(c);if(IP.busy===key)IP.busy=0}
+ const c=await ignCanvas(L,sg,S,base,show,0,null,COARSE?2500:1200);if(c)show(c);if(IP.busy===key)IP.busy=0}
 /* ===== 2D / 3D ===== */
 const loadJs=src=>new Promise((ok,ko)=>{const s=document.createElement("script");s.src=src;s.onload=ok;s.onerror=ko;document.head.appendChild(s)});
 async function need3d(){const emb=document.getElementById("three-src");if(!window.THREE&&emb){const t=document.createElement("script");t.textContent=emb.textContent;document.head.appendChild(t)}if(!window.THREE)await loadJs("lib/three.min.js").catch(()=>loadJs("https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"));
@@ -1943,7 +1944,7 @@ let zoneNext=false;
 let Z2=null;
 async function zone2d(id){if(PLAN||!id)return;if(lazyGo){Z2=null;$("bAll").hidden=true;return}const me=Z2={id,bbox:null};$("bAll").hidden=false;const z=await needZone(id);if(Z2!==me)return;if(!z){Z2=null;$("bAll").hidden=true;startLazy();return}
  const g=z.grid;Z2.bbox=[g.lon0,g.lat1,g.lon1,g.lat0];domsIn(Z2.bbox);
- if(!lazyGo){if(lays.so)need("sommets");if(lays.co||lays.au||lays.rn||lays.ro)need("routes");if(saison==="hiver"){need("fond");if(lays.rq)rqOn();if(lays.sk)skOn()}await prepHD(z.hd);if(z.hd.ok&&!lazyGo&&Z2===me){z.hd.zone=1;HDS=[z.hd];hdOK=true;await draw2dHD();applyLays()}}
+ if(!lazyGo){if(lays.so)need("sommets");if(lays.co||lays.au||lays.rn||lays.ro)need("routes");if(saison==="hiver"){need("fond");if(lays.rq)rqOn();if(lays.sk)skOn()}if(navigator.onLine)return set();await prepHD(z.hd);if(z.hd.ok&&!lazyGo&&Z2===me){z.hd.zone=1;HDS=[z.hd];hdOK=true;await draw2dHD();applyLays()}}
  set()}
 function leaveZ2(){if(!Z2)return;Z2=null;$("bAll").hidden=true;startLazy();const cx=vb.x+vb.w/2,cy=vb.y+vb.h/2,w=Math.min(1000,vb.w*3);flyTo({x:cx-w/2,y:cy-w*vb.h/vb.w/2,w,h:w*vb.h/vb.w})}
 async function go3d(on,zid){is3d=on;$("b3d").setAttribute("aria-pressed",on);$("b3t").textContent=on?"2D":"3D";$("b3d").setAttribute("aria-label",on?"Revenir à la carte 2D":"Passer en vue 3D");$("box").classList.toggle("is3d",on);if(adding)setAdding(true);
@@ -3614,7 +3615,10 @@ document.body.dataset.saison=saison;document.querySelectorAll(".season:not(.fdcs
 if(PLAN&&PLAN.lite)needDom(PLAN.id).catch(e=>toast(e.message));draw2dRelief();drawPistes();drawPisteNames();drawRefuges();drawSommets();drawPoi();applyVF(false);fillLeg();fillVa();applyLays();filt();drawMine();
 new ResizeObserver(()=>fitAspect()).observe(svg);
 /* puis, une fois la carte affichée : relief, sommets, routes, (sentiers en été), relief détaillé */
-let lazyGo=false;function startLazy(){if(lazyGo)return;lazyGo=true;requestAnimationFrame(()=>setTimeout(async()=>{for(const k of["relief",...(lays.so?["sommets"]:[]),...(lays.co||lays.au||lays.rn||lays.ro?["routes"]:[]),...(saison==="ete"&&!PLAN?["rando"]:[]),...(saison==="hiver"&&!PLAN?["fond"]:[]),...(saison==="hiver"&&!PLAN&&lays.rq?["rqs","rq"]:[]),...(saison==="hiver"&&!PLAN&&lays.sk?["sks","sk"]:[]),"hd"])await need(k)},60))}
+let lazyGo=false;function startLazy(){if(lazyGo)return;lazyGo=true;requestAnimationFrame(()=>setTimeout(async()=>{for(const k of[...(PLAN?["relief"]:[]),...(lays.so?["sommets"]:[]),...(lays.co||lays.au||lays.rn||lays.ro?["routes"]:[]),...(saison==="ete"&&!PLAN?["rando"]:[]),...(saison==="hiver"&&!PLAN?["fond"]:[]),...(saison==="hiver"&&!PLAN&&lays.rq?["rqs","rq"]:[]),...(saison==="hiver"&&!PLAN&&lays.sk?["sks","sk"]:[])])await need(k);
+ /* Fi (16 déc.) : sous le fond IGN, le relief (1,9 Mo) et le relief détaillé (3,2 Mo) sont invisibles et prenaient la connexion aux images IGN (carte floue). Relief chargé plus tard (altitudes, 3D) ; relief détaillé seulement en mode plan ou sans réseau (secours). */
+ if(PLAN||!navigator.onLine){if(!PLAN)await need("relief");await need("hd")}else{await new Promise(o=>setTimeout(o,5000));await need("relief")}},60))}
+addEventListener("offline",()=>{if(lazyGo&&!PLAN){need("relief").then(()=>need("hd"))}});
 if(PLAN)startLazy();
 vb=home();fitAspect();vb=home();set();setTab(desk()?"map":"map");
 function startHelp(){if(!store.get("savoie-aide-vue",0)&&$("home").hidden&&$("help").hidden)setTimeout(()=>{if(tab!=="map"||!$("home").hidden)return;hs=0;$("help").hidden=false;helpStep()},500)}
