@@ -1552,7 +1552,7 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
 const pth=a=>"M"+a.map(c=>P(c[0],c[1]).map(n=>n.toFixed(2)).join(",")).join("L"); /* 0,01 unité ≈ 2 m : net même au zoom le plus fort */
 const norm=s=>String(s).normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/[-'’.]/g," ").replace(/\bst\b/g,"saint").replace(/\s+/g," ").trim();
-const APPV="1.2h";
+const APPV="1.2i";
 const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const desk=()=>matchMedia("(min-width:900px)").matches;
 const calm=matchMedia("(prefers-reduced-motion:reduce)").matches;
@@ -1916,8 +1916,10 @@ function ignPatchSoon(){clearTimeout(IP.t);IP.t=setTimeout(ignPatch,450)}
 async function ignPatch(){if(!three||ZONE||!LIGHT3||!IGN.on()||!REL||!I3.c)return;const me=three,L=FDC,t=me.ctl.target,cd=me.cam.position.distanceTo(t);
  if(cd>260){ignPatchDrop();return}
  const side=Math.max(12,Math.min(170,cd*3)),cx=t.x+500,cz=t.z+H/2,[lo0,la0]=UNP(cx-side/2,cz-side/2),[lo1,la1]=UNP(cx+side/2,cz+side/2),g=REL;
- const i0=Math.max(0,Math.floor((lo0-g.lon0)/(g.lon1-g.lon0)*(g.nx-1))),i1=Math.min(g.nx-1,Math.ceil((lo1-g.lon0)/(g.lon1-g.lon0)*(g.nx-1))),j0=Math.max(0,Math.floor((g.lat0-la0)/(g.lat0-g.lat1)*(g.ny-1))),j1=Math.min(g.ny-1,Math.ceil((g.lat0-la1)/(g.lat0-g.lat1)*(g.ny-1)));
- if(i1-i0<3||j1-j0<3)return;const key=[L,i0,i1,j0,j1].join(",");if(key===IP.k||IP.busy===key)return;
+ let i0=Math.max(0,Math.floor((lo0-g.lon0)/(g.lon1-g.lon0)*(g.nx-1))),i1=Math.min(g.nx-1,Math.ceil((lo1-g.lon0)/(g.lon1-g.lon0)*(g.nx-1))),j0=Math.max(0,Math.floor((g.lat0-la0)/(g.lat0-g.lat1)*(g.ny-1))),j1=Math.min(g.ny-1,Math.ceil((g.lat0-la1)/(g.lat0-g.lat1)*(g.ny-1)));
+ /* mêmes points que le relief de base (1 sur 2 sur téléphone) : sinon les deux surfaces se croisent et se mélangent par plaques */
+ const st=COARSE?2:1,al=(v,up)=>up?Math.min(g.nx-1,Math.ceil(v/st)*st):Math.floor(v/st)*st;i0=al(i0);j0=al(j0);i1=Math.min(i0+Math.ceil((i1-i0)/st)*st,Math.floor((g.nx-1)/st)*st);j1=Math.min(j0+Math.ceil((j1-j0)/st)*st,Math.floor((g.ny-1)/st)*st);
+ if(i1-i0<3*st||j1-j0<3*st)return;const key=[L,i0,i1,j0,j1].join(",");if(key===IP.k||IP.busy===key)return;
  /* déjà couvert par un morceau aussi détaillé : rien à refaire */
  if(IP.m&&IP.b&&i0>=IP.b[0]&&i1<=IP.b[1]&&j0>=IP.b[2]&&j1<=IP.b[3]&&IP.b[1]-IP.b[0]<=(i1-i0)*1.6&&IP.L===L)return;
  IP.busy=key;const nx=i1-i0+1,ny=j1-j0+1,a=new Float32Array(nx*ny);for(let j=0;j<ny;j++)for(let i=0;i<nx;i++)a[j*nx+i]=g.a[(j0+j)*g.nx+i0+i];
@@ -1926,7 +1928,7 @@ async function ignPatch(){if(!three||ZONE||!LIGHT3||!IGN.on()||!REL||!I3.c)retur
  bx.drawImage(full,(sg.lon0-g.lon0)/(g.lon1-g.lon0)*fw,(g.lat0-sg.lat0)/(g.lat0-g.lat1)*fw,(sg.lon1-sg.lon0)/(g.lon1-g.lon0)*fw,(sg.lat0-sg.lat1)/(g.lat0-g.lat1)*fw,0,0,512,512);
  let mesh=null;const live=()=>me===three&&!me.dead&&IP.busy===key&&IGN.on()&&FDC===L;
  const show=cv=>{if(!live())return;if(!mesh){const tx=new THREE.CanvasTexture(cv);tx.anisotropy=Math.min(8,me.rd.capabilities.getMaxAnisotropy());
-  mesh=new THREE.Mesh(terrainGeo(sg,1,[],null,sg),new THREE.MeshBasicMaterial({map:tx,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-2}));mesh.renderOrder=1;
+  mesh=new THREE.Mesh(terrainGeo(sg,st,[],null,sg),new THREE.MeshBasicMaterial({map:tx,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4}));mesh.renderOrder=1;
   ignPatchDrop();IP.m=mesh;IP.k=key;IP.b=[i0,i1,j0,j1];IP.L=L;me.tg.add(mesh)}else mesh.material.map.needsUpdate=true;me.dirty=1};
  const c=await ignCanvas(L,sg,S,base,show,0,null,COARSE?2500:1200);if(c)show(c);if(IP.busy===key)IP.busy=0}
 /* ===== 2D / 3D ===== */
