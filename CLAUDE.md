@@ -371,3 +371,6 @@
 ## Calques du fond de carte masqués (16 déc. 2026)
 - Fi : « cache ces filtres et désélectionne-les par défaut pour le moment, pour alléger la carte et fluidifier ». `FDOFF` = courbes, sommets, villes, lacs, autoroutes, nationales, départementales, cols : forcés à 0 à chaque ouverture (même si `savoie-lays` les avait allumés) et interrupteurs cachés. Le groupe s'appelle « Sur la carte » (reste : Mes points ; Noms des pistes quand la puce Noms n'est pas là). Relief gardé allumé mais caché (secours sous l'IGN sans réseau).
 - `sommets-savoie.js` et `routes-osm.js` ne sont plus chargés tant que ces calques sont éteints (startLazy, zone2d). Choisir une ville dans la recherche n'allume plus le calque Villes. Pour les remettre : retirer la clé de `FDOFF`. Cache `montain-map-v1.2e`.
+
+## Épaisseur des pistes au zoom (16 déc. 2026)
+- Fi : pistes trop fines en zoom fort. Largeur des pistes `.pv` = 0,5/u px, entre 1,8 et **8 px** (avant plafonnée à 3,6) ; liseré `.pcase` = largeur + max(2,6 ; 55 %). Remontées (`.lv-*`) et tirets (hors-piste, liaisons) grossis du même facteur `f` (×1 à ×1,9). Vue d'ensemble inchangée. Ski de fond non touché (lignes côte à côte, `FGAP`). Cache `montain-map-v1.2f`.
