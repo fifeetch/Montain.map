@@ -390,3 +390,4 @@
 ## Météo / webcams sur réseau faible (16 déc. 2026, soir)
 - Fi : météo, bulletin neige et webcams restaient parfois sur « Chargement… ». Cause : `fetch` sans limite de temps (réseau de montagne). `fetchT(u,o,ms)` : coupe à 12 s, réessaie une fois. Météo : sans réponse, la dernière météo gardée (< 12 h) est affichée avec sa date ; sinon message + bouton « Réessayer » (`.mretry`). Webcams : « Chargement des webcams… », puis même bouton.
 - Version 1.2m.
+- (16 déc. soir) Bulletin neige : Fi ne comprenait pas les cumuls. Ajout d'un tableau **Jour par jour** (`bnDays`, 7 jours passés grisés, aujourd'hui surligné, 7 jours de prévision) : neige en bas, neige en haut, pluie en bas (`rain_sum` ajouté à l'appel Open-Meteo). Les cumuls restent dessous, titrés « Total déjà tombé / Total prévu ». Version 1.2n.

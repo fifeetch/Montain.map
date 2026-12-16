@@ -381,7 +381,7 @@ details.mas[open] .chev{transform:rotate(90deg)}details.mas .slist{padding:0 0 8
 .bn2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.bn2 div{background:#171d33;border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:2px}.bn2 span{font-size:13px;color:#c9b3c4}.bn2 b{font:800 28px/1.1 Archivo,Barlow,sans-serif;font-stretch:112%}.bn2 .f{background:#ffc46b;color:#171d33}.bn2 .f span{color:#171d33;font-weight:600}
 .bngo{border:0;width:100%;font:600 15px Archivo,Barlow,system-ui,sans-serif;cursor:pointer;color:#ffc46b;text-align:left}
 .bnhd{background:#ffc46b;color:#171d33;border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;gap:2px}.bnhd span{font-size:14px;font-weight:600}.bnhd b{font:800 38px/1.05 Archivo,Barlow,sans-serif;font-stretch:112%}.bnhd b.s{font-size:28px}.bnhd .l{font-size:16px}.bnhd small{font-size:14px;margin-top:4px}
-.pmsheet a{color:#ffc46b}.bnt{background:#171d33;border-radius:16px;padding:12px 14px}.bnt h3{margin:0 0 6px;font-size:16px}.bnt.f h3{color:#ffc46b}.bnt table{width:100%;border-collapse:collapse;font-size:15px}.bnt th{font-weight:500;font-size:12.5px;color:#c9b3c4;text-align:right;padding:2px 0 6px}.bnt th:first-child,.bnt td:first-child{text-align:left}.bnt td{text-align:right;padding:8px 0;border-top:1px solid rgba(251,247,244,.12)}.bnt.f td b{color:#ffc46b}
+.pmsheet a{color:#ffc46b}.bnt{background:#171d33;border-radius:16px;padding:12px 14px}.bnd tr.p td{color:#9a8aa0}.bnd tr.p td b{color:#c9b3c4}.bnd tr.t td{background:rgba(255,196,107,.12);font-weight:700}.bnd tr.t td:first-child{border-radius:8px 0 0 8px;padding-left:6px}.bnd tr.t td:last-child{border-radius:0 8px 8px 0;padding-right:6px}.bnd tr.f td b{color:#ffc46b}.bnd td{padding:6px 0}.bnd th:not(:first-child){padding-left:6px}.bnx{margin:14px 2px 6px;color:#c9b3c4;font-size:14px}.bnt h3{margin:0 0 6px;font-size:16px}.bnt.f h3{color:#ffc46b}.bnt table{width:100%;border-collapse:collapse;font-size:15px}.bnt th{font-weight:500;font-size:12.5px;color:#c9b3c4;text-align:right;padding:2px 0 6px}.bnt th:first-child,.bnt td:first-child{text-align:left}.bnt td{text-align:right;padding:8px 0;border-top:1px solid rgba(251,247,244,.12)}.bnt.f td b{color:#ffc46b}
 .mbox{margin-top:14px;border-radius:18px;background:#222a48;border:1px solid rgba(251,247,244,.14);padding:14px 16px;display:flex;flex-direction:column;gap:10px}
 .hm .mbox h2{margin:0;font-size:16px;display:flex;align-items:center;gap:8px}.mbox h2 svg{width:20px;height:20px;color:#ffc46b}
 .mnow{display:grid;grid-template-columns:1fr 1fr;gap:8px}.mnow div{background:#171d33;border-radius:12px;padding:9px 12px;display:flex;flex-direction:column}
@@ -2576,7 +2576,7 @@ const pth=a=>"M"+a.map(c=>P(c[0],c[1]).map(n=>n.toFixed(2)).join(",")).join("L")
 const norm=s=>String(s).normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/[-'’.]/g," ").replace(/\bst\b/g,"saint").replace(/\s+/g," ").trim();
 /* hauteur réelle de la barre du bas : sur certains téléphones (texte agrandi) elle dépasse 62 px et cachait le bas des fiches */
 addEventListener("DOMContentLoaded",()=>{const b=document.querySelector("nav.hbar");if(!b||!window.ResizeObserver)return;new ResizeObserver(()=>{const h=Math.ceil(b.getBoundingClientRect().height);if(h)document.documentElement.style.setProperty("--barh",h+"px");if(typeof fitAspect==="function")requestAnimationFrame(()=>{try{fitAspect()}catch(_){}});if(typeof sheetFit==="function")requestAnimationFrame(()=>sheetFit())}).observe(b)});
-const APPV="1.2m";
+const APPV="1.2n";
 const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const desk=()=>matchMedia("(min-width:900px)").matches;
 const calm=matchMedia("(prefers-reduced-motion:reduce)").matches;
@@ -3608,7 +3608,7 @@ function fetchT(u,o,ms){const go=()=>{const c=new AbortController(),t=setTimeout
  return go().catch(e=>new Promise(r=>setTimeout(r,1500)).then(go))}
 function meteoLoad(s){const k=s[0],c=MT[k]||(store.get(MT_KEY,{})||{})[k];if(c&&Date.now()-c.t<30*60e3)return Promise.resolve(MT[k]=c);
  const a=altsOf(s)||[null,null],lat=s[1],lon=s[2],el=a[0]?`&elevation=${a[0]},${a[1]}`:"";
- const u=`https://api.open-meteo.com/v1/forecast?latitude=${lat},${lat}&longitude=${lon},${lon}${el}&current=temperature_2m,weather_code,wind_speed_10m,snow_depth&daily=weather_code,temperature_2m_max,temperature_2m_min,snowfall_sum,wind_gusts_10m_max&timezone=Europe%2FParis&past_days=7&forecast_days=8`;
+ const u=`https://api.open-meteo.com/v1/forecast?latitude=${lat},${lat}&longitude=${lon},${lon}${el}&current=temperature_2m,weather_code,wind_speed_10m,snow_depth&daily=weather_code,temperature_2m_max,temperature_2m_min,snowfall_sum,rain_sum,wind_gusts_10m_max&timezone=Europe%2FParis&past_days=7&forecast_days=8`;
  return fetchT(u).catch(e=>{if(c&&Date.now()-c.t<12*3600e3)return{_old:c};throw e}).then(j=>{if(j&&j._old)return Object.assign({},j._old,{old:1});const L=Array.isArray(j)?j:[j];const o={t:Date.now(),bas:L[0],haut:L[1]||L[0],alt:a};MT[k]=o;try{const all=store.get(MT_KEY,{})||{};all[k]=o;Object.keys(all).forEach(n=>{if(Date.now()-all[n].t>6*3600e3)delete all[n]});store.set(MT_KEY,all)}catch(_){}return o})}
 const JOURS=["dim.","lun.","mar.","mer.","jeu.","ven.","sam."];
 function meteoHTML(s,o,e){const B=o.bas,H=o.haut,a=o.alt||[],cb=B.current||{},ch=H.current||{},d=H.daily||{},db=B.daily||{};
@@ -3624,15 +3624,22 @@ function snowHTML(e,est,a){a=a||[];if(e&&(e.b||e.h))return`<div class="mnow"><di
 function mtToday(d){const t=d.time||[],k=new Date().toLocaleDateString("sv-SE",{timeZone:"Europe/Paris"}),i=t.indexOf(k);return i>=0?i:Math.min(7,Math.max(0,t.length-8))}
 function bnSum(d,a,b){const v=(d&&d.snowfall_sum)||[];let x=0,n=0;for(let i=Math.max(0,a);i<Math.min(v.length,b);i++)if(v[i]!=null){x+=v[i];n++}return n?Math.round(x):null}
 function bnData(o){const H=o.haut.daily||{},B=o.bas.daily||{},i=mtToday(H),P=n=>[bnSum(B,i-n,i),bnSum(H,i-n,i)],F=n=>[bnSum(B,i,i+n),bnSum(H,i,i+n)],t=H.time||[];
- const fin=t[i+2]?new Date(t[i+2]+"T12:00"):null;return{p:{1:P(1),3:P(3),5:P(5),7:P(7)},f:{1:F(1),3:F(3),5:F(5),7:F(7)},fin:fin?["dimanche","lundi","mardi","mercredi","jeudi","vendredi","samedi"][fin.getDay()]:"",alt:o.alt||[],one:o.bas===o.haut}}
+ const fin=t[i+2]?new Date(t[i+2]+"T12:00"):null;return{p:{1:P(1),3:P(3),5:P(5),7:P(7)},f:{1:F(1),3:F(3),5:F(5),7:F(7)},fin:fin?["dimanche","lundi","mardi","mercredi","jeudi","vendredi","samedi"][fin.getDay()]:"",alt:o.alt||[],one:o.bas===o.haut,
+  d:t.slice(Math.max(0,i-7),i+8).map((tm,k)=>{const j=Math.max(0,i-7)+k,v=(D,f)=>D[f]&&D[f][j]!=null?D[f][j]:null;return{tm,j:j-i,nb:v(B,"snowfall_sum"),nh:v(H,"snowfall_sum"),pl:v(B,"rain_sum")}})}}
 const cmS=v=>v==null?"–":v+" cm";
 function bnTile(b){return`<div class="bn2"><div><span>Tombée · 3 jours</span><b>${cmS(b.p[3][1])}</b></div><div class="f"><span>Prévue · 3 jours</span><b>${cmS(b.f[3][1])}</b></div></div><p class="msrc">${b.one?"Au pied de la station":"En haut des pistes"+(b.alt[1]?` (${b.alt[1].toLocaleString("fr-FR")} m)`:"")}. Estimation Open-Meteo, pas une mesure.</p>
  <button class="mlink bngo" type="button"><span>Voir le bulletin neige</span><em aria-hidden="true">›</em></button>`}
+/* détail jour par jour (Fi : les totaux sur 3, 5, 7 jours n'étaient pas clairs) : neige en bas / en haut, pluie en bas */
+function bnDays(b){if(!b.d||!b.d.length)return"";const a=b.alt,cm=v=>v==null?"–":v<.5?"0":Math.round(v)+"",mm=v=>v==null?"–":v<.5?"0":Math.round(v)+"";
+ return`<section class="bnt bnd"><h3>Jour par jour</h3><table><thead><tr><th>Jour</th>${b.one?"":`<th>Neige en bas${a[0]?`<br>${a[0].toLocaleString("fr-FR")} m`:""}</th>`}<th>Neige ${b.one?"":"en haut"}${!b.one&&a[1]?`<br>${a[1].toLocaleString("fr-FR")} m`:""}</th><th>Pluie${b.one?"":" en bas"}</th></tr></thead><tbody>${b.d.map(x=>{const dt=new Date(x.tm+"T12:00"),l=x.j===0?"Aujourd'hui":x.j===-1?"Hier":x.j===1?"Demain":JOURS[dt.getDay()]+" "+dt.getDate();
+  return`<tr class="${x.j<0?"p":x.j===0?"t":"f"}"><td>${l}</td>${b.one?"":`<td>${cm(x.nb)} cm</td>`}<td><b>${cm(x.nh)} cm</b></td><td>${mm(x.pl)} mm</td></tr>`}).join("")}</tbody></table><p class="msrc">Au-dessus : jours passés (grisés). En dessous : prévisions, moins sûres au-delà de 3 jours.</p></section>`}
 function bnOpen(nom,b){pmMode="bn";pmCtx=null;const a=b.alt,col=(lab,rows,f)=>`<section class="bnt${f?" f":""}"><h3>${lab}</h3><table><thead><tr><th>Période</th>${b.one?"":`<th>En bas${a[0]?`<br>${a[0].toLocaleString("fr-FR")} m`:""}</th>`}<th>${b.one?"Neige":`En haut${a[1]?`<br>${a[1].toLocaleString("fr-FR")} m`:""}`}</th></tr></thead><tbody>${rows.map(([l,v])=>`<tr><td>${l}</td>${b.one?"":`<td>${cmS(v[0])}</td>`}<td><b>${cmS(v[1])}</b></td></tr>`).join("")}</tbody></table></section>`;
  const x=b.f[3][1],hd=x>=1?`<span>À venir, ${b.one?"à la station":"en haut des pistes"}</span><b>${x} cm</b><span class="l">de neige d'ici ${b.fin}</span>`:`<span>À venir, ${b.one?"à la station":"en haut des pistes"}</span><b class="s">Pas de neige</b><span class="l">prévue ces 3 prochains jours</span>`;
  $("pmBody").innerHTML=`<h2 id="pmT">Bulletin neige · ${esc(nom)}</h2><div class="bnhd">${hd}<small>Déjà tombé : ${cmS(b.p[3][1])} ces 3 derniers jours.</small></div>
- ${col("Neige déjà tombée",[["Hier",b.p[1]],["3 derniers jours",b.p[3]],["5 derniers jours",b.p[5]],["7 derniers jours",b.p[7]]])}
- ${col("Neige prévue",[["Aujourd'hui",b.f[1]],["3 prochains jours",b.f[3]],["5 prochains jours",b.f[5]],["7 prochains jours",b.f[7]]],1)}
+ ${bnDays(b)}
+ <p class="bnx">Totaux : la neige additionnée sur plusieurs jours.</p>
+ ${col("Total déjà tombé",[["Hier",b.p[1]],["3 derniers jours",b.p[3]],["5 derniers jours",b.p[5]],["7 derniers jours",b.p[7]]])}
+ ${col("Total prévu",[["Aujourd'hui",b.f[1]],["3 prochains jours",b.f[3]],["5 prochains jours",b.f[5]],["7 prochains jours",b.f[7]]],1)}
  <p>Au-delà de 3 jours, la prévision est moins sûre. Estimation des modèles météo (<a href="https://open-meteo.com" target="_blank" rel="noopener">Open-Meteo</a>), pas une mesure de la station.</p>
  <button class="gold" type="button" data-pm="close">Fermer</button>`;pmShow();const pb=$("pmBody");pb.querySelector(".gold").focus({preventScroll:true});pb.scrollTop=0}
 function fillMeteo(s,on){const e=srOf(s[0]),a=altsOf(s);
