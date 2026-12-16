@@ -3,7 +3,7 @@
    - gros fichiers de données versionnés (relief.js?v=…, routes, sentiers…) et three.js : copie gardée servie tout de suite,
      mise à jour en arrière-plan ;
    - le reste (pages, data.js, pistes) : réseau d'abord (2,5 s au plus si une copie existe), sinon copie gardée. */
-const C="montain-map-v1.2l",IGN="montain-ign";
+const C="montain-map-v1.2m",IGN="montain-ign";
 /* appli installée : les fichiers de base sont gardés dès l'installation, pour s'ouvrir même sans réseau */
 const BASE=["./","index.html","data.js","domaines.js","fond-sites.js","manifest.webmanifest",
  "icones/epingle-192.png","icones/epingle-512.png","icones/epingle-apple-touch.png","icones/epingle-favicon-32.png",

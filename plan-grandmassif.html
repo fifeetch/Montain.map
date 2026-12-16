@@ -1585,7 +1585,7 @@ const pth=a=>"M"+a.map(c=>P(c[0],c[1]).map(n=>n.toFixed(2)).join(",")).join("L")
 const norm=s=>String(s).normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/[-'’.]/g," ").replace(/\bst\b/g,"saint").replace(/\s+/g," ").trim();
 /* hauteur réelle de la barre du bas : sur certains téléphones (texte agrandi) elle dépasse 62 px et cachait le bas des fiches */
 addEventListener("DOMContentLoaded",()=>{const b=document.querySelector("nav.hbar");if(!b||!window.ResizeObserver)return;new ResizeObserver(()=>{const h=Math.ceil(b.getBoundingClientRect().height);if(h)document.documentElement.style.setProperty("--barh",h+"px");if(typeof fitAspect==="function")requestAnimationFrame(()=>{try{fitAspect()}catch(_){}});if(typeof sheetFit==="function")requestAnimationFrame(()=>sheetFit())}).observe(b)});
-const APPV="1.2l";
+const APPV="1.2m";
 const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const desk=()=>matchMedia("(min-width:900px)").matches;
 const calm=matchMedia("(prefers-reduced-motion:reduce)").matches;
@@ -2612,10 +2612,13 @@ const WEBCAMS={"Les 7 Laux":"https://www.les7laux.com/winter/downhill-skiing-nor
 const altsOf=s=>{const m=String(s[5]).match(/(\d[\d\s]*)\D+(\d[\d\s]*)/);return m?[+m[1].replace(/\s/g,""),+m[2].replace(/\s/g,"")]:null};
 const MT={},MT_KEY="montain-meteo2";
 function wIco(c){return c==null?["–",""]:c===0?["☀︎","Ciel clair"]:c<=2?["⛅","Peu nuageux"]:c===3?["☁︎","Couvert"]:c<=48?["🌫","Brouillard"]:c<=57?["🌦","Bruine"]:c<=67?["🌧","Pluie"]:c<=77?["❄︎","Neige"]:c<=82?["🌦","Averses"]:c<=86?["❄︎","Averses de neige"]:["⛈","Orage"]}
+/* réseau de montagne faible : chaque appel est coupé au bout de 12 s, puis réessayé une fois (Fi, 16 déc. : météo / webcams restaient sur « Chargement… ») */
+function fetchT(u,o,ms){const go=()=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),ms||12000);return fetch(u,Object.assign({},o,{signal:c.signal})).then(r=>{clearTimeout(t);if(!r.ok)throw new Error("http "+r.status);return r.json()},e=>{clearTimeout(t);throw e})};
+ return go().catch(e=>new Promise(r=>setTimeout(r,1500)).then(go))}
 function meteoLoad(s){const k=s[0],c=MT[k]||(store.get(MT_KEY,{})||{})[k];if(c&&Date.now()-c.t<30*60e3)return Promise.resolve(MT[k]=c);
  const a=altsOf(s)||[null,null],lat=s[1],lon=s[2],el=a[0]?`&elevation=${a[0]},${a[1]}`:"";
  const u=`https://api.open-meteo.com/v1/forecast?latitude=${lat},${lat}&longitude=${lon},${lon}${el}&current=temperature_2m,weather_code,wind_speed_10m,snow_depth&daily=weather_code,temperature_2m_max,temperature_2m_min,snowfall_sum,wind_gusts_10m_max&timezone=Europe%2FParis&past_days=7&forecast_days=8`;
- return fetch(u).then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{const L=Array.isArray(j)?j:[j];const o={t:Date.now(),bas:L[0],haut:L[1]||L[0],alt:a};MT[k]=o;try{const all=store.get(MT_KEY,{})||{};all[k]=o;Object.keys(all).forEach(n=>{if(Date.now()-all[n].t>6*3600e3)delete all[n]});store.set(MT_KEY,all)}catch(_){}return o})}
+ return fetchT(u).catch(e=>{if(c&&Date.now()-c.t<12*3600e3)return{_old:c};throw e}).then(j=>{if(j&&j._old)return Object.assign({},j._old,{old:1});const L=Array.isArray(j)?j:[j];const o={t:Date.now(),bas:L[0],haut:L[1]||L[0],alt:a};MT[k]=o;try{const all=store.get(MT_KEY,{})||{};all[k]=o;Object.keys(all).forEach(n=>{if(Date.now()-all[n].t>6*3600e3)delete all[n]});store.set(MT_KEY,all)}catch(_){}return o})}
 const JOURS=["dim.","lun.","mar.","mer.","jeu.","ven.","sam."];
 function meteoHTML(s,o,e){const B=o.bas,H=o.haut,a=o.alt||[],cb=B.current||{},ch=H.current||{},d=H.daily||{},db=B.daily||{};
  const sd=v=>v==null?null:Math.round(v*100);
@@ -2642,8 +2645,9 @@ function bnOpen(nom,b){pmMode="bn";pmCtx=null;const a=b.alt,col=(lab,rows,f)=>`<
  <p>Au-delà de 3 jours, la prévision est moins sûre. Estimation des modèles météo (<a href="https://open-meteo.com" target="_blank" rel="noopener">Open-Meteo</a>), pas une mesure de la station.</p>
  <button class="gold" type="button" data-pm="close">Fermer</button>`;pmShow();const pb=$("pmBody");pb.querySelector(".gold").focus({preventScroll:true});pb.scrollTop=0}
 function fillMeteo(s,on){const e=srOf(s[0]),a=altsOf(s);
- meteoLoad(s).then(o=>{if(!on())return;const m=meteoHTML(s,o,e);const mb=$("mtBox"),sb=$("snBox"),bb=$("bnBox");if(mb)mb.innerHTML=m.html;if(sb)sb.innerHTML=snowHTML(e,m.neige,a);if(bb){const b=bnData(o);bb.innerHTML=bnTile(b);bb.querySelector(".bngo").onclick=()=>bnOpen(s[0],b)}})
- .catch(()=>{if(!on())return;const mb=$("mtBox");if(mb)mb.innerHTML=`<p class="msrc">Météo indisponible pour le moment (pas de réseau ?).</p>`;const bb=$("bnBox");if(bb)bb.innerHTML=`<p class="msrc">Bulletin neige indisponible pour le moment (pas de réseau ?).</p>`;const sb=$("snBox");if(sb)sb.innerHTML=snowHTML(e,null,a)})}
+ meteoLoad(s).then(o=>{if(!on())return;const m=meteoHTML(s,o,e);const mb=$("mtBox"),sb=$("snBox"),bb=$("bnBox");if(mb)mb.innerHTML=m.html+(o.old?`<p class="msrc">Pas de réseau : météo du ${new Date(o.t).toLocaleString("fr-FR",{weekday:"long",hour:"2-digit",minute:"2-digit"})}.</p>`:"");if(sb)sb.innerHTML=snowHTML(e,m.neige,a);if(bb){const b=bnData(o);bb.innerHTML=bnTile(b);bb.querySelector(".bngo").onclick=()=>bnOpen(s[0],b)}})
+ .catch(()=>{if(!on())return;const rt=`<button class="hm-link mretry" type="button">Réessayer</button>`,again=el=>{const b=el&&el.querySelector(".mretry");if(b)b.onclick=()=>{["mtBox","bnBox"].forEach(id=>{const x=$(id);if(x)x.innerHTML=`<p class="msrc">Chargement…</p>`});fillMeteo(s,on)}};
+  const mb=$("mtBox");if(mb){mb.innerHTML=`<p class="msrc">La météo ne répond pas (réseau trop faible ?).</p>${rt}`;again(mb)}const bb=$("bnBox");if(bb){bb.innerHTML=`<p class="msrc">Bulletin neige indisponible pour le moment (réseau trop faible ?).</p>${rt}`;again(bb)}const sb=$("snBox");if(sb)sb.innerHTML=snowHTML(e,null,a)})}
 const BRA="https://meteofrance.com/meteo-montagne";
 function meteoBlocks(s){const e=srOf(s[0]),a=altsOf(s),w=WEBCAMS[s[0]];
  return`<section class="mbox" aria-label="Enneigement"><h2>${SVG(IC.snow)}Enneigement</h2><div id="snBox">${snowHTML(e,null,a)}</div></section>
@@ -2686,9 +2690,10 @@ function fillWebcams(s,on){if(!wcOK())return;const k=s[0],c=WC[k];
   if(!L.length){if(!WEBCAMS[k]&&sec)sec.hidden=true;return}
   sec.hidden=false;WV.k=k;WV.n=k;WV.L=L;box.innerHTML=`<div class="wcg">${L.map((x,j)=>`<button data-act="wcv" data-j="${j}" aria-label="Agrandir la webcam ${esc(x.n)}"><img src="${esc(x.img)}" alt="" loading="lazy"><span>${esc(x.n)}</span></button>`).join("")}</div><p class="msrc">Images en direct : <a href="https://www.windy.com/webcams" target="_blank" rel="noopener">Windy.com</a>. Touche une image pour l'agrandir.</p>`};
  if(c&&Date.now()-c.t<8*60e3)return show(c.L);
- fetch(`https://api.windy.com/webcams/api/v3/webcams?nearby=${s[1]},${s[2]},8&limit=6&include=images,urls,player&lang=fr`,{headers:{"x-windy-api-key":WINDY_KEY}})
- .then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{const L=(j.webcams||[]).filter(x=>x.images&&x.images.current&&(x.status||"active")==="active").map(x=>({n:x.title||"Webcam",img:x.images.current.preview||x.images.current.thumbnail,u:hu(x.urls&&(x.urls.detail||x.urls.provider))||"https://www.windy.com/webcams",pl:wvPl(x.player),t:x.lastUpdatedOn||""})).filter(x=>x.img);WC[k]={t:Date.now(),L};show(L)})
- .catch(()=>show([]))}
+ {const box=$("wcBox");if(box&&!box.querySelector(".wcg"))box.innerHTML=`<p class="msrc">Chargement des webcams…</p>`}
+ fetchT(`https://api.windy.com/webcams/api/v3/webcams?nearby=${s[1]},${s[2]},8&limit=6&include=images,urls,player&lang=fr`,{headers:{"x-windy-api-key":WINDY_KEY}})
+ .then(j=>{const L=(j.webcams||[]).filter(x=>x.images&&x.images.current&&(x.status||"active")==="active").map(x=>({n:x.title||"Webcam",img:x.images.current.preview||x.images.current.thumbnail,u:hu(x.urls&&(x.urls.detail||x.urls.provider))||"https://www.windy.com/webcams",pl:wvPl(x.player),t:x.lastUpdatedOn||""})).filter(x=>x.img);WC[k]={t:Date.now(),L};show(L)})
+ .catch(()=>{if(!on())return;const box=$("wcBox");if(!box)return;if(c&&c.L.length)return show(c.L);box.innerHTML=`<p class="msrc">Les webcams ne répondent pas (réseau trop faible ?).</p><button class="hm-link mretry" type="button">Réessayer</button>`;box.querySelector(".mretry").onclick=()=>fillWebcams(s,on)})}
 /* ===== ski de fond : domaines (fond-sites.js, au démarrage) et tracés (fond.js, à la demande) ===== */
 const FS=window.FOND_SITES||[],FSI=Object.fromEntries(FS.map(f=>[f.id,f]));
 const FC={...PC,"?":"#0e7490"},FDN={v:"verte",b:"bleue",r:"rouge",n:"noire","?":"non précisée"},FGR={c:"Classique",s:"Skating",cs:"Classique et skating",h:"Hors trace"};
