@@ -374,3 +374,5 @@
 
 ## Épaisseur des pistes au zoom (16 déc. 2026)
 - Fi : pistes trop fines en zoom fort. Largeur des pistes `.pv` = 0,5/u px, entre 1,8 et **8 px** (avant plafonnée à 3,6) ; liseré `.pcase` = largeur + max(2,6 ; 55 %). Remontées (`.lv-*`) et tirets (hors-piste, liaisons) grossis du même facteur `f` (×1 à ×1,9). Vue d'ensemble inchangée. Ski de fond non touché (lignes côte à côte, `FGAP`). Cache `montain-map-v1.2f`.
+- (16 déc., suite) Fi : « toujours trop petit ». Pistes : 0,7/u px, de 1,8 à **14 px** ; remontées ×1 à ×2,4. Ski de fond : facteur `fondZ(u)` (×1 à ×2,6, variable CSS `--fz` sur `#L-fd`) sur l'épaisseur des lignes, des liserés et l'écart entre lignes parallèles.
+- Numéro de version `APPV` (« À propos et sources » dans Réglages, soleil de l'accueil) pour vérifier sur le téléphone que la nouvelle version est arrivée : **l'augmenter avec le cache de sw.js**. À l'ouverture, l'appli demande une mise à jour de sw.js ; si une nouvelle version prend la main dans les 15 premières secondes, la page se recharge, sinon message « Nouvelle version prête ». Cache `montain-map-v1.2g`, `APPV` 1.2g.

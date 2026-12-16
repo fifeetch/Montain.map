@@ -262,13 +262,13 @@ select{font:inherit;font-size:16px;min-height:44px;border-radius:12px;padding:0 
 .srow .dot{width:12px;height:12px}.srow>span:nth-child(2){flex:1;min-width:0}.srow b{display:block;font-weight:700;font-size:16px;line-height:1.2}.srow small{display:block;font-size:12px;color:#c9b3c4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .xsearch{display:flex;align-items:center;gap:10px;height:48px;padding:0 16px;border-radius:24px;background:rgba(251,247,244,.09);border:1px solid rgba(251,247,244,.18);color:#c9b3c4}
 .xsearch svg{width:20px;height:20px;flex:none}.xsearch input{flex:1;min-width:0;background:none;border:0;color:#fbf7f4;font:16px Archivo,Barlow,system-ui,sans-serif;outline:none}
-#map .fv{fill:none;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke;stroke-width:2.6px}
+#map .fv{fill:none;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke;stroke-width:calc(2.6px*var(--fz,1))}
 #map .fcs{fill:none;stroke:#fff;stroke-opacity:.8;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
 #L-fd.hi .fv{opacity:.2}#L-fd.hi .fcs{opacity:.35}
 #map .itc{fill:none;stroke:#171d33;stroke-opacity:.6;stroke-width:10px;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}#map .itl{fill:none;stroke:#ffc46b;stroke-width:5.5px;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
 #L-it{pointer-events:none}#map .itpt circle{fill:#ffc46b;stroke:#171d33;stroke-width:2}#map .itpt.d circle{fill:#fbf7f4}#map .itpt text{font:700 11px Archivo,system-ui,sans-serif;text-anchor:middle;fill:#171d33}
 .iton #map,.iton #map *{cursor:crosshair}
-#map .fk.sel .fv{stroke-width:4px}#map .fk.sel .fv0{stroke:#ffc46b!important}
+#map .fk.sel .fv{stroke-width:calc(4px*var(--fz,1))}#map .fk.sel .fv0{stroke:#ffc46b!important}
 #map .fsm circle{fill:#0e7490;stroke:#fff;stroke-width:1.6}#map .fsm text{font:700 12px Barlow,system-ui,sans-serif;fill:#0b5566;paint-order:stroke;stroke:rgba(255,255,255,.9);stroke-width:3px}#map .fsm{cursor:pointer}
 #map .fsm .fsk{fill:#fff;font-size:8px;stroke:none;font-weight:800}
 .inst{position:relative;display:flex;align-items:center;gap:12px;margin:18px 0 0;padding:12px 40px 12px 12px;border-radius:18px;background:#222a48;border:1px solid rgba(255,196,107,.45)}
@@ -1223,6 +1223,7 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
 const pth=a=>"M"+a.map(c=>P(c[0],c[1]).map(n=>n.toFixed(2)).join(",")).join("L"); /* 0,01 unité ≈ 2 m : net même au zoom le plus fort */
 const norm=s=>String(s).normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/[-'’.]/g," ").replace(/\bst\b/g,"saint").replace(/\s+/g," ").trim();
+const APPV="1.2g";
 const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const desk=()=>matchMedia("(min-width:900px)").matches;
 const calm=matchMedia("(prefers-reduced-motion:reduce)").matches;
@@ -1801,7 +1802,7 @@ L0.innerHTML=DOMS.map((d,di)=>`<g class="dom" data-bb="${bbSvg([[[d.bbox[0],d.bb
 ${d.remontees.map((r,i)=>{const m=r.c[Math.floor(r.c.length/2)],a=r.c[0],b=r.c[r.c.length-1],[x,y]=P(...(r.c.length>2?m:[(a[0]+b[0])/2,(a[1]+b[1])/2])),[ax,ay]=P(...a),[bx,by]=P(...b),k=LICO[r[1]]?r[1]:"tk";
  return`<g class="pk lf" data-d="${di}" data-t="r" data-i="${i}" data-k="${k}"><path class="ph" d="${pth(r.c)}"/><path class="lv lv-${k}" d="${pth(r.c)}"/><circle class="lend sc" data-x="${ax}" data-y="${ay}" r="2.6"/><circle class="lend sc" data-x="${bx}" data-y="${by}" r="2.6"/><g class="lb sc" data-x="${x}" data-y="${y}"><rect x="-10" y="-10" width="20" height="20" rx="5"/><path transform="translate(-7.5,-7.5) scale(.625)" d="${LICO[k]}"/>${r[0]?`<text x="13" y="4">${esc(r[0])}</text>`:""}</g></g>`}).join("")}</g>`).join("")}
 const pstyle=document.createElement("style");document.head.appendChild(pstyle);
-let pW=-1,pU=-1;onSet.push(u=>{if(!DOMS.length)return;if(vb.w<=170&&!PLAN){const V=[vb.x,vb.y,vb.x+vb.w,vb.y+vb.h];DOMS.forEach(d=>{if(!d.lite||domP[d.id])return;const[x0,y1]=P(d.bbox[0],d.bbox[1]),[x1,y0]=P(d.bbox[2],d.bbox[3]);if(bbHit([x0,y0,x1,y1],V))needDom(d.id).catch(()=>{})})}const w=Math.round(Math.max(1.8,Math.min(8,.5/u))*2)/2,f=Math.max(1,Math.min(1.9,w/3.6)),lw=(x,d)=>`stroke-width:${(x*f).toFixed(1)}px${d?";stroke-dasharray:"+d.map(v=>(v*f).toFixed(1)).join(" "):""}`;   /* Fi (16 déc.) : pistes plus épaisses en zoom fort (3,5 → 8 px), remontées un peu aussi */
+let pW=-1,pU=-1;onSet.push(u=>{if(!DOMS.length)return;if(vb.w<=170&&!PLAN){const V=[vb.x,vb.y,vb.x+vb.w,vb.y+vb.h];DOMS.forEach(d=>{if(!d.lite||domP[d.id])return;const[x0,y1]=P(d.bbox[0],d.bbox[1]),[x1,y0]=P(d.bbox[2],d.bbox[3]);if(bbHit([x0,y0,x1,y1],V))needDom(d.id).catch(()=>{})})}const w=Math.round(Math.max(1.8,Math.min(14,.7/u))*2)/2,f=Math.max(1,Math.min(2.4,w/3.6)),lw=(x,d)=>`stroke-width:${(x*f).toFixed(1)}px${d?";stroke-dasharray:"+d.map(v=>(v*f).toFixed(1)).join(" "):""}`;   /* Fi (16 déc.) : pistes plus épaisses en zoom fort (3,5 → 8 px), remontées un peu aussi */
 if(w!==pW){pW=w;pstyle.textContent=`#map .pv{stroke-width:${w}px}#map .pcase{stroke-width:${w+Math.max(2.6,w*.55)}px}#map .lv-tc,#map .lv-tp,#map .lv-fn{${lw(2.6)}}#map .lv-ts{${lw(1.9)}}#map .lv-tk{${lw(1.5,[6,3])}}#map .lv-tapis{${lw(2,[1,4])}}#map .pk-h .pv,#map .pk-c .pv{stroke-dasharray:${4*f} ${4*f}}#map .pk.sel .pv,#map .pk.sel .lv{stroke-width:${w+3}px;filter:drop-shadow(0 0 3px var(--acc))}`}
 const L=$("L-pi"),z=u<.06?"2":u<.17?"1":"0";if(L.dataset.z!==z)L.dataset.z=z;if(cullKids(L,LV("pi")&&u<=.8?(V=>g=>bbIn(g,V))(viewBB(.4)):null))pU=-1;
 if(u!==pU&&z!=="0"){pU=u;L.querySelectorAll(".sc").forEach(g=>g.setAttribute("transform",`translate(${g.dataset.x},${g.dataset.y}) scale(${u})`))}
@@ -2339,13 +2340,15 @@ function offD(xy,o){const f=n=>n.toFixed(2);if(!o)return"M"+xy.map(p=>f(p[0])+",
   const k=1/Math.max(.5,mx*b[0]+my*b[1]);s+=(i?"L":"M")+f(xy[i][0]+mx*o*k)+","+f(xy[i][1]+my*o*k)}return s}
 function drawFond(){fondPrep();const R_=window.FOND_RUNS||[];const bySite=new Map();R_.forEach((r,j)=>{if(!bySite.has(r[0]))bySite.set(r[0],[]);bySite.get(r[0]).push(j)});
  /* liserés blancs d'abord (sous toutes les couleurs : pas de rond blanc aux croisements), puis les tronçons sans piste, puis ceux des pistes (touchés en premier) */
- $("L-fd").innerHTML=`<g class="fruns">${[...bySite.values()].map(L=>{L.sort((a,b)=>R_[a][6].length-R_[b][6].length);return`<g class="fsite" data-bb="${bbSvg(L.map(j=>R_[j].c))}"><g class="fcsg">${L.map(j=>`<path class="fcs" style="stroke-width:${(Math.max(1,R_[j][6].length)*FGAP+2.6).toFixed(1)}px" d="${offD(R_[j].xy,0)}"/>`).join("")}</g>${L.map(j=>{const r=R_[j],ps=r[6],d=offD(r.xy,0),n=Math.max(1,ps.length);
+ $("L-fd").innerHTML=`<g class="fruns">${[...bySite.values()].map(L=>{L.sort((a,b)=>R_[a][6].length-R_[b][6].length);return`<g class="fsite" data-bb="${bbSvg(L.map(j=>R_[j].c))}"><g class="fcsg">${L.map(j=>`<path class="fcs" style="stroke-width:calc(${(Math.max(1,R_[j][6].length)*FGAP+2.6).toFixed(1)}px*var(--fz,1))" d="${offD(R_[j].xy,0)}"/>`).join("")}</g>${L.map(j=>{const r=R_[j],ps=r[6],d=offD(r.xy,0),n=Math.max(1,ps.length);
    const lines=ps.length?ps.map((p,i)=>`<path class="fv" data-p="${p}" data-o="${i-(n-1)/2}" style="stroke:${fpCol(FP[p])}" d="${d}"/>`).join(""):`<path class="fv fv0" style="stroke:${FC[r[2]]||FC["?"]}" d="${d}"/>`;
    return`<g class="fk${n>1?" fm":""}" data-r="${j}"><path class="ph" d="${d}"/>${lines}</g>`}).join("")}</g>`}).join("")}</g>`
  +FS.map(f=>{const[x,y]=P(f.lon,f.lat);return`<g class="fsm" data-f="${f.id}" data-x="${x}" data-y="${y}" data-k="${f.km}"><circle r="7"/><use class="aic" href="#ic-a-fond" x="-5" y="-5" width="10" height="10"/><text class="fsn" x="10" y="4">${esc(f.nom)}</text></g>`}).join("");fU=-1;set()}
 lazyDone.fond=()=>{drawFond();applyLays();if(three)build3d();if(!$("home").hidden&&HV.v==="fond")fondList(HV.f)};
 /* les lignes parallèles gardent le même écart à l'écran : recalculées quand le zoom change (seulement pour les tronçons affichés) */
-function fondOff(u){const L=$("L-fd");if(!L||!window.FOND_RUNS)return;L.querySelectorAll(".fk.fm").forEach(g=>{if(g._u===u)return;g._u=u;const r=FOND_RUNS[+g.dataset.r];g.querySelectorAll(".fv").forEach(p=>p.setAttribute("d",offD(r.xy,+p.dataset.o*FGAP*u)))})}
+/* Fi (16 déc.) : lignes de fond plus épaisses en zoom fort, écart entre lignes parallèles agrandi d'autant */
+const fondZ=u=>Math.round(Math.max(1,Math.min(2.6,.1/u))*4)/4;
+function fondOff(u){const L=$("L-fd");if(!L||!window.FOND_RUNS)return;const z=fondZ(u);L.style.setProperty("--fz",z);L.querySelectorAll(".fk.fm").forEach(g=>{if(g._u===u)return;g._u=u;const r=FOND_RUNS[+g.dataset.r];g.querySelectorAll(".fv").forEach(p=>p.setAttribute("d",offD(r.xy,+p.dataset.o*FGAP*z*u)))})}
 let fU=-1;onSet.push(u=>{const L=$("L-fd");if(!L||L.style.display==="none")return;const g=L.querySelector(".fruns");if(g)cullKids(g,u<=.8?(V=>s=>bbIn(s,V))(viewBB(.4)):null);fondOff(u);if(u===fU)return;fU=u;
  L.querySelectorAll(".fsm").forEach(m=>{m.setAttribute("transform",`translate(${m.dataset.x},${m.dataset.y}) scale(${u})`);const k=+m.dataset.k;m.style.display=u<.5||k>=20&&u<1.3||k>=45?"":"none";m.querySelector(".fsn").style.display=u<.35||k>=30&&u<.9?"":"none"})});
 /* mise en valeur d'une piste : une règle CSS (les tronçons hors écran ne sont pas dans la page) */
@@ -2845,7 +2848,7 @@ function hshSet(){const nOff=Object.keys(PO).length,canInst=!STANDALONE&&locatio
  ${A('data-hsh="pts"',"Mes points","Tes lieux à toi, dans l'onglet Favoris")}
  ${Object.keys(HL).length?`<p class="hsh-k">Cartes 3D hors ligne</p>${Object.entries(HL).map(([z,m])=>`<div class="hsh-hl"><span><b>${esc(m.n)}</b><small>${moS(m.o)} · gardée le ${dFr(m.t)}</small></span><button data-hsh="hldrop" data-z="${esc(z)}">Retirer</button></div>`).join("")}`:""}
  ${canInst?A('data-hsh="inst"',"Installer l'appli","Une icône sur ton téléphone, même sans réseau"):""}
- <p class="hsh-src"><b style="color:#fbf7f4">À propos et sources</b><br>Pistes et remontées : © contributeurs OpenStreetMap, OpenSkiMap. Relief : AWS Terrain Tiles. État des pistes, forfaits : skiradar.fr. Météo : Open-Meteo. Webcams : Windy.com. Contours : IGN. Les chiffres marqués ≈ sont approximatifs.</p>`}
+ <p class="hsh-src"><b style="color:#fbf7f4">À propos et sources</b> · version ${APPV}<br>Pistes et remontées : © contributeurs OpenStreetMap, OpenSkiMap. Relief : AWS Terrain Tiles. État des pistes, forfaits : skiradar.fr. Météo : Open-Meteo. Webcams : Windy.com. Contours : IGN. Les chiffres marqués ≈ sont approximatifs.</p>`}
 $("hsh").addEventListener("click",e=>{if(e.target===$("hsh")){hshClose();return}const el=e.target.closest("[data-hsh],[data-act]");if(!el)return;const h=el.dataset.hsh,i=+el.dataset.i;
  if(h==="x"){hshClose();return}
  if(h==="sta"){hshClose(0,()=>nav({v:"sta",i,from:"home"}));return}
@@ -3277,7 +3280,7 @@ addEventListener("appinstalled",()=>{instEv=null;$("inst").hidden=true;toast("Mo
 async function instGo(){if(instEv){instEv.prompt();try{await instEv.userChoice}catch(_){}instEv=null;instUI();return}
  $("instT").innerHTML="Dans Safari : touche <b>Partager</b> (carré avec une flèche ↑), puis <b>« Sur l'écran d'accueil »</b>, puis <b>Ajouter</b>.";$("instB").hidden=true}
 instUI();
-if("serviceWorker"in navigator&&location.protocol==="https:")try{navigator.serviceWorker.register("sw.js").catch(()=>{})}catch(_){}
+if("serviceWorker"in navigator&&location.protocol==="https:")try{const t0=Date.now(),had=!!navigator.serviceWorker.controller;navigator.serviceWorker.register("sw.js").then(g=>g.update()).catch(()=>{});/* nouvelle version prise en main : on recharge si l'appli vient de s'ouvrir, sinon message */navigator.serviceWorker.addEventListener("controllerchange",()=>{if(!had)return;if(Date.now()-t0<15000)location.reload();else toast("Nouvelle version de Montain.map prête : elle sera utilisée à la prochaine ouverture.",6000)})}catch(_){}
 document.body.dataset.saison=saison;document.querySelectorAll(".season:not(.fdcs) button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.s===saison));
 if(PLAN&&PLAN.lite)needDom(PLAN.id).catch(e=>toast(e.message));draw2dRelief();drawPistes();drawPisteNames();drawRefuges();drawSommets();drawPoi();applyVF(false);fillLeg();fillVa();applyLays();filt();drawMine();
 new ResizeObserver(()=>fitAspect()).observe(svg);
