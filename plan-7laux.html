@@ -1224,8 +1224,8 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
 const pth=a=>"M"+a.map(c=>P(c[0],c[1]).map(n=>n.toFixed(2)).join(",")).join("L"); /* 0,01 unité ≈ 2 m : net même au zoom le plus fort */
 const norm=s=>String(s).normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/[-'’.]/g," ").replace(/\bst\b/g,"saint").replace(/\s+/g," ").trim();
 /* hauteur réelle de la barre du bas : sur certains téléphones (texte agrandi) elle dépasse 62 px et cachait le bas des fiches */
-addEventListener("DOMContentLoaded",()=>{const b=document.querySelector("nav.hbar");if(!b||!window.ResizeObserver)return;new ResizeObserver(()=>{const h=Math.ceil(b.getBoundingClientRect().height);if(h)document.documentElement.style.setProperty("--barh",h+"px");if(typeof fitAspect==="function")requestAnimationFrame(()=>{try{fitAspect()}catch(_){}})}).observe(b)});
-const APPV="1.2j";
+addEventListener("DOMContentLoaded",()=>{const b=document.querySelector("nav.hbar");if(!b||!window.ResizeObserver)return;new ResizeObserver(()=>{const h=Math.ceil(b.getBoundingClientRect().height);if(h)document.documentElement.style.setProperty("--barh",h+"px");if(typeof fitAspect==="function")requestAnimationFrame(()=>{try{fitAspect()}catch(_){}});if(typeof sheetFit==="function")requestAnimationFrame(()=>sheetFit())}).observe(b)});
+const APPV="1.2k";
 const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const desk=()=>matchMedia("(min-width:900px)").matches;
 const calm=matchMedia("(prefers-reduced-motion:reduce)").matches;
@@ -1294,7 +1294,11 @@ let sheetT=0;
 function openSheet(title,sub,rows,acts,approx){$("capx").textContent="≈ chiffres approximatifs, à vérifier sur le site officiel.";if(!cur||cur.k!=="pk"&&cur.k!=="rk")clearPk();$("cn").innerHTML=title;$("csub").textContent=String(sub||"").replace(/&#(\d+);/g,(_,n)=>String.fromCharCode(+n)).replace(/&amp;/g,"&").replace(/&lt;/g,"<").replace(/&gt;/g,">").replace(/&quot;/g,'"');$("csub").hidden=!sub;
 $("ck").innerHTML=rows.map(([a,b])=>`<span>${a}</span><span>${b}</span>`).join("");$("capx").hidden=!approx;
 $("cacts").innerHTML="";(acts||[]).forEach(([lab,fn,cls])=>{const b=document.createElement("button");b.className=cls||"ghost";b.innerHTML=lab;b.onclick=fn;$("cacts").appendChild(b)});$("cacts").hidden=!(acts&&acts.length);
-const sh=$("sheet");clearTimeout(sheetT);sh.hidden=false;sh.scrollTop=0;sh.style.transform="";void sh.offsetWidth;sh.classList.remove("closed");set();if(three)mark3d()}
+const sh=$("sheet");clearTimeout(sheetT);sh.hidden=false;sh.scrollTop=0;sh.style.transform="";void sh.offsetWidth;sh.classList.remove("closed");sheetFit();set();if(three)mark3d()}
+/* la fiche s'arrête au-dessus de la barre du bas, quelle que soit la hauteur réelle de la barre et de l'écran (téléphones à texte agrandi) */
+function sheetFit(){const bar=document.querySelector("nav.hbar");["sheet","itp"].forEach(id=>{const sh=$(id);if(!sh)return;sh.style.bottom="";sh.style.maxHeight="";if(sh.hidden||!bar||!bar.getClientRects().length||getComputedStyle(bar).display==="none")return;const bt=bar.getBoundingClientRect().top,p=sh.parentElement.getBoundingClientRect(),b0=parseFloat(getComputedStyle(sh).bottom)||0,ov=Math.ceil(p.bottom-b0-bt);   /* bas de la fiche calculé sans son animation */
+ if(ov>0){sh.style.bottom=(b0+ov)+"px";sh.style.maxHeight=Math.max(160,(bt-p.top)*.62)+"px"}})}
+addEventListener("resize",()=>sheetFit());if(window.visualViewport)visualViewport.addEventListener("resize",()=>sheetFit());
 function closeSheet(){cur=null;clearPk();if(FHI!=null)fondHi(null);document.querySelectorAll("#L-fd .fk.sel,#L-rq .qk.sel,#L-sk .kk.sel").forEach(x=>x.classList.remove("sel"));const sh=$("sheet");sh.classList.add("closed");sh.style.transform="";clearTimeout(sheetT);sheetT=setTimeout(()=>sh.hidden=true,300);set();if(three)mark3d()}
 const sheetOpen=()=>!$("sheet").hidden&&!$("sheet").classList.contains("closed");
 function show(i){cur={k:"s",i};const s=S[i];openSheet(`<span class="dot d-${s[4]}"></span>${esc(s[0])}`,`Station ${T[s[4]].toLowerCase()} · ${esc(s[3])}`,
@@ -2420,7 +2424,7 @@ function itRoute(A,B){const G=fondGraph(),ra=FOND_RUNS[A.j],rb=FOND_RUNS[B.j];le
   for(const[j,m]of G.get(n)||[]){const r=FOND_RUNS[j],fwd=r[7]===n;rel(m,d+r.L,{j,from:n,t0:fwd?0:r.L,t1:fwd?r.L:0})}}
  for(const[n,tB]of[[rb[7],0],[rb[8],rb.L]]){if(!dist.has(n))continue;const c=dist.get(n)+Math.abs(B.t-tB);if(!best||c<best.c-1e-9){const pc=[[B.j,tB,B.t]];let k=n,g=0;while(k!=null&&g++<5000){const pv=prev.get(k);pc.unshift([pv.j,pv.t0,pv.t1]);k=pv.from}best={c,pc}}}
  if(!best)return null;const xy=[];best.pc.forEach(([j,a,b])=>{if(Math.abs(b-a)<1e-9)return;const q=itPiece(j,a,b);if(xy.length)q.shift();xy.push(...q)});if(!xy.length)xy.push([A.x,A.y]);return{pc:best.pc,xy,km:itM(best.c)}}
-function itStart(site){if(is3d)go3d(false);closeSheet();fondHi(null);fondOn();Object.assign(IT,{on:true,pts:[],legs:[],site:site||IT.site});document.body.classList.add("iton");$("itp").hidden=false;itDraw();
+function itStart(site){if(is3d)go3d(false);closeSheet();fondHi(null);fondOn();Object.assign(IT,{on:true,pts:[],legs:[],site:site||IT.site});document.body.classList.add("iton");$("itp").hidden=false;requestAnimationFrame(()=>sheetFit());itDraw();
  need("fond").then(()=>fondGraph())}
 function itEnd(){Object.assign(IT,{on:false,pts:[],legs:[]});document.body.classList.remove("iton");$("itp").hidden=true;$("L-it").innerHTML="";set()}
 function itTap(x,y){const s=itSnap(x,y);if(!s)return toast("Touche une piste de fond (zoome si besoin).",3000);
