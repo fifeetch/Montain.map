@@ -379,7 +379,24 @@ details.mas[open] .chev{transform:rotate(90deg)}details.mas .slist{padding:0 0 8
 .acts button.gold{background:#ffc46b;border-color:#ffc46b;color:#171d33;font-weight:700}.acts svg{width:20px;height:20px}
 .acts+.acts{margin-top:8px}
 .bn2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.bn2 div{background:#171d33;border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:2px}.bn2 span{font-size:13px;color:#c9b3c4}.bn2 b{font:800 28px/1.1 Archivo,Barlow,sans-serif;font-stretch:112%}.bn2 .f{background:#ffc46b;color:#171d33}.bn2 .f span{color:#171d33;font-weight:600}
-.ava-t{margin:0;font-size:14px;line-height:1.45}.ava-e{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}.ava-e span{display:flex;flex-direction:column;align-items:center;padding:6px 2px;border-radius:10px;font-size:11px;font-weight:600;line-height:1.2;text-align:center}.ava-e b{font-size:17px}
+#hvSta[data-u=hub] #staAll{display:none}
+#hvSta[data-u=plan] #staAll [data-u]:not([data-u=plan]),#hvSta[data-u=meteo] #staAll [data-u]:not([data-u=meteo]),#hvSta[data-u=wc] #staAll [data-u]:not([data-u=wc]),#hvSta[data-u=info] #staAll [data-u]:not([data-u=info]){display:none}
+#hvSta[data-u]:not([data-u=hub]) .dhero{height:150px}#hvSta[data-u]:not([data-u=hub]) .dbody h1{font-size:28px}
+.uvr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:18px;padding:14px 16px;border-radius:18px;background:rgba(255,196,107,.12);border:1px solid rgba(255,196,107,.4)}
+.uvs{display:flex;flex-direction:column;gap:3px;min-width:0}.uvs b{font:800 24px/1 Archivo,Barlow,system-ui,sans-serif;font-stretch:112%;white-space:nowrap}.uvs i{font:600 12px Barlow,system-ui,sans-serif;font-style:normal;color:#c9b3c4}.uvs small{font-size:12px;line-height:1.25;color:#c9b3c4}
+.uvg{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+.uvt{min-height:132px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;border-radius:22px;border:1px solid rgba(251,247,244,.14);background:#222a48;color:#fbf7f4;font:700 16px Archivo,Barlow,system-ui,sans-serif;font-stretch:112%;cursor:pointer}
+.uvt:active{transform:scale(.98)}.uvt:focus-visible{outline:2px solid #ffc46b;outline-offset:2px}
+.uvo{width:58px;height:58px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--uvc) 16%,transparent)}.uvo svg{width:28px;height:28px;color:var(--uvc)}
+.uv-plan{--uvc:#ffc46b}.uv-meteo{--uvc:#6aa8ff}.uv-wc{--uvc:#f0c9c0}.uv-info{--uvc:#c9b3c4}
+.uvsw{display:block;margin:14px auto 0}
+.uvbar{position:sticky;top:calc(max(14px,env(safe-area-inset-top)) + 54px);z-index:5;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:14px -4px 0;padding:5px;border-radius:16px;background:rgba(34,42,72,.94);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border:1px solid rgba(251,247,244,.12)}
+.uvbar button{display:flex;flex-direction:column;align-items:center;gap:3px;min-height:52px;padding:6px 2px;border:0;border-radius:12px;background:none;color:#c9b3c4;font:600 12.5px Archivo,Barlow,system-ui,sans-serif;cursor:pointer}.uvbar svg{width:20px;height:20px}
+.uvbar button[aria-selected=true]{background:#ffc46b;color:#171d33}
+.fmc{display:flex;flex-direction:column;gap:8px;margin:10px 0 14px}.fmc button{display:flex;align-items:center;gap:14px;padding:12px;border-radius:14px;border:1px solid rgba(251,247,244,.16);background:#171d33;color:#fbf7f4;text-align:left;font:inherit;cursor:pointer}.fmc button[aria-pressed=true]{border-color:#ffc46b;box-shadow:inset 0 0 0 1px #ffc46b}
+.fmc span:last-child{display:flex;flex-direction:column;gap:2px}.fmc small{color:#c9b3c4;font-size:12.5px}
+.fmpv{flex:none;width:46px;height:58px;padding:5px;border-radius:9px;background:#222a48;display:grid;gap:3px}.fmpv i{border-radius:3px;background:#c9b3c4;opacity:.55}.fmc button[aria-pressed=true] .fmpv i{background:#ffc46b;opacity:.9}
+.fmpv.r{grid-template-columns:1fr 1fr;align-content:end}.fmpv.r i{height:12px}.fmpv.r i.w{grid-column:span 2;height:8px}.fmpv.p{grid-template-columns:1fr}.fmpv.p i{height:4px}
 .ordl{list-style:none;margin:10px 0 12px;padding:0;display:flex;flex-direction:column;gap:6px}.ordl li{display:flex;align-items:center;gap:8px;min-height:48px;padding:0 6px 0 14px;border-radius:12px;background:#171d33;color:#fbf7f4;font-weight:600}.ordl li span{flex:1}.ordl button{width:44px;height:40px;border:1px solid rgba(251,247,244,.16);border-radius:10px;background:#222a48;color:#ffc46b;font-size:15px;cursor:pointer}.ordl button:disabled{opacity:.3;cursor:default}
 .mtgo,.bngo{border:0;width:100%;font:600 15px Archivo,Barlow,system-ui,sans-serif;cursor:pointer;color:#ffc46b;text-align:left}
 .bnhd{background:#ffc46b;color:#171d33;border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;gap:2px}.bnhd span{font-size:14px;font-weight:600}.bnhd b{font:800 38px/1.05 Archivo,Barlow,sans-serif;font-stretch:112%}.bnhd b.s{font-size:28px}.bnhd .l{font-size:16px}.bnhd small{font-size:14px;margin-top:4px}
@@ -2381,7 +2398,7 @@ const pth=a=>"M"+a.map(c=>P(c[0],c[1]).map(n=>n.toFixed(2)).join(",")).join("L")
 const norm=s=>String(s).normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/[-'’.]/g," ").replace(/\bst\b/g,"saint").replace(/\s+/g," ").trim();
 /* hauteur réelle de la barre du bas : sur certains téléphones (texte agrandi) elle dépasse 62 px et cachait le bas des fiches */
 addEventListener("DOMContentLoaded",()=>{const b=document.querySelector("nav.hbar");if(!b||!window.ResizeObserver)return;new ResizeObserver(()=>{const h=Math.ceil(b.getBoundingClientRect().height);if(h)document.documentElement.style.setProperty("--barh",h+"px");if(typeof fitAspect==="function")requestAnimationFrame(()=>{try{fitAspect()}catch(_){}});if(typeof sheetFit==="function")requestAnimationFrame(()=>sheetFit())}).observe(b)});
-const APPV="1.2o";
+const APPV="1.2p";
 const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const desk=()=>matchMedia("(min-width:900px)").matches;
 const calm=matchMedia("(prefers-reduced-motion:reduce)").matches;
@@ -3001,7 +3018,7 @@ const domKm=d=>Math.max(0,...S.filter(s=>d.stations.includes(s[0])).map(s=>+s[6]
 const fmtN=n=>n.toLocaleString("fr-FR");
 const altRange=L=>{let lo=1e9,hi=0;L.forEach(s=>{const v=(String(s[5]).match(/\d+/g)||[]).map(Number);if(v.length){lo=Math.min(lo,v[0]);hi=Math.max(hi,v[v.length-1])}});return lo<1e9?(lo===hi?fmtN(lo)+" m":fmtN(lo)+"–"+fmtN(hi)+" m"):""};
 const SVG=(d,c="")=>`<svg${c?` class="${c}"`:""} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
-const IC={ava:'<path d="M12 3.5 2.5 20h19z"/><path d="M12 10v4.5"/><path d="M12 17.3v.2"/>',route:'<circle cx="6" cy="19" r="2.2"/><circle cx="18" cy="5" r="2.2"/><path d="M8.2 19H15a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h6.8"/>',bus:'<rect x="4" y="3" width="16" height="14" rx="3"/><path d="M4 11h16M8 17v3M16 17v3"/>',sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/>',cam:'<rect x="3" y="6.5" width="13" height="11" rx="2.5"/><path d="m16 10.5 5-3v9l-5-3"/>',chev:'<path d="m9 5 7 7-7 7"/>',back:'<path d="M15 5 8 12l7 7"/>',star:'<path d="m12 3.5 2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.8z"/>',map:'<path d="M3 6.5 9 4l6 2.5L21 4v13.5L15 20l-6-2.5L3 20z"/><path d="M9 4v13.5M15 6.5V20"/>',cube:'<path d="M12 3 20 7.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5 12 12l8-4.5M12 12v9"/>',brush:'<path d="M14.5 4.5 19.5 9.5 11 18l-5 1 1-5z"/><path d="M13 6l5 5"/>',search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>',snow:'<path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9"/>',euro:'<path d="M17.5 6.6a6.5 6.5 0 1 0 0 10.8"/><path d="M4 10.2h9M4 13.8h9"/>',mnt:'<path d="m2.5 19 6.5-11 4.2 6.5 2.3-3.5 6 8z"/>',spot:'<path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/>',dots:'<circle cx="12" cy="5.5" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="12" cy="18.5" r="1.3"/>',dl:'<path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/>',x:'<path d="M6 6l12 12M18 6 6 18"/>',fork:'<path d="M7 3v7M4.5 3v4.5a2.5 2.5 0 0 0 5 0V3M7 10v11M17 21V3c-2.5 1.5-3.5 4.5-3.5 8h3.5"/>',tag:'<path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.4"/>'};
+const IC={info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v6"/><path d="M12 7.5v.2"/>',route:'<circle cx="6" cy="19" r="2.2"/><circle cx="18" cy="5" r="2.2"/><path d="M8.2 19H15a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h6.8"/>',bus:'<rect x="4" y="3" width="16" height="14" rx="3"/><path d="M4 11h16M8 17v3M16 17v3"/>',sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/>',cam:'<rect x="3" y="6.5" width="13" height="11" rx="2.5"/><path d="m16 10.5 5-3v9l-5-3"/>',chev:'<path d="m9 5 7 7-7 7"/>',back:'<path d="M15 5 8 12l7 7"/>',star:'<path d="m12 3.5 2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.8z"/>',map:'<path d="M3 6.5 9 4l6 2.5L21 4v13.5L15 20l-6-2.5L3 20z"/><path d="M9 4v13.5M15 6.5V20"/>',cube:'<path d="M12 3 20 7.5v9L12 21l-8-4.5v-9z"/><path d="M4 7.5 12 12l8-4.5M12 12v9"/>',brush:'<path d="M14.5 4.5 19.5 9.5 11 18l-5 1 1-5z"/><path d="M13 6l5 5"/>',search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>',snow:'<path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9"/>',euro:'<path d="M17.5 6.6a6.5 6.5 0 1 0 0 10.8"/><path d="M4 10.2h9M4 13.8h9"/>',mnt:'<path d="m2.5 19 6.5-11 4.2 6.5 2.3-3.5 6 8z"/>',spot:'<path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/>',dots:'<circle cx="12" cy="5.5" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="12" cy="18.5" r="1.3"/>',dl:'<path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/>',x:'<path d="M6 6l12 12M18 6 6 18"/>',fork:'<path d="M7 3v7M4.5 3v4.5a2.5 2.5 0 0 0 5 0V3M7 10v11M17 21V3c-2.5 1.5-3.5 4.5-3.5 8h3.5"/>',tag:'<path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.4"/>'};
 
 /* état des pistes en direct : SkiRadar (données ouvertes, attribution « skiradar.fr »), gardé 15 min */
 const SR_URL="https://api.skiradar.fr/api/v1/geo-feed?niche=montagne",SR_ALIAS={"les 7 laux":"prapoutel","autrans meaudre":"autrans meaudre en vercors","chamonix":"chamonix mont blanc","crest voland":"crest voland cohennoz","la sambuy":"la sambuy seythenex","les contamines montjoie":"les contamines","saint gervais":"saint gervais les bains","samoens":"samoens 1600","savoie grand revard":"le revard","villard de lans / correncon":"villard de lans"};
@@ -3394,7 +3411,7 @@ function pmGere(){pmMode="gere";const L=Object.keys(PO),tot=L.reduce((a,u)=>a+(P
  ${L.map(u=>{const m=PO[u];return`<div class="pmrow"><span><b>${esc(m.nom||(m.ns||[]).join(", "))}</b><small>${[m.f==="pdf"?"PDF":"Image",m.k==="img"?moS(m.o):"",m.ed,"gardé le "+dFr(m.t)].filter(Boolean).map(esc).join(" · ")}</small></span><button data-pm="del" data-u="${esc(u)}">Retirer</button></div>`}).join("")}
  <button class="gold" data-pm="close">Fermer</button>`;pmShow()}
 $("pmod").addEventListener("click",e=>{if(e.target===$("pmod")){if(pmMode==="att")return;return pmOk()}const b=e.target.closest("[data-pm]");if(!b)return;const a=b.dataset.pm;
- if(a==="ordu"||a==="ordd"){ordMove(+b.dataset.k,a==="ordu"?-1:1);return}if(a==="ordz"){ordReset();return}
+ if(a==="fm"){fmSet(b.dataset.m);return}if(a==="ordu"||a==="ordd"){ordMove(+b.dataset.k,a==="ordu"?-1:1);return}if(a==="ordz"){ordReset();return}
  if(a==="sw")b.setAttribute("aria-checked",b.getAttribute("aria-checked")!=="true");else if(a==="ok")pmOk();else if(a==="close")pmClose();else if(a==="del")poDrop(b.dataset.u);else if(a==="drop"){poDrop(b.dataset.u);pmClose()}else if(a==="gere")pmGere();else if(a==="rmap"){pmClose();mgMap(+b.dataset.i,+b.dataset.p)}else if(a==="pick"){poPick(+b.dataset.i)}else if(a==="fpick"){fpoPick(b.dataset.f)}else if(a==="fdrop"){poDrop(fpoKey(b.dataset.f)).then(fpoRefresh);pmClose()}else if(a==="keep"){pmClose();keepAuto(+b.dataset.i)}else if(a==="see"){pmClose();poOpen(+b.dataset.i)}else if(a==="part"){const v=$("pmSta").value;if(v===""){$("pmSta").focus();return}if(poPartF){const f=poPartF;poPartF=null;poFichier(+v,f)}}else if(a==="s1"){const l=b.closest("li");if(l)l.classList.add("fait")}});
 function pmOk(){if(pmMode==="fav"&&pmCtx){const sw=$("pmBody").querySelector("[data-pm=sw]"),{n,p}=pmCtx;pmClose();if(sw&&sw.getAttribute("aria-checked")==="true")poKeep(n,p).then(ok=>{if(ok)toast(`Plan de ${n} gardé sur le téléphone.`,3500);else if(poErr[p.u]==="pdf")toast("Ce PDF ne peut pas être gardé dans l'appli : le site de la station ne le permet pas. Tu peux le télécharger depuis la fiche.",8000)})}else pmClose()}
 $("pmod").addEventListener("keydown",e=>{if(e.key==="Escape")pmOk()});
@@ -3462,24 +3479,15 @@ function bnOpen(nom,b){pmMode="bn";pmCtx=null;const a=b.alt,col=(lab,rows,f)=>`<
  <p>Au-delà de 3 jours, la prévision est moins sûre. Estimation des modèles météo (<a href="https://open-meteo.com" target="_blank" rel="noopener">Open-Meteo</a>), pas une mesure de la station.</p>
  <button class="gold" type="button" data-pm="close">Fermer</button>`;pmShow();const pb=$("pmBody");pb.querySelector(".gold").focus({preventScroll:true});pb.scrollTop=0}
 function fillMeteo(s,on){const e=srOf(s[0]),a=altsOf(s);
- meteoLoad(s).then(o=>{if(!on())return;const m=meteoHTML(s,o,e);const mb=$("mtBox"),sb=$("snBox"),bb=$("bnBox");if(mb)mb.innerHTML=m.html+(o.old?`<p class="msrc">Pas de réseau : météo du ${new Date(o.t).toLocaleString("fr-FR",{weekday:"long",hour:"2-digit",minute:"2-digit"})}.</p>`:"");if(sb)sb.innerHTML=snowHTML(e,m.neige,a);if(bb){const b=bnData(o);bb.innerHTML=bnTile(b);bb.querySelector(".bngo").onclick=()=>bnOpen(s[0],b)}{const g=mb&&mb.parentNode.querySelector(".mtgo");if(g){g.hidden=false;g.onclick=()=>mtOpen(s[0],o)}}})
+ meteoLoad(s).then(o=>{if(!on())return;const m=meteoHTML(s,o,e);const mb=$("mtBox"),sb=$("snBox"),bb=$("bnBox");if(mb)mb.innerHTML=m.html+(o.old?`<p class="msrc">Pas de réseau : météo du ${new Date(o.t).toLocaleString("fr-FR",{weekday:"long",hour:"2-digit",minute:"2-digit"})}.</p>`:"");if(sb)sb.innerHTML=snowHTML(e,m.neige,a);uvMeteo(o);if(bb){const b=bnData(o);bb.innerHTML=bnTile(b);bb.querySelector(".bngo").onclick=()=>bnOpen(s[0],b)}{const g=mb&&mb.parentNode.querySelector(".mtgo");if(g){g.hidden=false;g.onclick=()=>mtOpen(s[0],o)}}})
  .catch(()=>{if(!on())return;const rt=`<button class="hm-link mretry" type="button">Réessayer</button>`,again=el=>{const b=el&&el.querySelector(".mretry");if(b)b.onclick=()=>{["mtBox","bnBox"].forEach(id=>{const x=$(id);if(x)x.innerHTML=`<p class="msrc">Chargement…</p>`});fillMeteo(s,on)}};
-  const mb=$("mtBox");if(mb){mb.innerHTML=`<p class="msrc">La météo ne répond pas (réseau trop faible ?).</p>${rt}`;again(mb)}const bb=$("bnBox");if(bb){bb.innerHTML=`<p class="msrc">Bulletin neige indisponible pour le moment (réseau trop faible ?).</p>${rt}`;again(bb)}const sb=$("snBox");if(sb)sb.innerHTML=snowHTML(e,null,a)})}
+  uvMeteoKo();const mb=$("mtBox");if(mb){mb.innerHTML=`<p class="msrc">La météo ne répond pas (réseau trop faible ?).</p>${rt}`;again(mb)}const bb=$("bnBox");if(bb){bb.innerHTML=`<p class="msrc">Bulletin neige indisponible pour le moment (réseau trop faible ?).</p>${rt}`;again(bb)}const sb=$("snBox");if(sb)sb.innerHTML=snowHTML(e,null,a)})}
 const BRA="https://meteofrance.com/meteo-montagne";
-/* tuile « Avalanche » (Fi : sous le bulletin neige) : échelle européenne 1 à 5 + lien vers le bulletin Météo-France (pas d'API ouverte sans clé : on n'affiche pas de niveau inventé) */
-const AVA=[["1","Faible","#cfe86a","#171d33"],["2","Limité","#ffe14d","#171d33"],["3","Marqué","#ff9b2e","#171d33"],["4","Fort","#ef4a3c","#fff"],["5","Très fort","#7a1020","#fff"]];
-function avaBlock(s){const m=typeof s[3]==="string"&&s[3]&&!/^\d/.test(s[3])?s[3]:"";
- return`<section class="mbox ava" data-t="ava" aria-label="Avalanche"><h2>${SVG(IC.ava)}Avalanche</h2>
- <p class="ava-t">Hors des pistes balisées, lis le bulletin d'avalanche${m?` du massif <b>${esc(m)}</b>`:" du massif"} la veille et le matin de ta sortie.</p>
- <div class="ava-e" role="list" aria-label="Échelle du risque d'avalanche">${AVA.map(([n,l,bg,c])=>`<span role="listitem" style="background:${bg};color:${c}"><b>${n}</b>${l}</span>`).join("")}</div>
- <p class="msrc">Échelle européenne du risque, de 1 à 5. Sur les pistes ouvertes, la station sécurise ; en dehors, DVA, pelle et sonde.</p>
- <a class="mlink" href="${BRA}" target="_blank" rel="noopener"><span>Voir le bulletin d'avalanche<small>Météo-France · niveau du jour par massif</small></span><em aria-hidden="true">↗</em></a></section>`}
 function meteoBlocks(s){const e=srOf(s[0]),a=altsOf(s),w=WEBCAMS[s[0]];
  return`<section class="mbox" data-t="neige" aria-label="Enneigement"><h2>${SVG(IC.snow)}Enneigement</h2><div id="snBox">${snowHTML(e,null,a)}</div></section>
  <section class="mbox" data-t="meteo" aria-label="Météo"><h2>${SVG(IC.sun)}Météo</h2><div id="mtBox"><p class="msrc">Chargement de la météo…</p></div>
  <button class="mlink mtgo" type="button" hidden><span>Voir la météo détaillée<small>Heure par heure · limite du gel · 7 jours</small></span><em aria-hidden="true">›</em></button></section>
  <section class="mbox" data-t="bn" aria-label="Bulletin neige"><h2>${SVG(IC.snow)}Bulletin neige</h2><div id="bnBox"><p class="msrc">Chargement…</p></div></section>
- ${avaBlock(s)}
  <section class="mbox" id="wcSec" data-t="wc" aria-label="Webcams"${w||wcOK()?"":" hidden"}><h2>${SVG(IC.cam)}Webcams</h2><div id="wcBox"></div>${w?`<a class="mlink" href="${esc(w)}" target="_blank" rel="noopener"><span>Toutes les webcams de la station<small>${esc(new URL(w).hostname.replace(/^www\./,""))}</small></span><em aria-hidden="true">↗</em></a>`:""}</section>`}
 /* webcams : API Windy Webcams v3 (clé gratuite, limitée aux sites *.github.io ; liens d'image valables 10 min, donc redemandés à chaque ouverture) */
 const WINDY_KEY="2x67vamGjPBGOS8KFroKAew5tmCUDlTd",WC={};
@@ -4046,6 +4054,7 @@ function hshSet(){const nOff=Object.keys(PO).length,canInst=!STANDALONE&&locatio
  ${A('data-hsh="acc"',"Mes favoris sur l'accueil",`${accList().length}/${ACC_MAX} choisis · ${favs.length} favori${favs.length>1?"s":""}`)}
  ${A('data-hsh="plans"',"Plans sur le téléphone",nOff?`${nOff} plan${nOff>1?"s":""} gardé${nOff>1?"s":""}`:"Aucun pour l'instant")}
  ${A('data-hsh="pts"',"Mes points","Tes lieux à toi, dans l'onglet Favoris")}
+ ${A('data-hsh="fiche"',"Affichage de la fiche station",FMN[fmode()])}
  ${Object.keys(HL).length?`<p class="hsh-k">Cartes 3D hors ligne</p>${Object.entries(HL).map(([z,m])=>`<div class="hsh-hl"><span><b>${esc(m.n)}</b><small>${moS(m.o)} · gardée le ${dFr(m.t)}</small></span><button data-hsh="hldrop" data-z="${esc(z)}">Retirer</button></div>`).join("")}`:""}
  ${canInst?A('data-hsh="inst"',"Installer l'appli","Une icône sur ton téléphone, même sans réseau"):""}
  <p class="hsh-src"><b style="color:#fbf7f4">À propos et sources</b> · version ${APPV}<br>Pistes et remontées : © contributeurs OpenStreetMap, OpenSkiMap. Relief : AWS Terrain Tiles. État des pistes, forfaits : skiradar.fr. Météo : Open-Meteo. Webcams : Windy.com. Contours : IGN. Les chiffres marqués ≈ sont approximatifs.</p>`}
@@ -4053,6 +4062,7 @@ $("hsh").addEventListener("click",e=>{if(e.target===$("hsh")){hshClose();return}
  if(h==="x"){hshClose();return}
  if(h==="sta"){hshClose(0,()=>nav({v:"sta",i,from:"home"}));return}
  if(h==="acc"){hshClose(0,()=>nav({v:"acc"}));return}
+ if(h==="fiche"){hshClose(0,()=>fmOpen());return}
  if(h==="plans"){hshClose(0,()=>{Object.keys(PO).length?pmGere():toast("Aucun plan gardé pour l'instant : touche « Plan » sur un favori.")});return}
  if(h==="pts"){hshClose(0,()=>{nav({v:"fav"});setTimeout(()=>{const x=$("hvFav").querySelector(".xh");x&&x.scrollIntoView({block:"start"})},80)});return}
  if(h==="inst"){hshClose(0,instGo);return}
@@ -4249,19 +4259,48 @@ function drawSta(i){const s=S[i];if(!s)return nav({v:"home"},false);const pc=pca
   :`<section class="etat"><div class="eh"><h2>Aujourd'hui</h2></div><p>${SR?"Pas de relevé de pistes ouvertes pour cette station dans les données ouvertes.":srKo?"État des pistes indisponible pour le moment (pas de réseau ?).":"Chargement de l'état des pistes…"}</p></section>`;
  $("hvSta").innerHTML=`<div class="dfix"><div class="dtop"><button class="dback" data-act="back">${SVG(IC.back)}Retour</button><span class="dtr"><button class="dstar dmenu" data-act="smenu" aria-expanded="false" aria-controls="smn" aria-label="Aller à une rubrique (météo, venir, la station…)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><button class="dstar" data-act="fav" data-i="${i}" aria-pressed="${f}" aria-label="${f?"Retirer des favoris":"Ajouter aux favoris"}"><svg viewBox="0 0 24 24" fill="${f?"currentColor":"none"}" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true">${IC.star}</svg></button></span></div><div class="smn" id="smn" role="menu" hidden></div></div><div class="dhero"><img src="${src}" alt=""${pos?` style="${pos}"`:""}></div>
  <div class="hv-pad dbody"><p class="kick">${many?"Station du domaine "+esc(d.nom):"Station"} · ${DEPN[s[8]]}</p><h1>${esc(s[0])}</h1><p class="hm-sub">${esc(s[3])} · station ${T[s[4]].toLowerCase()}</p>
+ ${uvHub(i,s,e)}<div id="staAll"><div data-u="plan">
  ${pc||""}${d&&ILLU.includes(d.id)?`<div class="acts"><button${pc?"":' class="gold"'} data-act="pil" data-d="${DOMS.indexOf(d)}" data-s="${i}">${SVG(IC.brush)}${pc?"Plan illustré":"Plan des pistes"}</button></div><div class="acts"><button data-act="s2d" data-i="${i}">${SVG(IC.map)}Vue du dessus</button><button data-act="s3d" data-i="${i}">${SVG(IC.cube)}En 3D</button></div>`:`<div class="acts"><button${pc?"":' class="gold"'} data-act="s2d" data-i="${i}">${SVG(IC.map)}${pc?"Vue du dessus":d?"Plan centré ici":"Voir sur la carte"}</button><button data-act="s3d" data-i="${i}">${SVG(IC.cube)}En 3D</button></div>`}
- ${hlCard(zoneOfSta(i),s[0]).replace(/^<(\w+) /,`<$1 data-nom="${esc(s[0])}" `)}
+ ${hlCard(zoneOfSta(i),s[0]).replace(/^<(\w+) /,`<$1 data-nom="${esc(s[0])}" `)}</div>
  <div id="staT"><div data-t="etat">${etat}</div>
  ${meteoBlocks(s)}
  <div data-t="fond">${fondNear(s[0])}</div><div data-t="raq" id="rqNear"></div>
  ${infoBlocks(s,e,d)}</div>
- ${pc&&!(d&&PLAN_OFF[d.id])?"":offBlock(d,s[0])}
- ${many?`<div class="acts"><button data-act="dom" data-d="${DOMS.indexOf(d)}">Voir le domaine ${esc(d.nom)}</button></div>`:""}
- <p class="srnote">${SR?'Sources : <a href="https://skiradar.fr" target="_blank" rel="noopener">skiradar.fr</a> (ANMSM, sites des stations, ESF, DATAtourisme, Météo-France). ':""}≈ chiffres approximatifs, à vérifier sur le site officiel.</p></div>`;ordApply()}
+ <div data-u="plan">${pc&&!(d&&PLAN_OFF[d.id])?"":offBlock(d,s[0])}</div>
+ <div data-u="info">${many?`<div class="acts"><button data-act="dom" data-d="${DOMS.indexOf(d)}">Voir le domaine ${esc(d.nom)}</button></div>`:""}
+ <p class="srnote">${SR?'Sources : <a href="https://skiradar.fr" target="_blank" rel="noopener">skiradar.fr</a> (ANMSM, sites des stations, ESF, DATAtourisme, Météo-France). ':""}≈ chiffres approximatifs, à vérifier sur le site officiel.</p></div></div></div>`;ordApply();uvApply()}
+
+/* ===== fiche station en « univers » (Fi : le nom de la station puis 4 grandes tuiles qui mènent à des univers) =====
+   Affichage choisi par l'utilisateur (montain-fiche) : "g" univers en grille 2×2 (défaut), "c" univers en grandes cartes, "p" tout sur une page (modèle d'avant).
+   Tout le contenu reste dans la page (#staAll, les remplissages météo / webcams / venir… visent leurs id) ; le hub le cache,
+   un univers (HV.u) ne montre que les blocs data-u de son groupe. Les tuiles du hub reçoivent un aperçu en direct (uvMeteo, uvWebcams). */
+const FM_KEY="montain-fiche",FMN={r:"Résumé + 4 tuiles",p:"Tout sur une page"};
+const fmode=()=>store.get(FM_KEY,"r")==="p"?"p":"r";
+const UV=[["plan","Plans","Plans & aujourd'hui"],["meteo","Météo","Météo & neige"],["wc","Webcams","Webcams"],["info","Infos","Infos pratiques"]];
+const UMAP={etat:"plan",neige:"meteo",meteo:"meteo",bn:"meteo",wc:"wc"};
+const UVIC=()=>({plan:IC.map,meteo:IC.sun,wc:IC.cam,info:IC.info});
+/* hub validé par Fi (maquette C) : les chiffres du jour dans un bandeau, puis 4 grandes tuiles simples (icône + nom) */
+function uvHub(i,s,e){if(fmode()==="p")return"";const u=HV&&HV.v==="sta"&&HV.u,ic=UVIC();
+ if(u)return`<div class="uvbar" role="tablist" aria-label="Rubriques">${UV.map(([k,l])=>`<button role="tab" data-act="uvgo" data-k="${k}" aria-selected="${k===u}">${SVG(ic[k])}${l}</button>`).join("")}</div>`;
+ const st=(id,v,l)=>`<div class="uvs" id="${id}"><b>${v}</b><small>${l}</small></div>`;
+ return`<div class="uvr" aria-label="Aujourd'hui en bref">${hasP(e)?st("uvR-p",`${e.p[0]}<i>/${e.p[1]}</i>`,"pistes ouvertes"):st("uvR-p","–","pistes : pas de relevé")}${st("uvR-t","…","météo en haut")}${st("uvR-n","…","neige d'ici 3 jours")}</div>
+ <nav class="uvg" aria-label="Rubriques de la station">${UV.map(([k,l])=>`<button class="uvt uv-${k}" data-act="uvgo" data-k="${k}"><span class="uvo">${SVG(ic[k])}</span>${l}</button>`).join("")}</nav>
+ <button class="hm-link uvsw" type="button" data-act="fmode">Affichage : ${FMN.r} · changer</button>`}
+function uvApply(){const h=$("hvSta");if(!h)return;const m=fmode();h.dataset.fm=m;if(m==="p"){delete h.dataset.u;return}h.dataset.u=HV.u||"hub";
+ const c=$("staT");if(c)[...c.children].forEach(el=>{el.dataset.u=UMAP[el.dataset.t]||"info"})}
+function uvMeteo(o){const t=$("uvR-t"),n=$("uvR-n");if(!t)return;const c=o.haut.current||{},[,lab]=wIco(c.weather_code),b=bnData(o),x=b.f[3][1];
+ t.innerHTML=`<b>${c.temperature_2m!=null?Math.round(c.temperature_2m)+"°":"–"}</b><small>${esc((lab||"météo").toLowerCase())}${b.one?"":" en haut"}</small>`;
+ if(n)n.innerHTML=x>=1?`<b>+${x}<i> cm</i></b><small>d'ici 3 jours</small>`:`<b>0<i> cm</i></b><small>pas de neige prévue</small>`}
+function uvMeteoKo(){["uvR-t","uvR-n"].forEach(id=>{const x=$(id);if(x&&x.querySelector("b").textContent==="…")x.querySelector("b").textContent="–"})}
+function fmOpen(){pmMode="bn";pmCtx=null;const m=fmode(),pv={r:'<i class="w"></i><i></i><i></i><i></i><i></i>',p:'<i></i><i></i><i></i><i></i><i></i><i></i>'},
+  sub={r:"Les chiffres du jour en haut, puis 4 tuiles : Plans, Météo, Webcams, Infos.",p:"L'affichage d'avant : toutes les tuiles à la suite."};
+ $("pmBody").innerHTML=`<h2 id="pmT">Affichage de la fiche station</h2><div class="fmc">${["r","p"].map(k=>`<button type="button" data-pm="fm" data-m="${k}" aria-pressed="${k===m}"><span class="fmpv ${k}" aria-hidden="true">${pv[k]}</span><span><b>${FMN[k]}</b><small>${sub[k]}</small></span></button>`).join("")}</div>
+ <button class="gold" type="button" data-pm="close">Fermer</button>`;pmShow();$("pmBody").scrollTop=0}
+function fmSet(m){store.set(FM_KEY,m);pmClose();toast(`Fiche station : ${FMN[m]}.`,2200);if(HV.v==="sta"&&!$("home").hidden){const st=Object.assign({},HV);delete st.u;nav(st,false);try{history.replaceState(st,"")}catch(_){}}}
 
 /* ordre des tuiles de la fiche station (Fi : chacun range ses tuiles lui-même) : liste de clés gardée sous montain-tuiles, même ordre pour toutes les stations ;
    une tuile ajoutée plus tard dans l'appli se place derrière sa voisine d'origine */
-const TUI=[["etat","Aujourd'hui"],["neige","Enneigement"],["meteo","Météo"],["bn","Bulletin neige"],["ava","Avalanche"],["wc","Webcams"],["fond","Ski de fond à proximité"],["raq","Raquettes à proximité"],["forf","Forfaits"],["bons","Bons plans"],["sta","La station"],["sur","Sur place"],["venir","Venir"],["manger","Manger"]],TUI_KEY="montain-tuiles";
+const TUI=[["etat","Aujourd'hui"],["neige","Enneigement"],["meteo","Météo"],["bn","Bulletin neige"],["wc","Webcams"],["fond","Ski de fond à proximité"],["raq","Raquettes à proximité"],["forf","Forfaits"],["bons","Bons plans"],["sta","La station"],["sur","Sur place"],["venir","Venir"],["manger","Manger"]],TUI_KEY="montain-tuiles";
 function ordGet(){const D=TUI.map(x=>x[0]);let L=store.get(TUI_KEY,null);L=Array.isArray(L)?L.filter((k,j)=>D.includes(k)&&L.indexOf(k)===j):[];
  D.forEach((k,j)=>{if(L.includes(k))return;let p=-1;for(let q=j-1;q>=0&&p<0;q--)p=L.indexOf(D[q]);L.splice(p+1,0,k)});return L}
 function ordApply(){const c=$("staT");if(!c)return;ordGet().forEach(k=>{const el=c.querySelector(`:scope>[data-t="${k}"]`);if(el)c.appendChild(el)})}
@@ -4279,10 +4318,10 @@ function ordReset(){store.set(TUI_KEY,null);ordApply();ordDraw();toast("Ordre d'
    depuis les titres présents (une tuile sans donnée n'apparaît pas, les tuiles remplies plus tard sont prises à l'ouverture) */
 let SMT=[];
 function smToggle(open){const m=$("smn"),b=$("hvSta").querySelector("[data-act=smenu]");if(!m)return;open=open==null?m.hidden:open;
- if(open){const hs=[...$("hvSta").querySelectorAll(".dbody h2")].filter(h=>h.offsetParent);SMT=hs;
+ if(open){const hs=[...$("hvSta").querySelectorAll(".dbody h2")].filter(h=>h.offsetParent);SMT=hs;const hub=$("hvSta").dataset.u==="hub",uic=UVIC();
   const txt=h=>[...h.childNodes].filter(n=>n.nodeType===3||n.tagName==="SPAN"&&!n.className).map(n=>n.textContent).join("").trim()||h.textContent.trim();
   const UP='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6.5 9 4l6 2.5L21 4v13.5L15 20l-6-2.5L3 20z"/></svg>',DOT='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="12" r="4"/></svg>';
-  m.innerHTML=`<button role="menuitem" data-act="smgo" data-k="-1">${UP}Plans et 3D</button>`+hs.map((h,k)=>{const ic=h.querySelector("svg");return`<button role="menuitem" data-act="smgo" data-k="${k}">${ic?ic.outerHTML:/^Aujourd/.test(txt(h))?SVG('<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>'):/^Plan/.test(txt(h))?UP:DOT}${esc(txt(h))}</button>`}).join("")+`<button role="menuitem" class="smord" data-act="smord">${SVG('<path d="M7 4v16M4 7l3-3 3 3M17 20V4M14 17l3 3 3-3"/>')}Changer l'ordre des tuiles</button>`}
+  m.innerHTML=(hub?UV.map(([k,,t])=>`<button role="menuitem" data-act="uvgo" data-k="${k}">${SVG(uic[k])}${t}</button>`).join(""):`<button role="menuitem" data-act="smgo" data-k="-1">${UP}${HV.u?"Haut de la page":"Plans et 3D"}</button>`+hs.map((h,k)=>{const ic=h.querySelector("svg");return`<button role="menuitem" data-act="smgo" data-k="${k}">${ic?ic.outerHTML:/^Aujourd/.test(txt(h))?SVG('<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>'):/^Plan/.test(txt(h))?UP:DOT}${esc(txt(h))}</button>`}).join(""))+`<button role="menuitem" class="smord" data-act="fmode">${SVG('<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>')}Affichage de la fiche</button><button role="menuitem" class="smord" data-act="smord">${SVG('<path d="M7 4v16M4 7l3-3 3 3M17 20V4M14 17l3 3 3-3"/>')}Changer l'ordre des tuiles</button>`}
  m.hidden=!open;if(b)b.setAttribute("aria-expanded",open)}
 function smGo(k){smToggle(false);const H=$("home"),h=SMT[k];if(k<0||!h){H.scrollTo({top:0,behavior:"smooth"});return}
  const el=h.closest(".mbox,section")||h,top=el.getBoundingClientRect().top-H.getBoundingClientRect().top+H.scrollTop-70;H.scrollTo({top:Math.max(0,top),behavior:"smooth"})}
@@ -4327,6 +4366,8 @@ $("home").addEventListener("click",e=>{const el=e.target.closest("[data-go],[dat
  if(a==="hlsave"){hlSave(ds.z,ds.n);return}
  if(a==="hldrop"){const m=HL[ds.z];if(m&&confirm(`Retirer la carte 3D de ${m.n} du téléphone ?`))hlDrop(ds.z);return}
  if(a==="smgo"){smGo(+ds.k);return}
+ if(a==="uvgo"){smToggle(false);const rep=!!HV.u,st=Object.assign({},HV,{u:ds.k});nav(st,!rep);if(rep)try{history.replaceState(st,"")}catch(_){}return}
+ if(a==="fmode"){smToggle(false);fmOpen();return}
  if(a==="smord"){smToggle(false);ordOpen();return}
  if(a==="fav"){toggleFav(S[+ds.i][0]);return}
  if(a==="pil"){nav(ds.s!=null?{v:"illu",d:+ds.d,s:+ds.s}:{v:"illu",d:+ds.d});return}
