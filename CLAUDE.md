@@ -361,3 +361,9 @@
 - Fi : garder uniquement le fond IGN et retirer ce qu'on avait « peint » (noms des villes, routes, lacs). Choix « Relief » retiré du panneau : il reste **Plan IGN · Photo IGN** (un ancien choix `relief` gardé devient `plan`). Notre relief reste dessous comme secours (tuile manquante, pas de réseau).
 - Avec le Plan IGN : villes (`vi`), routes, lacs (et le Léman), courbes masqués (`IGNDUP`, `body.ign-plan`) et leurs interrupteurs cachés dans Calques ; l'interrupteur « Relief » est toujours caché. Avec Photo IGN, ces calques restent proposés (la photo n'a pas de noms). Pistes, remontées, stations, sommets, cols, points utiles, mes points : inchangés.
 - `setFdc` relance `applyLays()` (avant, passer de Plan à Photo ne réaffichait pas les calques). Cache `montain-map-v1.2c`.
+
+## Recherche des villages et lieux-dits (IGN, 16 déc. 2026)
+- Fi : taper un village (pas seulement les 73 stations et 107 villes de data.js) doit le trouver. Service de recherche de l'IGN (Géoplateforme, `data.geopf.fr/geocodage/completion`, sans clé, `type=PositionOfInterest&terr=73,74,38`) : communes, villages, lieux-dits, sommets, cols…
+- `geoFetch(raw,loc,done)` (attente 280 ms, requête précédente annulée, cache `GEO.c` en mémoire), seulement les lieux dont le nom contient les mots tapés (sinon 4 premiers), doublons commune / lieu-dit retirés, communes d'abord. Rien sans réseau ni en mode plan (`geoCan`).
+- Barre de la carte : nos résultats d'abord, puis « Villes, villages et lieux-dits (IGN) » (`sugDraw`, `k:"g"`). Explorer (alpin) : section sous les stations (`#xgeo`, `EXG`, boutons `.xgp`). Toucher = `goPlace(o)` : carte complète (quitte la zone `Z2`), zoom sur le lieu, repère rose avec le nom (`#L-gq`, `drawGeoPin`, effacé par ×).
+- sw.js ne garde plus que les tuiles (`/wmts`) dans `montain-ign`, pas les réponses de recherche. Cache `montain-map-v1.2d`.

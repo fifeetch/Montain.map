@@ -134,7 +134,7 @@ select{font:inherit;font-size:16px;min-height:44px;border-radius:12px;padding:0 
 .poif{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}.poif button{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;padding:4px 10px 4px 5px;font:600 13px Barlow,system-ui,sans-serif}.poif button[aria-pressed=false]{opacity:.45}
 .pic{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:6px;color:#fff;flex:none}.pic svg.i{width:16px;height:16px;stroke-width:2.4}
 #map .sv rect{stroke:#fff;stroke-width:1.5}#map .sv use{color:#fff;stroke:#fff;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}#map .sv{cursor:pointer}
-#map .me-acc{fill:rgba(37,99,201,.15);stroke:rgba(37,99,201,.5);vector-effect:non-scaling-stroke;stroke-width:1px}#map .me-dot{fill:#2563c9;stroke:#fff;stroke-width:3}
+#map .me-acc{fill:rgba(37,99,201,.15);stroke:rgba(37,99,201,.5);vector-effect:non-scaling-stroke;stroke-width:1px}#map .me-dot{fill:#2563c9;stroke:#fff;stroke-width:3}#map .gq{pointer-events:none}.xgp{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:8px 12px;border:0;border-radius:12px;background:none;color:inherit;text-align:left;font:inherit}.xgp b{display:block}.xgp small{display:block;opacity:.75;font-size:12.5px}.xgp .gic{width:12px;height:12px;border-radius:50%;background:#c2255c;border:2px solid #fff;flex:none}.xsrc{font-size:11px;opacity:.6;margin:6px 12px}#map .gq circle{fill:#c2255c;stroke:#fff}#map .gq text{fill:#171d33;stroke:#fff;paint-order:stroke;font-weight:700;text-anchor:middle;font-family:Barlow,system-ui,sans-serif}.sug .gsep{font-size:12px;color:var(--mute);padding:8px 12px 2px;pointer-events:none}.sug .gic{width:12px;height:12px;border-radius:50%;background:#c2255c;border:2px solid #fff;box-shadow:0 0 0 1px #c2255c;flex:none}
 .fab{position:absolute;right:12px;top:12px;display:flex;flex-direction:column;gap:8px;z-index:12;align-items:flex-end}
 .fbtn{height:48px;min-width:48px;padding:0 14px;border-radius:24px;border:1px solid var(--line);background:var(--panel);color:var(--ink);box-shadow:var(--shadow);display:inline-flex;align-items:center;gap:8px;font-weight:600}
 .fbtn[aria-expanded=true]{background:var(--acc);color:var(--acc-ink);border-color:transparent}
@@ -664,7 +664,7 @@ body:not(.athome) .hbar{max-width:none;justify-content:center}body:not(.athome) 
  <h1>Montain.map</h1></div>
  <div class="search" role="search">
   <svg class="i lo"><use href="#ic-search"/></svg>
-  <input id="q" type="search" placeholder="Chercher une station ou une ville" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="sug" aria-autocomplete="list" aria-label="Chercher une station ou une ville">
+  <input id="q" type="search" placeholder="Une station, une ville, un village" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="sug" aria-autocomplete="list" aria-label="Chercher une station, une ville ou un village">
   <button class="clr" id="qx" aria-label="Effacer la recherche" hidden>×</button>
   <ul id="sug" role="listbox" hidden></ul>
  </div>
@@ -707,7 +707,7 @@ body:not(.athome) .hbar{max-width:none;justify-content:center}body:not(.athome) 
   <svg id="map" viewBox="0 0 1000 1023" role="img" aria-label="Carte de la Savoie, de la Haute-Savoie et de l'Isère">
    <g id="vp">
     <g id="nbs"></g><path class="lake" id="leman"/><g id="deps"></g><g id="L-re"></g><g id="L-ign"></g><g id="dlab"></g>
-    <g id="L-cn"></g><g id="L-la"></g><g id="L-ro"></g><g id="L-rn"></g><g id="L-au"></g><g id="L-ra"></g><g id="L-fd"></g><g id="L-rq"></g><g id="L-sk"></g><g id="L-tr"></g><g id="L-it"></g><g id="L-pi"></g><g id="L-pn"></g><g id="regs"></g><g id="L-so"></g><g id="L-rf"></g><g id="L-co"></g><g id="L-vi"></g><g id="L-st"></g><g id="L-sv"></g><g id="L-mi"></g><g id="L-me"></g>
+    <g id="L-cn"></g><g id="L-la"></g><g id="L-ro"></g><g id="L-rn"></g><g id="L-au"></g><g id="L-ra"></g><g id="L-fd"></g><g id="L-rq"></g><g id="L-sk"></g><g id="L-tr"></g><g id="L-it"></g><g id="L-pi"></g><g id="L-pn"></g><g id="regs"></g><g id="L-so"></g><g id="L-rf"></g><g id="L-co"></g><g id="L-vi"></g><g id="L-st"></g><g id="L-sv"></g><g id="L-mi"></g><g id="L-gq"></g><g id="L-me"></g>
    </g>
   </svg>
   <canvas id="gl" aria-label="Vue 3D du relief"></canvas>
@@ -2695,16 +2695,36 @@ function buildIndex(){IDX=[...S.map((s,i)=>({k:"s",i,n:s[0],sub:`Station · ${s[
 ...(PLAN?pisteIdx():[]),...DOMS.map((d,i)=>({k:"d",i,n:d.nom,sub:"Domaine skiable · plan des pistes",ic:`<svg class="i" style="width:18px;height:18px"><use href="#ic-map"/></svg>`,w:4}))];IDX.forEach(o=>o.q=norm(o.n))}
 function hl(n,q){const a=norm(n);const p=a.indexOf(q);if(p<0||a.length!==n.length)return esc(n);return esc(n.slice(0,p))+"<mark>"+esc(n.slice(p,p+q.length))+"</mark>"+esc(n.slice(p+q.length))}
 function suggest(){const raw=$("q").value,q=norm(raw);$("qx").hidden=!raw;if(!q){hideSug();return}
-hits=IDX.map(o=>{const p=o.q.indexOf(q);if(p<0)return null;const sc=(p===0?100:o.q.includes(" "+q)?60:20)+o.w-(o.q.length/50);return[sc,o]}).filter(Boolean).sort((a,b)=>b[0]-a[0]).slice(0,8).map(x=>x[1]);hi=hits.length?0:-1;
-$("sug").innerHTML=hits.length?hits.map((o,j)=>`<li role="option" id="o${j}" data-j="${j}" aria-selected="${j===hi}">${o.ic}<span><b>${hl(o.n,q)}</b><small>${esc(o.sub)}</small></span></li>`).join(""):`<li class="none" role="option" aria-disabled="true">Aucun résultat pour « ${esc(raw)} »</li>`;
+const loc=IDX.map(o=>{const p=o.q.indexOf(q);if(p<0)return null;const sc=(p===0?100:o.q.includes(" "+q)?60:20)+o.w-(o.q.length/50);return[sc,o]}).filter(Boolean).sort((a,b)=>b[0]-a[0]).slice(0,8).map(x=>x[1]);
+sugDraw(raw,q,loc,geoCan(raw)?"wait":null);geoFetch(raw,loc,g=>{if($("q").value===raw)sugDraw(raw,q,[...loc,...g.slice(0,Math.max(4,10-loc.length))],"done")})}
+function sugDraw(raw,q,L,gst){hits=L;hi=hits.length?0:-1;const k=hits.findIndex(o=>o.k==="g");
+$("sug").innerHTML=(hits.length?hits.map((o,j)=>(j===k?`<li class="gsep" role="presentation">Villes, villages et lieux-dits (IGN)</li>`:"")+`<li role="option" id="o${j}" data-j="${j}" aria-selected="${j===hi}">${o.ic}<span><b>${hl(o.n,q)}</b><small>${esc(o.sub)}</small></span></li>`).join(""):"")
+ +(gst==="wait"?`<li class="none" role="option" aria-disabled="true">Recherche des villages…</li>`:!hits.length?`<li class="none" role="option" aria-disabled="true">Aucun résultat pour « ${esc(raw)} »</li>`:"");
 $("sug").hidden=false;$("q").setAttribute("aria-expanded",true)}
+/* ===== recherche IGN : communes, villages, lieux-dits (Géoplateforme, sans clé ; réseau nécessaire) ===== */
+const GEO={t:0,ab:null,pin:null,c:new Map()};
+const geoCan=raw=>norm(raw).length>=3&&navigator.onLine!==false&&!PLAN;
+function geoFetch(raw,loc,done){clearTimeout(GEO.t);if(GEO.ab)GEO.ab.abort();if(!geoCan(raw))return;const q=norm(raw),skip=new Set(loc.map(o=>o.q)),fin=R=>done(R.filter(o=>!skip.has(o.q)));
+ if(GEO.c.has(q))return fin(GEO.c.get(q));
+ GEO.t=setTimeout(async()=>{const ab=GEO.ab=new AbortController();let R=[];
+  try{const r=await fetch("https://data.geopf.fr/geocodage/completion/?type=PositionOfInterest&terr=73,74,38&maximumResponses=15&text="+encodeURIComponent(raw.trim()),{signal:ab.signal});const j=await r.json();const seen=new Set();
+   for(const o of j.results||[]){const n=(o.names||[])[0]||String(o.fulltext||"").split(",")[0];if(!n||!isFinite(o.x)||!isFinite(o.y))continue;const zip=String(o.zipcode||""),key=norm(n)+"|"+zip;if(seen.has(key))continue;seen.add(key);
+    const t=o.poiType||[],com=t.includes("commune"),kd=com?"Commune":String(t[0]||o.kind||"Lieu").replace(/^./,c=>c.toUpperCase()),dep=DEPN[zip.slice(0,2)]||zip,city=o.city&&norm(o.city)!==norm(n)?o.city+" · ":"";
+    R.push({k:"g",n,q:norm(n),lo:o.x,la:o.y,com,sub:`${kd} · ${city}${dep}`,ic:`<span class="gic"></span>`})}
+   {const w=q.split(" ").filter(x=>x.length>1),f=R.filter(o=>w.every(x=>o.q.includes(x)));R=f.length?f:R.slice(0,4)}R.sort((a,b)=>(b.q.startsWith(q)-a.q.startsWith(q))||(b.com-a.com));GEO.c.set(q,R)}catch(e){if(ab.signal.aborted)return}
+  if(GEO.ab===ab)fin(R)},280)}
+function goPlace(o){const[x,y]=P(o.lo,o.la);GEO.pin={x,y,n:o.n};closeSheet();
+ const fly=()=>{drawGeoPin();requestAnimationFrame(()=>{flyTo(around(x,y,o.com?45:25));if(three&&is3d&&!ZONE)focus3d(x,y)})};
+ if(!$("home").hidden||Z2||(three&&is3d&&ZONE)){nav({v:"carte",all:1});setTimeout(fly,80)}else{setTab("map");fly()}}
+function drawGeoPin(){const L=$("L-gq");if(!L)return;const p=GEO.pin;if(!p){L.innerHTML="";return}const u=vb.w/rect().w;L.innerHTML=`<g class="gq"><circle cx="${p.x}" cy="${p.y}" r="${7*u}" style="stroke-width:${2.5*u}"/><text x="${p.x}" y="${p.y-13*u}" style="font-size:${14*u}px;stroke-width:${4*u}">${esc(p.n)}</text></g>`}
+onSet.push(()=>{if(GEO.pin)drawGeoPin()});
 function hideSug(){$("sug").hidden=true;$("q").setAttribute("aria-expanded",false)}
-function pick(j){const o=hits[j];if(!o)return;$("q").value=o.n;hideSug();$("q").blur();if(o.k==="p")goPiste(o.di,o.t,o.i);else if(o.k==="d")planDom(DOMS[o.i]);else goTo(o.k,o.i)}
+function pick(j){const o=hits[j];if(!o)return;$("q").value=o.n;hideSug();$("q").blur();if(o.k==="g")goPlace(o);else if(o.k==="p")goPiste(o.di,o.t,o.i);else if(o.k==="d")planDom(DOMS[o.i]);else goTo(o.k,o.i)}
 function mv(d){if(!hits.length)return;hi=(hi+d+hits.length)%hits.length;$("sug").querySelectorAll("li").forEach((l,j)=>l.setAttribute("aria-selected",j===hi));$("q").setAttribute("aria-activedescendant","o"+hi)}
 $("q").addEventListener("input",suggest);$("q").addEventListener("focus",()=>{if($("q").value)suggest()});
 $("q").addEventListener("keydown",e=>{if(e.key==="ArrowDown"){e.preventDefault();mv(1)}else if(e.key==="ArrowUp"){e.preventDefault();mv(-1)}else if(e.key==="Enter"){e.preventDefault();if($("sug").hidden)suggest();pick(Math.max(0,hi))}else if(e.key==="Escape"){hideSug()}});
 $("sug").addEventListener("click",e=>{const li=e.target.closest("li[data-j]");if(li)pick(+li.dataset.j)});
-$("qx").onclick=()=>{$("q").value="";$("qx").hidden=true;hideSug();$("q").focus()};
+$("qx").onclick=()=>{$("q").value="";GEO.pin=null;drawGeoPin();$("qx").hidden=true;hideSug();$("q").focus()};
 
 /* ===== ajout de points ===== */
 let pending=null;
@@ -3130,7 +3150,7 @@ let hmEdit=false;
 const subOf=s=>{const d=domOf(s[0]);return(d&&d.stations.length>1?d.nom:s[3])+" · "+s[5]};
 
 /* écrans */
-let HV={v:"home"},expQ="",expDp="",expK="alpin",expS="hiver";
+let EXG=[],HV={v:"home"},expQ="",expDp="",expK="alpin",expS="hiver";
 const SVG2=id=>`<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#${id}"/></svg>`;
 const XI=d=>`<svg class="xi" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`,XACT={hiver:[["alpin","Alpin",'<path class="f" d="M10 7 7.4 11.5l1.4 1.1 1.2-1.2 1.3 1.3 1.3-1.2z"/><path d="M2.5 20 10 7l7.5 13M13.6 13.2 16 9l5.5 11h-19"/>'],["fond","Fond",'<circle cx="14.6" cy="4.1" r="1.8"/><path d="M13.7 6.5 11.1 11.7l2.4 2.9.2 4.2M11.1 11.7l-2.6 3.2-2.9 2.4M13.1 7.7l3.3 2.1-1 9M12.6 8.2l-3 2.2-5.1 5.4"/><path d="M9.6 18.9h11.9M2.4 16.4l6.4 2.3"/>'],["raq","Raquettes",'<path class="f" d="M6.5 8h2.6v3H6.5zM15 10h2.6v3H15z"/><path d="M7.8 2.6c2.2 0 3.3 3.1 3.3 6.4 0 3.6-1.6 6.9-3.3 9.8-1.7-2.9-3.3-6.2-3.3-9.8 0-3.3 1.1-6.4 3.3-6.4zM4.9 11.6h5.8M16.3 4.6c2.2 0 3.3 3.1 3.3 6.4 0 3.6-1.6 6.9-3.3 9.8-1.7-2.9-3.3-6.2-3.3-9.8 0-3.3 1.1-6.4 3.3-6.4zM13.4 13.6h5.8"/>'],["rdo","Ski rando",'<path class="f" d="M2.5 20.5 11.5 5.5l9.5 15z"/><path d="M2.5 20.5 11.5 5.5l9.5 15zM11.5 5.5V2.3l3.3 1.2-3.3 1.2"/><path class="d" d="M6.8 18.6 13 16.6l-4.4-2.4 4.7-1.9-2.4-2.3"/>']],
  ete:[["e-ra","Rando",'<circle cx="13" cy="4" r="1.6"/><path d="m11 8-2 6 3 2 1 5M11 8l3 3 3 1M9 14l-3 6M17 8v13"/>'],["e-vtt","VTT",'<circle cx="6" cy="16" r="3.5"/><circle cx="18" cy="16" r="3.5"/><path d="m6 16 4-7h6l2 7M10 9l3 7M9 6h3"/>'],["e-tr","Trail",'<circle cx="15" cy="4" r="1.6"/><path d="m8 21 3-6 3 2 2-5M6 11l4-3 4 1 2 3 3 1"/>'],["e-vf","Via ferrata",'<path d="M8 3v18M16 3v18M8 7h8M8 12h8M8 17h8"/>']]};
@@ -4136,14 +4156,16 @@ function drawExp(){if(!$("xq")){$("hvExp").innerHTML=`<header class="hv-head"><d
  <div class="xseg" role="group" aria-label="Saison"><button data-xs="hiver">${SVG2("ic-snow")}Hiver</button><button data-xs="ete">${SVG2("ic-sun")}Été</button></div>
  <div class="xact" id="xact" role="group" aria-label="Activité"></div>
  <div id="xtr"></div>
- <div id="xwin"><label class="xsearch">${SVG(IC.search)}<input id="xq" type="search" placeholder="Une station, un massif, un domaine" aria-label="Chercher une station, un massif ou un domaine" autocomplete="off"></label>
+ <div id="xwin"><label class="xsearch">${SVG(IC.search)}<input id="xq" type="search" placeholder="Une station, un massif, un village" aria-label="Chercher une station, un massif ou un village" autocomplete="off"></label>
  <div class="xchips" role="group" aria-label="Département">${[["","Tout"],["73","Savoie"],["74","Haute-Savoie"],["38","Isère"]].map(([k,l])=>`<button data-dp="${k}" aria-pressed="${k===expDp}">${l}</button>`).join("")}</div>
- <div id="xres"></div></div><div class="xete" id="xete" hidden><svg class="xi big" viewBox="0 0 24 24"><use href="#ic-sun"/></svg><h2>L'été arrive bientôt</h2><p>Randonnée, VTT, trail et via ferrata trouveront leur place ici, avec la même logique que l'hiver : une liste par activité, une fiche par itinéraire, la carte qui ne montre que l'activité choisie.</p><button class="xback" data-xs="hiver">${SVG2("ic-snow")}Revenir à l'hiver</button></div><p class="xnote" id="xnote" hidden>Pastille « Bientôt » : l'activité est prévue mais pas encore construite. Rien n'est chargé tant qu'elle n'existe pas.</p></div>`;$("xq").addEventListener("input",e=>{expQ=e.target.value;drawExpRes()})}
+ <div id="xres"></div></div><div class="xete" id="xete" hidden><svg class="xi big" viewBox="0 0 24 24"><use href="#ic-sun"/></svg><h2>L'été arrive bientôt</h2><p>Randonnée, VTT, trail et via ferrata trouveront leur place ici, avec la même logique que l'hiver : une liste par activité, une fiche par itinéraire, la carte qui ne montre que l'activité choisie.</p><button class="xback" data-xs="hiver">${SVG2("ic-snow")}Revenir à l'hiver</button></div><p class="xnote" id="xnote" hidden>Pastille « Bientôt » : l'activité est prévue mais pas encore construite. Rien n'est chargé tant qu'elle n'existe pas.</p></div>`;$("xq").addEventListener("input",e=>{expQ=e.target.value;drawExpRes()});$("xres").addEventListener("click",e=>{const b=e.target.closest(".xgp");if(b&&EXG[+b.dataset.gp])goPlace(EXG[+b.dataset.gp])})}
  $("xq").value=expQ;$("xq").placeholder=expK==="fond"?"Un domaine nordique, un village":expK==="raq"?"Un village, un secteur, un itinéraire":expK==="rdo"?"Un massif, un itinéraire, une station":"Une station, un massif, un domaine";document.querySelectorAll(".xseg button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.xs===expS));const ete=expS==="ete";$("xact").innerHTML=XACT[expS].map(([k,l,d])=>ete?`<button class="soon" disabled aria-label="${l}, bientôt"><em>Bientôt</em>${XI(d)}${l}</button>`:`<button data-xk="${k}" aria-pressed="${k===expK}">${XI(d)}${l}</button>`).join("");$("xwin").hidden=ete;$("xete").hidden=!ete;$("xnote").hidden=!ete;trExp();if(ete)return;document.querySelectorAll(".xchips button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.dp===expDp));drawExpRes()}
 const sRow=i=>{const s=S[i];return`<li><button class="srow" data-i="${i}"><span class="dot d-${s[4]}"></span><span><b>${esc(s[0])}</b><small>${esc(s[5])} · ≈ ${s[6]} km</small></span>${etatChip(s[0])}${SVG(IC.chev,"chev")}</button></li>`};
 function drawExpRes(){if(expK==="fond")return drawExpFond();if(expK==="raq")return drawExpRaq();if(expK==="rdo")return drawExpSk();const q=norm(expQ),ok=s=>!expDp||s[8]===expDp,idx=S.map((s,i)=>[s,i]).filter(([s])=>ok(s));
  if(q){const L=idx.filter(([s])=>[s[0],s[3],s[7]].some(x=>norm(x).includes(q))).sort((a,b)=>{const r=s=>norm(s[0])===q?0:norm(s[0]).startsWith(q)?1:norm(s[0]).includes(q)?2:3;return r(a[0])-r(b[0])||a[0][0].localeCompare(b[0][0],"fr")});   /* le nom d'abord (« Les Arcs » avant La Plagne « avec Les Arcs ») */
-  $("xres").innerHTML=L.length?`<h2 class="xh">${L.length} station${L.length>1?"s":""}</h2><ul class="slist">${L.map(([,i])=>sRow(i)).join("")}</ul>${srNote()}`:`<p class="hm-hint" style="margin-top:16px">Aucune station pour « ${esc(expQ)} ».</p>`;return}
+  const raw=expQ,gw=geoCan(raw),st=L.length?`<h2 class="xh">${L.length} station${L.length>1?"s":""}</h2><ul class="slist">${L.map(([,i])=>sRow(i)).join("")}</ul>`:"";
+  $("xres").innerHTML=st+(gw?`<div id="xgeo"><p class="hm-hint" style="margin-top:16px">Recherche des villes et villages…</p></div>`:L.length?"":`<p class="hm-hint" style="margin-top:16px">Aucune station pour « ${esc(expQ)} ».</p>`)+(L.length?srNote():"");
+  if(gw)geoFetch(raw,[],g=>{const b=$("xgeo");if(!b||expQ!==raw)return;EXG=g.slice(0,8);b.innerHTML=EXG.length?`<h2 class="xh">Villes, villages et lieux-dits</h2><ul class="slist">${EXG.map((o,j)=>`<li><button class="xgp" data-gp="${j}"><span class="gic"></span><span><b>${esc(o.n)}</b><small>${esc(o.sub)} · voir sur la carte</small></span></button></li>`).join("")}</ul><p class="xsrc">Lieux : © IGN Géoplateforme</p>`:L.length?"":`<p class="hm-hint" style="margin-top:16px">Rien trouvé pour « ${esc(raw)} ».</p>`});return}
  const D=DOMS.map((d,di)=>[d,di]).filter(([d])=>S.some(s=>d.stations.includes(s[0])&&ok(s)));
  const G=new Map();idx.forEach(([s,i])=>{if(!G.has(s[3]))G.set(s[3],[]);G.get(s[3]).push(i)});
  $("xres").innerHTML=(D.length?`<h2 class="xh">Domaines avec plan des pistes</h2><div class="hm-row x">${D.map(([d,di])=>`<button class="hm-card" data-d="${di}">${panoImg(d)}<div><b>${esc(d.nom)}</b><span>${d.stations.length} station${d.stations.length>1?"s":""} · ≈ ${domKm(d)} km</span></div></button>`).join("")}</div>`:"")

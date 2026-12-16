@@ -3,7 +3,7 @@
    - gros fichiers de données versionnés (relief.js?v=…, routes, sentiers…) et three.js : copie gardée servie tout de suite,
      mise à jour en arrière-plan ;
    - le reste (pages, data.js, pistes) : réseau d'abord (2,5 s au plus si une copie existe), sinon copie gardée. */
-const C="montain-map-v1.2c",IGN="montain-ign";
+const C="montain-map-v1.2d",IGN="montain-ign";
 /* appli installée : les fichiers de base sont gardés dès l'installation, pour s'ouvrir même sans réseau */
 const BASE=["./","index.html","data.js","domaines.js","fond-sites.js","manifest.webmanifest",
  "icones/epingle-192.png","icones/epingle-512.png","icones/epingle-apple-touch.png","icones/epingle-favicon-32.png",
@@ -21,7 +21,7 @@ self.addEventListener("fetch",e=>{const req=e.request,u=new URL(req.url);
   return Response.redirect("./?partage=plan",303)})());return}
  if(req.method!=="GET")return;
  /* fond de carte IGN (Géoplateforme) : morceaux de carte gardés (« montain-ign », jamais vidé par une nouvelle version, 8 000 au plus), servis sans réseau */
- if(u.hostname==="data.geopf.fr"){e.respondWith(caches.open(IGN).then(async c=>{const hit=await c.match(req.url);if(hit)return hit;const r=await fetch(req);if(r&&r.ok){c.put(req.url,r.clone());if(Math.random()<.02)e.waitUntil(c.keys().then(k=>Promise.all(k.slice(0,Math.max(0,k.length-8000)).map(x=>c.delete(x)))))}return r}));return}
+ if(u.hostname==="data.geopf.fr"&&u.pathname.startsWith("/wmts")){e.respondWith(caches.open(IGN).then(async c=>{const hit=await c.match(req.url);if(hit)return hit;const r=await fetch(req);if(r&&r.ok){c.put(req.url,r.clone());if(Math.random()<.02)e.waitUntil(c.keys().then(k=>Promise.all(k.slice(0,Math.max(0,k.length-8000)).map(x=>c.delete(x)))))}return r}));return}
  if(u.origin!==location.origin){if(req.destination==="image")e.respondWith(caches.open(PL).then(c=>c.match(req.url)).then(hit=>hit||fetch(req)).catch(()=>fetch(req)));return}
  /* domaines et zones déjà ouverts (pistes-<id>.js, zones/<id>.js) : réserve « montain-dom », gardée d'une version à l'autre,
     servie tout de suite (sans réseau aussi) puis rafraîchie en arrière-plan */
